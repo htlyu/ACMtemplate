@@ -527,7 +527,7 @@ struct Heap
 \end{minted}
 \subsection{并查集}
 \subsubsection{扩展域并查集}
-扩展域并查集用于处理敌友关系等二元对立问题。要注意像2-SAT一样把该连的边都连上（即要把另一组反向边也连上），同时注意数组需要开大一点（通常是原来的3倍）。
+扩展域并查集用于处理敌友关系等二元对立问题。要注意像2-SAT一样把该连的边都连上（即要把另一组反向边也连上），同时注意数组需要开大一点。
 \begin{minted}{cpp}
 void solve()
 {
@@ -706,25 +706,6 @@ struct HashTable
 HashTable<int, 1090189 > mp; // 大小至少要开和存的东西一个量级
 \end{minted}
 \subsection{树状数组}
-\subsubsection{基本树状数组 (单点修改+区间查询)}
-
-\begin{minted}{cpp}
-int tr[N], n;
-void add(int x, int val) // 单点修改: a[x] += val
-{
-    for (int i = x; i <= n; i += i & -i) tr[i] += val;
-}
-int query(int x) // 查询前缀和: sum(a[1..x])
-{
-    int res = 0;
-    for (int i = x; i > 0; i -= i & -i) res += tr[i];
-    return res;
-}
-int query(int l, int r) // 查询区间和: sum(a[l..r])
-{
-    return query(r) - query(l - 1);
-}
-\end{minted}
 
 \subsubsection{树状数组上二分 (倍增)}
 
@@ -734,12 +715,9 @@ int query(int l, int r) // 查询区间和: sum(a[l..r])
 int query_kth(int s) // 查询第一个前缀和小于等于s的位置
 {
     int pos = 0;
-    for (int i = 16; i >= 0; i--) {
-        if (pos + (1 << i) <= n && tr[pos + (1 << i)] <= s) {
-            pos += (1 << i);
-            s -= tr[pos];
-        }
-    }
+    for (int i = M - 1; i >= 0; i--) 
+        if (pos + (1 << i) <= n && tr[pos + (1 << i)] <= s)
+            pos += 1 << i, s -= tr[pos];
     return pos;
 }
 \end{minted}
@@ -989,7 +967,7 @@ int query(int u, int l, int r, int s)
 \subsubsection{动态开点线段树}
 % 时间复杂度：修改$O(\log n)$，查询$O(\log n)$
 % 空间复杂度：$O(m \log n)$，$m$为操作次数
-注意：动态开点线段树的空间复杂度为$O(m \log n)$，其中$m$为操作次数。通常需要预留$4 \times m \times \log n$的空间，防止\texttt{MLE}。
+注意：动态开点线段树的空间复杂度为$O(m \log n)$，其中$m$为操作次数。通常需要预留$3 \times m \times \log n$的空间，防止\texttt{MLE}。
 
 例子：默认一开始所有值都是$1$。$t=1$：$[l, r]$都变为$0$；$t=2$：$[l, r]$都变为$1$，求总体的$\text{sum}$。
 
@@ -1019,7 +997,8 @@ void pushup(int p, int l, int r)
 }
 void pushdown(int p, int l, int r)
 {
-    if (tr[p].tag != -1) {
+    if (tr[p].tag != -1) 
+    {
         int tag_val = tr[p].tag, mid = (l + r) >> 1;
         tr[p].tag = -1;
         if (!tr[p].l) create(tr[p].l, l, mid); // 如果不存在就要先创建出来
@@ -1032,7 +1011,8 @@ void pushdown(int p, int l, int r)
 int modify(int p, int l, int r, int ql, int qr, int val)
 {
     if (!p) create(p, l, r); // 如果不存在就要先创建
-    if (ql <= l && qr >= r) {
+    if (ql <= l && qr >= r) 
+    {
         tr[p].sum = (r - l + 1) * val;
         tr[p].tag = val;
         return p;
@@ -2739,16 +2719,16 @@ $q$ 次询问，每次给定 $l, r, x, y$，请求出
 修改操作乘以矩阵
 \[
 \begin{bmatrix}
-1 & 0 & 0
-0 & 1 & 0
+1 & 0 & 0 \\
+0 & 1 & 0 \\
 k & 0 & 1
 \end{bmatrix},
 \]
 更新版本和乘以矩阵
 \[
 \begin{bmatrix}
-1 & 1 & 0
-0 & 1 & 0
+1 & 1 & 0 \\
+0 & 1 & 0 \\
 0 & 0 & 1
 \end{bmatrix},
 \]
@@ -2759,20 +2739,20 @@ k & 0 & 1
 矩阵乘法：
 \[
 \begin{bmatrix}
-1 & a & 0
-0 & 1 & 0
+1 & a & 0 \\
+0 & 1 & 0 \\
 b & c & 1
 \end{bmatrix}
 \times
 \begin{bmatrix}
-1 & A & 0
-0 & 1 & 0
+1 & A & 0 \\
+0 & 1 & 0 \\
 B & C & 1
 \end{bmatrix}
 =
 \begin{bmatrix}
-1 & A + a & 0
-0 & 1 & 0
+1 & A + a & 0 \\
+0 & 1 & 0 \\
 b + B & Ab + c + C & 1
 \end{bmatrix}
 \]
@@ -2782,8 +2762,8 @@ b + B & Ab + c + C & 1
 \begin{bmatrix} \text{pos} & \text{sum} & \text{len} \end{bmatrix}
 \times
 \begin{bmatrix}
-1 & A & 0
-0 & 1 & 0
+1 & A & 0 \\
+0 & 1 & 0 \\
 B & C & 1
 \end{bmatrix}
 =
@@ -11693,7 +11673,7 @@ void solve()
 vector<int> getDiv(int x)
 {
     vector<int> v(1, 1);
-    while (x >1)
+    while (x > 1)
     {
         int p = minp[x];
         int l = 0, r = v.size();
@@ -12706,6 +12686,45 @@ int main()
 \begin{minted}{cpp}
 if (clock() >= 1.9 * CLOCKS_PER_SEC) break;
 \end{minted}
+\subsection{\texttt{VSCode}比赛设置}
+
+\textbf{通用设置:}
+\begin{enumerate}
+\item 创建专门的代码文件夹并在 \texttt{VSCode} 中打开
+\item \texttt{File \textrightarrow{} Auto Save}，启用自动保存
+\item 创建测试 \texttt{.cpp} 文件，运行后编辑 \texttt{launch.json}，将 \texttt{externalConsole} 设为 \texttt{true}
+\item \texttt{File \textrightarrow{} Preferences \textrightarrow{} Keyboard Shortcuts}，删除 \texttt{F11} 快捷键，将 \texttt{F5} 的功能改为 \texttt{F11}
+\item \texttt{Windows} 系统：右键终端标题栏 \textrightarrow{} 设置 \textrightarrow{} 默认值 \textrightarrow{} 高级 \textrightarrow{} 关闭行为 \textrightarrow{} 从不自动关闭
+\item 电源设置：高性能模式，屏幕永不变暗
+\item 注意：可能需要点击齿轮图标才能找到 \texttt{launch.json}
+\end{enumerate}
+
+\textbf{\texttt{Ubuntu}:}
+\begin{enumerate}
+\item 在桌面创建文件夹 \texttt{xcpc}
+\item 打开 \texttt{VSCode}，点击侧边栏第一个图标 \textrightarrow{} \texttt{Open Folder} \textrightarrow{} \texttt{Desktop/xcpc} \textrightarrow{} \texttt{Open} \textrightarrow{} 选择信任
+\item 展开文件夹，新建 \texttt{a.cpp} 文件
+\item \texttt{File \textrightarrow{} Auto Save}，启用自动保存
+\item \texttt{File \textrightarrow{} Preferences \textrightarrow{} Keyboard Shortcuts}，搜索 \texttt{cph}，找到 \texttt{run-testcases}，改为 \texttt{F11}
+\item \texttt{Settings \textrightarrow{} CPH}，设置编译参数：\texttt{-std=c++17 -O2 -Wall}
+\item \texttt{g++ -o a a.cpp} 编译，\texttt{./a} 运行执行文件
+\end{enumerate}
+\subsection{环境配置}
+设置编译器标志和栈大小限制
+\begin{minted}{bash}
+export CXXFLAGS='-g -Wall -Wextra -Wconversion -Wshadow -std=gnu++20'
+ulimit -s 1048576
+\end{minted}
+永久生效（添加到shell配置文件）：
+\begin{minted}{bash}
+echo -e "export CXXFLAGS='-g -Wall -Wextra -Wconversion \
+-Wshadow -std=gnu++20'\nulimit -s 1048576" >> ~/.zshrc && \
+source ~/.zshrc
+\end{minted}
+\subsection{调试宏定义}
+\begin{minted}{cpp}
+#define db(x) cerr<<"[debug] line "<<__LINE__<<":"<<#x<<"="<<x<<"\n";
+\end{minted}
 \subsection{运行脚本}
 \begin{minted}{bash}
 #!/bin/bash
@@ -12981,14 +13000,6 @@ a <<= k; a >>= k;              // 原地移位
 \end{minted}
 
 
-\subsubsection{应用场景}
-\begin{itemize}
-\item \textbf{01背包优化：} 转移方程 $dp |= dp << w_i$，复杂度 $O(\frac{n \cdot W}{w})$
-\item \textbf{完全背包优化：} 二进制拆分，$dp |= dp << (2^k \cdot w_i)$
-\item \textbf{集合运算：} 两个bitset取或可快速判断集合是否有交集
-\item \textbf{状态压缩：} 用一位表示一个状态，节省空间
-\end{itemize}
-
 \subsubsection{手写bitset}
 当需要实现STL bitset不支持的操作或动态大小时，可以手写实现：
 
@@ -13096,36 +13107,10 @@ struct Bitset
 vector dp(n, vector<int>(m, 0));
 vector<vector<int>> e(n);
 \end{minted}
-\subsection{\texttt{VSCode}比赛设置}
-
-\textbf{通用设置:}
-\begin{enumerate}
-\item 创建专门的代码文件夹并在 \texttt{VSCode} 中打开
-\item \texttt{File \textrightarrow{} Auto Save}，启用自动保存
-\item 创建测试 \texttt{.cpp} 文件，运行后编辑 \texttt{launch.json}，将 \texttt{externalConsole} 设为 \texttt{true}
-\item \texttt{File \textrightarrow{} Preferences \textrightarrow{} Keyboard Shortcuts}，删除 \texttt{F11} 快捷键，将 \texttt{F5} 的功能改为 \texttt{F11}
-\item \texttt{Windows} 系统：右键终端标题栏 \textrightarrow{} 设置 \textrightarrow{} 默认值 \textrightarrow{} 高级 \textrightarrow{} 关闭行为 \textrightarrow{} 从不自动关闭
-\item 电源设置：高性能模式，屏幕永不变暗
-\item 注意：可能需要点击齿轮图标才能找到 \texttt{launch.json}
-\end{enumerate}
-
-\textbf{\texttt{Ubuntu}:}
-\begin{enumerate}
-\item 在桌面创建文件夹 \texttt{xcpc}
-\item 打开 \texttt{VSCode}，点击侧边栏第一个图标 \textrightarrow{} \texttt{Open Folder} \textrightarrow{} \texttt{Desktop/xcpc} \textrightarrow{} \texttt{Open} \textrightarrow{} 选择信任
-\item 展开文件夹，新建 \texttt{a.cpp} 文件
-\item \texttt{File \textrightarrow{} Auto Save}，启用自动保存
-\item \texttt{File \textrightarrow{} Preferences \textrightarrow{} Keyboard Shortcuts}，搜索 \texttt{cph}，找到 \texttt{run-testcases}，改为 \texttt{F11}
-\item \texttt{Settings \textrightarrow{} CPH}，设置编译参数：\texttt{-std=c++17 -O2 -Wall}
-\item \texttt{g++ -o a a.cpp} 编译，\texttt{./a} 运行执行文件
-\end{enumerate}
 \subsection{比赛注意事项}
 
 \begin{itemize}
 \item 注意数据范围：确保数组大小足够，避免 \texttt{RE}
-\item 增加有效沟通，减少无效沟通
-\item 注意运算过程中的溢出问题
-\item 调试特殊样例，手工构造多组测试数据
 \item 至少手造两组随机样例和两组特殊样例进行测试，不要盲目提交
 \item 专注自己的题目，不要看队友写代码，不要等待评测结果
 \item 如果没有自己的题目，给队友打下手（构造样例、拷贝模板、检查代码）
