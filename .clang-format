@@ -1,0 +1,13 @@
+BasedOnStyle: LLVM
+Standard: c++20
+ColumnLimit: 90
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+BreakBeforeBraces: Attach
+SortIncludes: Never
+PointerAlignment: Left
+AccessModifierOffset: -4
+IndentCaseLabels: true

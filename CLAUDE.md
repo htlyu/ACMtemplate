@@ -1,60 +1,9 @@
-# CLAUDE.md
+# 维护说明
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+此仓库的算法实现位于 `algo/<分类>/<名称>.hpp`。公共环境只在 `template.cpp` 的 `void solve()` 前维护一次，`make sync` 同步测试用的 `contest.hpp`。算法头、手册条目和默认粘贴输出省略公共环境。整题 `examples/*.cpp`、`make demo` 与 `make paste FULL=1` 保留完整的单文件程序。使用 GNU++20，普通整数用 `#define int long long`，主函数用 `signed main()`。
 
-## Repository Overview
-
-This is an ACM/ICPC competitive programming template repository containing a comprehensive LaTeX document with algorithm implementations and reference materials. The repository serves as a competitive programming reference book that can be compiled into a PDF for contests.
-
-## Core Files
-
-- `Algorithm-template.tex` - Main LaTeX template file containing all algorithm implementations and competitive programming references
-- Generated files: `.aux`, `.bbl`, `.log`, `.out`, `.pdf`, `.synctex.gz`, `.toc` - LaTeX compilation artifacts
-- Reference PDFs: Various external algorithm reference materials in Chinese
-
-## LaTeX Structure
-
-The main template is organized into the following sections:
-- 数据结构 (Data Structures) - ST tables, segment trees, etc.
-- 树 (Trees) - Tree algorithms and data structures  
-- 图论 (Graph Theory) - Graph algorithms
-- 字符串 (Strings) - String algorithms
-- 动态规划 (Dynamic Programming) - DP algorithms
-- 数论 (Number Theory) - Mathematical algorithms
-- 线性代数 (Linear Algebra) - Matrix operations
-- 杂项 (Miscellaneous) - Other algorithms
-
-## Common Commands
-
-### Compile LaTeX
-```bash
-PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" xelatex -shell-escape Algorithm-template.tex
-```
-
-### Full compilation with table of contents
-```bash
-PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" xelatex -shell-escape Algorithm-template.tex
-PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" xelatex -shell-escape Algorithm-template.tex
-```
-
-### Clean generated files
-```bash
-rm -f *.aux *.log *.out *.synctex.gz *.toc *.pyg
-rm -rf _minted-Algorithm-template/
-```
-
-## Template Configuration
-
-The LaTeX template uses:
-- `ctexart` document class for Chinese language support
-- A4 paper with custom margins optimized for competitive programming
-- Two-column layout in code sections
-- Custom code highlighting for C++ with specific color scheme
-- Header shows "Callmeplayxcpc", "scutsky's template", and page numbers
-
-## Code Style
-
-- All algorithm implementations are in C++
-- Code blocks use custom `cpp` style with syntax highlighting  
-- Comments and variable names may be in Chinese
-- Focus on competitive programming efficiency over production code standards
+- 修改算法时编辑同名头文件最后一个保护块。组合模板前面各块以及例题中 `// 主程序` 之前的实现由 `make sync` 同步，内嵌关系记录在 `tools/parts.txt`。
+- 在 `docs/<分类>.tsv` 维护说明和最小调用，在 `docs/notes.tsv` 维护补充推导，在 `tests/*.cpp` 维护回归与对拍。修改手册调用时也要核对 `tests/sample_checks.tsv` 中的期望输出或结果条件，必要操作放在断言外。旧代码的落点见 `docs/migration.tsv`。
+- 改动已收录的实现时，核对 `docs/research.tsv` 的原编号、入口和接口变更。对拍、候选重放和计时存档各自独立，见 [实验方法](docs/experiments/method.md)。实验页用 `make research` 更新、`make research-check` 核对。
+- 执行 `make sync`、`make format`、`make docs`、`make check` 和 `make docs-check`。Markdown 和 PDF 由工具生成，排版入口为 `Algorithm-template.tex`。
+- 保留独立 Python 指南和参考资料原文。构建依赖与故障定位见 [编译指南](COMPILE_GUIDE.md)。

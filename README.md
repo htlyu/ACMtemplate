@@ -1,279 +1,92 @@
-# ACM/ICPC 算法模板
+# ACM / ICPC 竞赛算法模板
 
-这是一个用于算法竞赛的综合性模板库，包含了常用的数据结构、算法实现和竞赛技巧。
+**[查阅手册](Algorithm-template.md) · [96 页 A4 打印版](Algorithm-template.pdf) · [95 道完整例题](examples/README.md) · [赛场速查](docs/contest.md)**
 
-## 文件结构
+SCUTSKY · South China University of Technology
 
-- `Algorithm-template.tex` - 主要的LaTeX模板文件，包含所有算法实现
-- `Algorithm-template.pdf` - 编译生成的PDF文件，可打印带到比赛现场
-- 其他参考资料PDF文件
+仓库按 8 类收录 211 个可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
 
-## 算法分类
+打印版目录点击整行可跳转。组合模板先给必要依赖，短竖线标出本体开头。已经抄过依赖时，点英文名就能直达本体。每页顶部列出本页的编号范围。
 
-模板按以下类别组织：
+只求后缀顺序时可直接用 `make paste NAME=string/suffix_array`。还要逆排名、相邻 LCP 或不同子串数时取 `string/suffix_info`，在线比较子串用 `string/suffix_lcp`。其余常见拆法见[接口与选用说明](docs/experiments/interfaces.md)。
 
-### 数据结构
-- ST表、线段树、FHQ-Treap
-- 并查集、树状数组
-- 平衡树、LCT（Link-Cut Tree）
-- 可持久化数据结构
+## 从一道最大流开始
 
-### 树算法
-- 重链剖分、树链剖分
-- 树上启发式合并
-- 虚树、点分治
-- LCA算法
-
-### 图论
-- 最短路算法
-- 最小生成树
-- 网络流、费用流
-- 强连通分量、2-SAT
-
-### 字符串
-- KMP、Z算法
-- Manacher算法
-- 后缀数组、后缀自动机
-- 回文自动机、Palindrome series
-
-### 动态规划
-- 背包问题
-- 区间DP、树形DP
-- 数位DP、状压DP
-- DP优化技巧
-
-### 数论
-- 快速幂、扩展欧几里得
-- 中国剩余定理
-- 原根、离散对数
-- 数论变换
-
-### 线性代数
-- 矩阵运算
-- 高斯消元
-- 线性基
-
-### 杂项
-- 整体二分
-- CDQ分治
-- 莫队算法
-
-## 编译方法
-
-### 基本编译
-```bash
-xelatex -shell-escape Algorithm-template.tex
+```sh
+make demo NAME=graph/dinic > /tmp/dinic.cpp
+g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
+/tmp/dinic
 ```
 
-### 完整编译（包含目录）
-```bash
-xelatex -shell-escape Algorithm-template.tex
-xelatex -shell-escape Algorithm-template.tex
-```
+程序输出 `3`。示例在 1 → 2 → 3 上依次加入容量为 4 和 3 的边，调用 `f.max_flow(1, 3)` 取得本次增广量。求出最大流后，可用 `f.min_cut(1)` 读取最小割的源侧。
 
-### 清理生成文件
-```bash
-rm -f *.aux *.log *.out *.synctex.gz *.toc *.pyg
-rm -rf _minted-Algorithm-template/
-```
+| 想做什么 | 命令 |
+|---|---|
+| 只复制算法，粘贴进已有比赛模板 | `make paste NAME=graph/dinic` |
+| 导出含公共环境、空 `solve()` 和主函数的文件 | `make paste NAME=graph/dinic FULL=1 > /tmp/a.cpp` |
+| 合用多个算法，自动展开依赖并去重 | `make paste NAME="tree/hld tree/lca_rmq"` |
+| 导出带公共环境和最小调用的可运行程序 | `make demo NAME=string/kmp` |
+| 导出完整例题 | `make submit FILE=examples/offline_kth.cpp` |
+| 本地运行一个样例并检查越界 | `./run.sh examples/offline_kth.cpp 3s examples/offline_kth/1.in` |
 
-## 🛠️ 辅助脚本
+[比赛起始文件](template.cpp) 默认单测。需要多测时打开 `cin >> T;`，在 `solve()` 里构造本轮的数据结构。普通整数统一用 `#define int long long`，主函数用 `signed main()`，额外的系统头放在宏之前。按需要选择 `u64`、`i128` 和 `u128`，在可能溢出的运算之前提升类型。
 
-本项目包含了多个实用脚本，帮助管理和维护算法模板：
+数组、图和树从 1 开始，通常用闭区间 `[l,r]`，数组第 0 项留空。字符串从 0 开始，用半开区间 `[l,r)`。边表、询问列表和按输入顺序排列的答案通常没有占位项。特殊编号、返回值和会改动原状态的操作见对应条目。
 
-### 🔍 脚本快速参考
+## 分类索引
 
-| 脚本名称 | 主要功能 | 使用场景 | 命令 |
-|---------|---------|---------|------|
-| `format_all.sh` | 一键格式化+编译 | 日常维护 | `./format_all.sh` |
-| `convert_to_markdown.sh` | LaTeX转Markdown | 生成网页版 | `./convert_to_markdown.sh` |
-| `format_tex_cpp.py` | C++代码格式化 | 代码风格统一 | `python3 format_tex_cpp.py` |
-| `tex_to_markdown.py` | LaTeX转换核心 | 精确控制转换 | `python3 tex_to_markdown.py` |
-| `format_template.py` | LaTeX格式标准化 | 模板维护 | `python3 format_template.py` |
-| `format_cpp.py` | 独立C++文件格式化 | 外部代码整理 | `python3 format_cpp.py *.cpp` |
+| 手册 | 模板数 | 源码 | 常用内容 |
+|---|---:|---|---|
+| [数据结构](Algorithm-template.md#data_structure) | 69 | [data_structure](algo/data_structure/) | RMQ、树状数组、可持久化结构、线段树、平衡树、动态树、莫队 |
+| [树](Algorithm-template.md#tree) | 12 | [tree](algo/tree/) | 重链剖分、LCA、重构树、点分治、虚树 |
+| [图论](Algorithm-template.md#graph) | 50 | [graph](algo/graph/) | 最短路、连通性、2-SAT、匹配、网络流、上下界 |
+| [字符串](Algorithm-template.md#string) | 30 | [string](algo/string/) | KMP、Trie、AC 自动机、后缀数组、SAM、回文树 |
+| [动态规划](Algorithm-template.md#dp) | 16 | [dp](algo/dp/) | 背包、换根、子集、斜率优化、动态树上 DP、决策单调性 |
+| [数论](Algorithm-template.md#math) | 7 | [math](algo/math/) | 约数、筛法、同余方程 |
+| [线性代数](Algorithm-template.md#linear_algebra) | 9 | [linear_algebra](algo/linear_algebra/) | 矩阵、实数与异或消元、行列式、线性基 |
+| [杂项](Algorithm-template.md#misc) | 18 | [misc](algo/misc/) | 查找、归并、快读快写、调试、PBDS、动态位集 |
 
-### 📝 代码格式化脚本
+原手册的 229 个代码块逐项对应到[迁移与验证清单](docs/migration.md)，可按旧章节或行号查找合并后的实现、整题及工具。手册的每个条目都链接到相关测试。
 
-#### `format_tex_cpp.py` - LaTeX中C++代码格式化
-**功能**: 格式化LaTeX文件中的所有C++代码块，统一代码风格
-**用法**:
-```bash
-# 格式化默认文件
-python3 format_tex_cpp.py
+## 验证范围
 
-# 格式化指定文件
-python3 format_tex_cpp.py your-file.tex
+- `make test` 在空白文件中依次写入公共环境、单份算法和最小主函数。原始头文件和手册片段分别编译运行，另测比赛模板、全库正序包含与逆序导出。[示例校验表](tests/sample_checks.tsv)逐字核对 103 项输出，另在组合程序中检查 71 项局部计算结果。例题直接编译单文件版本。
+- [79 个 C++ 测试程序](tests/)含 226 个随机组。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
+- 95 道整题配有 237 组输入输出，14 道使用独立校验器检查构造。还可按题型运行[独立整题对拍](docs/experiments/problems.md)，正式记录合计 98,000 次进程调用。
+- `make print-check` 直接从 PDF 读回公共环境和 211 份代码，分别编译运行，再按依赖组合核对示例。
+- [GitHub Actions](.github/workflows/check.yml) 分开检查竞赛代码、运行安全和文档。完整重放命令与测试范围见[编译指南](COMPILE_GUIDE.md)。
 
-# 创建备份
-python3 format_tex_cpp.py --backup
-```
-**特点**:
-- 自动识别minted代码块
-- 运算符前后加空格 (`a+b` → `a + b`)
-- 关键字后加空格 (`if(` → `if (`)
-- 统一括号和逗号格式
+## 性能与适用范围
 
-#### `format_cpp.py` - 独立C++文件格式化
-**功能**: 格式化独立的C++源文件
-**用法**:
-```bash
-python3 format_cpp.py file1.cpp file2.cpp
-```
+[逐项选型表](docs/optimization.md)按原 179 个编号列出当前入口、抄写量、同输入下的中位耗时和峰值内存。每项可继续查看证明、独立测试、候选源码、最慢样本和取舍理由。[回退工况](docs/experiments/regressions.md)单列中位耗时或内存增加超过一成的数据分布。[常用基准](docs/benchmarks.md)另测 42 项典型任务，包含输入构造，可在本机快速复测。
 
-#### `format_template.py` - LaTeX模板格式化
-**功能**: 统一LaTeX模板格式，标准化数学符号和命令
-**用法**:
-```bash
-python3 format_template.py Algorithm-template.tex
-```
-**特点**:
-- 统一数学符号 (`\le` → `\leqslant`)
-- 标准化代码块格式
-- 优化空行和缩进
+默认整数每个占 8 字节，500 万个元素约占 38.15 MiB。估算总内存时还要算上原输入、工作区、容量增长和答案。若调用端不再需要传入的数组，可对按值接收的参数传 `move(a)`。先在条目中核对下标、值域、修改和查询顺序。
 
-#### `format_all.sh` - 一键格式化
-**功能**: 一键格式化所有C++代码，可选择重新编译LaTeX
-**用法**:
-```bash
-./format_all.sh
-```
-**流程**:
-1. 格式化所有C++代码块
-2. 询问是否重新编译LaTeX文档
-3. 自动运行两次编译生成完整目录
+使用前核对题目要求。哈希存在碰撞可能，实数消元需要按数据量级选择容差，随机平衡树给出期望复杂度。两表各半匹配使用精确枚举和增量增广，最坏时间仍是指数级，只适合小规模。
 
-### 📄 文档转换脚本
+## 构建与维护
 
-#### `tex_to_markdown.py` - LaTeX转Markdown
-**功能**: 将LaTeX算法模板转换为Markdown格式
-**用法**:
-```bash
-# 使用默认文件名
-python3 tex_to_markdown.py
+日常测试需要 GNU Make、Python 3.10 以上和支持 GNU++20 的 GCC。打印版使用 XeLaTeX 与 Linux 字体。完整依赖和单组重放方法见[编译指南](COMPILE_GUIDE.md)。
 
-# 指定输入输出文件
-python3 tex_to_markdown.py input.tex output.md
-```
-**特点**:
-- 转换章节标题 (`\section{}` → `# 标题`)
-- 转换代码块 (`\begin{minted}{cpp}` → ` ```cpp`)
-- 保留中文算法说明
-- 清理LaTeX命令和环境
+| 命令 | 工作范围 |
+|---|---|
+| `make test JOBS=3` | 独立编译、组合、回归、小规模对拍和整题 |
+| `make stress` | 默认每个随机组 1,000 轮，失败时保存种子和现场 |
+| `make sanitize SAN_JOBS=2` | 使用 ASan 和 UBSan 跑回归、随机组和整题 |
+| `make problems GROUPS=splay` | 对照朴素解运行对应的整题程序 |
+| `make verify GROUPS=budget-released` | 用常规模式和双消毒重放独立验证程序 |
+| `make compare IDS=123` | 对照基线与当前的后缀数组，预热后轮换顺序 |
+| `make trace IDS=123` | 在计时外逐字核对同一负载的实际输出 |
+| `make research-check` | 验证原编号、新落点、实测存档与选型文档 |
+| `make bench` | 复测性能与内存，输出到 `.build/bench/results.md` |
+| `make sync` | 用同名原件更新组合模板与整题中的内嵌实现 |
+| `make format` | 用 clang-format 格式化并同步 |
+| `make docs` | 生成手册、迁移表和整题目录，检查 A4 排版 |
+| `make docs-check` | 无需 TeX，核对当前源码、生成文档与 PDF 指纹 |
+| `make check` | 按顺序执行格式和文档核对、全量测试、对拍、安全检查、基准与排版 |
 
-#### `convert_to_markdown.sh` - 便捷转换脚本
-**功能**: 一键转换LaTeX到Markdown，包含预览功能
-**用法**:
-```bash
-./convert_to_markdown.sh
+## 保留资料
 
-# 指定文件
-./convert_to_markdown.sh input.tex output.md
-```
-**特点**:
-- 显示转换进度和统计信息
-- 可选择预览转换结果
-- 友好的用户交互界面
-
-### 📋 使用建议
-
-#### 日常维护工作流
-1. **添加新算法后**:
-   ```bash
-   ./format_all.sh  # 格式化代码并重新编译
-   ```
-
-2. **生成Markdown版本**:
-   ```bash
-   ./convert_to_markdown.sh  # 转换为Markdown格式
-   ```
-
-3. **代码风格检查**:
-   ```bash
-   python3 format_tex_cpp.py --backup  # 格式化前创建备份
-   ```
-
-#### 脚本优先级
-- **日常使用**: `format_all.sh`, `convert_to_markdown.sh`
-- **精细控制**: `format_tex_cpp.py`, `tex_to_markdown.py`
-- **特殊需求**: `format_template.py`, `format_cpp.py`
-
-## 使用说明
-
-1. 模板设计为可打印格式，适合在比赛中使用
-2. 所有算法都包含了详细的实现和使用说明
-3. 代码注释采用中文，便于理解
-4. 复杂算法包含了使用场景和核心思想的解释
-
-## 模板特色
-
-- **双栏布局** - 节省纸张空间
-- **语法高亮** - 使用minted包实现C++代码高亮
-- **中文支持** - 完整的中文注释和说明
-- **实用导向** - 所有算法都经过竞赛验证
-
-## 📁 文件说明
-
-### 核心文件
-- `Algorithm-template.tex` - 主LaTeX模板文件（源文件）
-- `Algorithm-template.pdf` - 编译生成的PDF文件（比赛用）
-- `Algorithm-template.md` - Markdown版本（网页查看）
-- `README.md` - 项目说明文档
-- `CLAUDE.md` - Claude Code 工作指令
-
-### 配置文件
-- `compile_command.txt` - LaTeX编译命令参考
-- `_minted-Algorithm-template/` - minted生成的代码高亮文件
-
-### 脚本文件详细说明
-
-#### 格式化脚本
-- **`format_all.sh`** - 最常用的脚本，一键完成代码格式化和LaTeX编译
-- **`format_tex_cpp.py`** - 核心格式化引擎，处理LaTeX中的C++代码块
-- **`format_cpp.py`** - 处理独立的.cpp文件
-- **`format_template.py`** - 标准化LaTeX模板格式和数学符号
-
-#### 转换脚本  
-- **`convert_to_markdown.sh`** - 用户友好的转换界面，包含预览功能
-- **`tex_to_markdown.py`** - 转换引擎，将LaTeX转换为Markdown
-
-#### 使用建议
-```bash
-# 新手推荐：使用Shell脚本，交互友好
-./format_all.sh           # 格式化代码
-./convert_to_markdown.sh   # 转换文档
-
-# 高级用户：直接使用Python脚本，更多控制选项
-python3 format_tex_cpp.py --backup
-python3 tex_to_markdown.py input.tex output.md
-```
-
-## 🎯 工作流程建议
-
-### 添加新算法
-1. 在LaTeX中添加算法代码和说明
-2. 运行 `./format_all.sh` 格式化并编译
-3. 运行 `./convert_to_markdown.sh` 生成Markdown版本
-4. 提交更改到版本控制
-
-### 代码维护
-1. 定期运行 `python3 format_tex_cpp.py` 保持代码风格一致
-2. 使用 `--backup` 选项在重要操作前创建备份
-3. 验证PDF和Markdown版本的一致性
-
-## TODO
-
-- [ ] 优化点分治算法中的子树大小计算方法
-- [ ] 添加更多动态规划优化技巧  
-- [ ] 完善字符串算法的应用示例
-- [ ] 继续完善其他复杂算法的使用说明文档
-- [ ] 添加脚本的单元测试
-- [ ] 优化Markdown转换的表格处理
-- [ ] 增加代码块的语法检查功能
-
-## 贡献
-
-欢迎提交Issue和Pull Request来改进模板内容。
-
-## 许可证
+[独立 Python 指南](Python-Guide.tex) · [bitset 笔记](bitset.txt) · [Nemesis](Nemesis.pdf) · [SSerxhs 的 ICPC 模板](SSerxhs%20的%20ICPC%20模板.pdf) · [原附图一](image.png) · [原附图二](vuqa.png)
 
 本模板仅供学习和竞赛使用。

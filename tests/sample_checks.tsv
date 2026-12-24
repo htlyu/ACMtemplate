@@ -1,0 +1,175 @@
+# 模板名、期望标准输出（JSON 字符串）、执行示例后须成立的 C++ 条件。横线表示沿用原测试。
+data_structure/sparse_table	"2"	-
+data_structure/sparse_table_2d	"5"	-
+data_structure/block_rmq	"1"	-
+data_structure/next_greater	"3"	-
+data_structure/sliding_window	"4"	-
+data_structure/sliding_window_2d	"1"	-
+data_structure/erasable_heap	"-1"	-
+data_structure/dsu	"2"	-
+data_structure/relation_dsu	"1"	-
+data_structure/queue_dsu	"0"	-
+data_structure/xor_dsu	"7"	-
+data_structure/ranks	"2"	-
+data_structure/hash_table	"1"	-
+data_structure/fenwick	"2"	-
+data_structure/range_fenwick	"6"	-
+data_structure/fenwick_2d	"4"	-
+data_structure/range_fenwick_2d	"20"	-
+data_structure/radix_sort	-	a[0]==pair<int,int>{-1,2} && a[1]==pair<int,int>{1,0}
+data_structure/offline_rectangle_sum	"1"	-
+data_structure/subarray_minimum_sums	"1"	-
+data_structure/range_add_tree	"2"	-
+data_structure/binary_assign_tree	"999999993"	-
+data_structure/persistent_range_add	"1"	-
+data_structure/persistent_kth	"5"	-
+data_structure/persistent_mex	"2"	-
+data_structure/frequency_forest	"3"	-
+data_structure/rollback_dsu	-	!d.same(1,2) && d.pairs==3
+data_structure/offline_connectivity	"11"	-
+data_structure/color_path_counts	"2"	-
+data_structure/rectangle_union	"6"	-
+data_structure/unique_subarrays	"6"	-
+data_structure/li_chao_segments	"1"	-
+data_structure/li_chao	"-1"	-
+data_structure/prefix_dot_product	"1"	-
+data_structure/visible_slopes	"1"	-
+data_structure/segment_beats	"5"	-
+data_structure/winning_cards	"1"	-
+data_structure/historical_max	"4"	-
+data_structure/historical_sum	"1"	-
+data_structure/suffix_cover_sums	"1"	-
+data_structure/splay_sequence	"1"	-
+data_structure/ordered_treap	"5"	-
+data_structure/sequence_treap	"1"	-
+data_structure/link_cut_tree	"1"	-
+data_structure/dynamic_lca	"1"	-
+data_structure/jump_forest	"2"	-
+data_structure/recent_forest	"1"	-
+data_structure/range_components	"2"	-
+data_structure/spanning_width	"1"	-
+data_structure/range_blocks	"1"	-
+data_structure/range_mode	"-2"	-
+data_structure/mo_order	-	b==3 && head.size()==2 && head[0]==0 && head[1]==1 && next[0]==-1 && next[1]==-1
+data_structure/mo	-	a==vector<int>{9}
+data_structure/mo_frequency	"2"	-
+data_structure/mo_updates	-	ans==vector<int>{8}
+data_structure/distinct_with_updates	-	a==vector<int>{2}
+data_structure/rollback_mo	-	a==vector<int>{10}
+data_structure/equal_span	-	a==vector<int>{2}
+data_structure/max_frequency_product	-	a.size()==1 && a[0]==5
+data_structure/path_distinct	"2"	-
+data_structure/scan_axes	"-1 0 1 -1 0 1 "	-
+data_structure/rectangle_sum	"1"	-
+data_structure/box_sum	"1"	-
+data_structure/strict_dominance	"1"	-
+data_structure/parallel_kth	-	v==vector<int>{3}
+data_structure/range_knapsack	"4"	-
+tree/hld	"1"	-
+tree/lca_rmq	"1"	-
+tree/centroid_pairs	"1"	-
+graph/topological_sort	-	order && *order==vector<int>{1,2}
+graph/weighted_arc	-	g[1][0].to==2 && g[1][0].weight==7 && !g[1][0].id
+graph/weighted_graph	-	g[1][0].id==1 && g[2][0].id==1 && g[2][0].to==1 && g[2][0].weight==7
+graph/dense_dijkstra	-	d[1]==0 && d[2]==4
+graph/distances	-	d[1]==0 && d[2]==7
+graph/radix_heap	"2"	-
+graph/dijkstra	"1"	-
+graph/checked_distances	"-7"	-
+graph/signed_paths	-	d && (*d)[1]==0 && (*d)[2]==-3
+graph/spfa	-	d && (*d)[1]==0 && (*d)[2]==-3
+graph/min_plus_row	"1"	-
+graph/floyd	"3"	-
+graph/min_cycle	"7"	-
+graph/min_plus	"4"	-
+graph/floyd_power	-	d[1][2]==-5 && d[2][1]==LLONG_MAX
+graph/layered_paths	-	d[1]==0 && d[2]==0
+graph/residue_paths	-	count==9
+graph/scc_ids	"1"	-
+graph/scc	-	s.count==2 && s.id[1]==s.id[2] && dag[s.id[1]]==vector<int>{s.id[3]}
+graph/difference_constraints	-	a && (*a)[1]==1 && (*a)[2]==2
+graph/minimum_ones	-	a && *a==vector<int>{0,0,0,1,1}
+graph/lowlink	-	!g.bridge[1] && !g.bridge[2] && g.bridge[3] && g.cut[2] && !forest.empty()
+graph/block_cut_paths	-	w && *w==-1
+graph/cactus	-	d==5
+graph/two_sat	-	x && (*x)[1]+(*x)[2]==1 && (*x)[3]
+graph/euler_path	-	trail && trail->edges.size()==2 && trail->vertices.front()==trail->vertices.back()
+graph/triangles	-	count==1
+graph/segment_graph	-	distances(t.g,1)[4]==3 && distances(t.g,2)[5]==3 && distances(t.g,3)[4]==graph_inf
+graph/range_sat	-	(sat.force(1),[&](){auto s=sat.solve();return s && (*s)[1] && !(*s)[2] && !(*s)[3];}())
+graph/sparse_graph	-	distances(t.g,4)[1]==6 && distances(t.g,2)[5]==6
+graph/bipartite_coloring	-	color && (*color)[1]==1 && (*color)[2]==2 && (*color)[3]==1
+graph/matching	-	match.size==2 && match.left[1]==2 && match.right[1]==2
+graph/dinic	"3"	-
+graph/bipartite_cover	-	c.size==1 && c.right[1] && c.required_right[1] && !c.required_left[1] && !c.required_left[2]
+graph/bounded_flow	-	ans && ans->value==2 && ans->flow[1]==2
+graph/vertex_cut	-	cut && cut->first==2 && cut->second==vector<int>{2}
+graph/cut_components	-	k==2 && id[1]==1 && id[2]==1 && id[3]==2
+graph/min_cut	-	cuts[1].possible && cuts[1].required
+graph/integer_cost_flow	-	a && a->first==2 && a->second==-10
+graph/min_cost_flow	-	a && a->first==3 && a->second==-3.75L
+graph/bounded_cost_flow	-	ans && ans->first==-6 && ans->second[1]==3
+graph/assignment	-	a && a->weight==6 && a->right[1]==2 && a->right[2]==1
+graph/balanced_assignment	-	value==6
+graph/profit_cut	-	side[1] && !side[2] && f.x[1]==3
+graph/closure	-	ans.first==4 && ans.second==vector<int>{1,2}
+graph/densest_subgraph	-	nodes.size()==3
+graph/dag_cover	-	paths.size()==2 && paths[0].size()+paths[1].size()==3
+graph/antichain	-	a.width==2
+graph/flow_rollback	-	lost==5
+string/string_hash	"1"	-
+string/wide_hash	"286396029"	-
+string/prefix_function	-	p==vector<int>{0,0,1,2,3}
+string/kmp	-	pos==vector<int>{0,1,2}
+string/kmp_automaton	-	pi==vector<int>{2,3}
+string/z_function	-	z==vector<int>{3,0,1,2,0}
+string/trie	"1"	-
+string/xor_trie	"5"	-
+string/carry_trie	"4"	-
+string/neighborhood_xor	"3"	-
+string/persistent_trie	"4"	-
+string/aho_corasick	-	cnt==vector<int>{3,2,3}
+string/dynamic_aho	"0"	-
+string/suffix_array	"5"	-
+string/kasai	"1"	-
+string/suffix_info	"1"	-
+string/suffix_lcp	"3"	-
+string/sais	-	order==vector<int>{5,3,1,0,4,2}
+string/min_rotation	"1"	-
+string/suffix_automaton	-	match.size()==4 && match[0][1]==1 && match[1][1]==2 && match[2][1]==0 && match[3][1]==1
+string/generalized_sam	-	sam.distinct()==4
+string/sam_endpos	"3"	-
+string/manacher	"1"	-
+string/palindrome_tree	"1"	-
+string/double_palindrome	"8"	-
+string/palindrome_score	"52"	-
+string/bitset_matcher	"3"	-
+string/palindrome_series	"2"	-
+dp/tree_knapsack	"1"	-
+dp/submask	"5 4 1 0 "	-
+dp/unicyclic	"8"	-
+dp/dynamic_independent_set	"5"	-
+math/inverses	"4"	-
+linear_algebra/matrix	"55"	-
+linear_algebra/solution	"0"	-
+linear_algebra/determinant	"4"	-
+linear_algebra/xor_basis	-	x && *x==5
+linear_algebra/xor_walk	-	x && *x==7
+linear_algebra/range_xor	-	ans.size()==1 && ans[0]==6
+linear_algebra/wide_xor_basis	-	y==x
+misc/kth_smallest	-	x && *x==2
+misc/inversions	"2"	-
+misc/fractional	-	abs(v-4.L/3)<1e-14L
+misc/ratio_route	-	v==0 && path==vector<int>{1,2}
+misc/subset_count	"5"	-
+misc/merge_intervals	-	merged==vector<pair<int,int>>{{-4,6}}
+misc/int128	"27670116110564327421"	-
+misc/fast_io	"-42\n"	-
+misc/interactive_io	-	out.str()=="9\n"
+misc/timer	-	t.seconds()>=0
+misc/debug	-	x==3
+misc/random_data	-	edges.size()==5 && ranges::all_of(edges,[](auto e){return e[0]!=e[1] && 1<=e[2] && e[2]<=10;})
+misc/pbds	"1"	-
+misc/ordered_bag	-	x && *x==5
+misc/bitset_closure	"1"	-
+misc/dynamic_bitset	"1"	-

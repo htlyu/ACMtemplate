@@ -1,0 +1,7 @@
+2 6
+lca 1 2
+link 1 2
+lca 1 2
+cut 1
+link 2 1
+lca 1 2

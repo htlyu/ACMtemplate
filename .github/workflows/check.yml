@@ -1,0 +1,66 @@
+name: GNU++20 templates
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify metadata, generated files and formatting
+        run: |
+          python3 -m venv .build/venv
+          .build/venv/bin/python -m pip install clang-format==21.1.8
+          make format-check CLANG_FORMAT=.build/venv/bin/clang-format
+          make docs-check
+      - name: Compile and run each standalone C++ file and test suite
+        run: make test JOBS=2
+      - name: Run 1,000 cases per randomized group
+        run: make stress JOBS=2
+      - name: Exercise benchmarks and check comparable results
+        run: make bench
+      - name: Save reproducible failing cases
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contest-failures
+          path: .build/failures/
+          include-hidden-files: true
+          if-no-files-found: ignore
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: make sanitize SAN_JOBS=2
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanitizer-failures
+          path: .build/failures/
+          include-hidden-files: true
+          if-no-files-found: ignore
+  handbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the checked-in PDF and Markdown before rebuilding
+        run: make docs-check
+      - name: Install XeLaTeX and Chinese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-xetex texlive-lang-chinese texlive-lang-cjk texlive-latex-extra \
+            texlive-fonts-recommended fonts-lmodern fonts-noto-cjk fonts-dejavu-core poppler-utils
+      - name: Build and inspect the handbook
+        run: |
+          make docs
+          make docs-check
+          git diff --exit-code -- Algorithm-template.md docs/migration.md examples/README.md
+          pdfinfo Algorithm-template.pdf
