@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_BIPARTITE_COLORING_FAST
 #define ACM_GRAPH_BIPARTITE_COLORING_FAST
-namespace fast
-{
 // 给每个点涂 1 或 2，使每条边两端颜色不同。做不到返回空。
 inline optional<vector<int>> bipartite_coloring(int n, const vector<array<int, 2>>& edges)
 {
@@ -46,5 +44,4 @@ inline optional<vector<int>> bipartite_coloring(int n, const vector<array<int, 2
   }
   return p;
 }
-} // namespace fast
 #endif

@@ -26,8 +26,6 @@ inline void radix_sort(vector<pair<int, int>>& a, vector<pair<int, int>>& b)
 
 #ifndef ACM_DATA_STRUCTURE_OFFLINE_RECTANGLE_SUM_FAST
 #define ACM_DATA_STRUCTURE_OFFLINE_RECTANGLE_SUM_FAST
-namespace fast
-{
 // 先做完所有矩形加，再回答所有矩形求和。
 inline vector<int> offline_rectangle_sum(const vector<array<int, 5>>& updates,
                                          const vector<array<int, 4>>& queries)
@@ -119,5 +117,4 @@ inline vector<int> offline_rectangle_sum(const vector<array<int, 5>>& updates,
   }
   return vector<int>(ans.begin(), ans.end());
 }
-} // namespace fast
 #endif

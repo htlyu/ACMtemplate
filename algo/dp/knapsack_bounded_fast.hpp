@@ -25,8 +25,6 @@ inline void knapsack_unbounded(vector<int>& dp, int v, int w)
 
 #ifndef ACM_DP_KNAPSACK_BOUNDED_FAST
 #define ACM_DP_KNAPSACK_BOUNDED_FAST
-namespace fast
-{
 // 多重背包：体积 v、价值 w 的物品最多取 count 件。
 inline void knapsack_bounded(vector<int>& dp, int v, int w, int count)
 {
@@ -60,5 +58,4 @@ inline void knapsack_bounded(vector<int>& dp, int v, int w, int count)
     }
   }
 }
-} // namespace fast
 #endif

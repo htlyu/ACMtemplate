@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_TERNARY_SEARCH_FAST
 #define ACM_MISC_TERNARY_SEARCH_FAST
-namespace fast
-{
 // 在 [l, r] 上找让 f 最大的位置，f 要先升后降。
 inline long double argmax_real(long double l, long double r, auto f)
 {
@@ -18,5 +16,4 @@ inline long double argmax_real(long double l, long double r, auto f)
   }
   return midpoint(l, r);
 }
-} // namespace fast
 #endif

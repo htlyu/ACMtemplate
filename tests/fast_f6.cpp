@@ -1,24 +1,29 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/frequency_forest.hpp"
-#include "algo/data_structure/frequency_forest_fast.hpp"
 #include "algo/data_structure/li_chao.hpp"
-#include "algo/data_structure/li_chao_fast.hpp"
 #include "algo/data_structure/next_greater.hpp"
-#include "algo/data_structure/next_greater_fast.hpp"
 #include "algo/data_structure/offline_connectivity.hpp"
-#include "algo/data_structure/offline_connectivity_fast.hpp"
 #include "algo/data_structure/range_knapsack.hpp"
-#include "algo/data_structure/range_knapsack_fast.hpp"
 #include "algo/data_structure/rollback_dsu.hpp"
-#include "algo/data_structure/rollback_dsu_fast.hpp"
 #include "algo/data_structure/sliding_window.hpp"
 #include "algo/data_structure/sliding_window_2d.hpp"
-#include "algo/data_structure/sliding_window_2d_fast.hpp"
-#include "algo/data_structure/sliding_window_fast.hpp"
 #include "algo/data_structure/sparse_table.hpp"
 #include "algo/data_structure/sparse_table_2d.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/data_structure/frequency_forest_fast.hpp"
+#include "algo/data_structure/li_chao_fast.hpp"
+#include "algo/data_structure/next_greater_fast.hpp"
+#include "algo/data_structure/offline_connectivity_fast.hpp"
+#include "algo/data_structure/range_knapsack_fast.hpp"
+#include "algo/data_structure/rollback_dsu_fast.hpp"
+#include "algo/data_structure/sliding_window_2d_fast.hpp"
+#include "algo/data_structure/sliding_window_fast.hpp"
 #include "algo/data_structure/sparse_table_2d_fast.hpp"
 #include "algo/data_structure/sparse_table_fast.hpp"
+} // namespace fast
 
 // 滑窗求最小还是最大必须写明，不写 minimum 应当编译不过。
 template <class T>

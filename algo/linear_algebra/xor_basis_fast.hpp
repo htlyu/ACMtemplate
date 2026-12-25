@@ -1,7 +1,5 @@
 #ifndef ACM_LINEAR_ALGEBRA_XOR_BASIS_FAST
 #define ACM_LINEAR_ALGEBRA_XOR_BASIS_FAST
-namespace fast
-{
 // 线性基：用至多 64 个数代表一堆数能异或出的所有值。
 struct XorBasis
 {
@@ -52,5 +50,4 @@ struct XorBasis
     return x;
   }
 };
-} // namespace fast
 #endif

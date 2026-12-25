@@ -1,7 +1,5 @@
 #ifndef ACM_LINEAR_ALGEBRA_RANGE_XOR_FAST
 #define ACM_LINEAR_ALGEBRA_RANGE_XOR_FAST
-namespace fast
-{
 // 一次读入所有询问，求每个区间里选若干个数的最大异或值。
 inline vector<u64> range_xor_max(const vector<u64>& a,
                                  const vector<pair<int, int>>& queries)
@@ -60,5 +58,4 @@ inline vector<u64> range_xor_max(const vector<u64>& a,
   }
   return ans;
 }
-} // namespace fast
 #endif

@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_EULER_PATH_FAST
 #define ACM_GRAPH_EULER_PATH_FAST
-namespace fast
-{
 // 一笔画：每条边恰好走一次，求走法。
 struct EulerPath
 {
@@ -67,5 +65,4 @@ inline optional<EulerPath> euler_path(int n, const vector<array<int, 2>>& edges,
   for (int e : a.edges) a.vertices[++r] = edges[abs(e) - 1][e > 0];
   return a;
 }
-} // namespace fast
 #endif

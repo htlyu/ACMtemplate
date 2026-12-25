@@ -3,16 +3,12 @@
 #include "algo/data_structure/offline_connectivity.hpp"
 #include "algo/data_structure/rectangle_union.hpp"
 #include "algo/data_structure/color_path_counts.hpp"
-#include "algo/data_structure/unique_subarrays.hpp"
 
 void test()
 {
   CHECK(rectangle_union_area({}) == 0);
-  CHECK(unique_subarrays({0, 0, 3}) == 3);
-  CHECK(unique_subarrays({}) == 0);
   CHECK(rectangle_union_area({{-1000000000, 0, 1000000000, 1}}) == 2000000000);
   CHECK(rectangle_union_area({{0, 0, 3, 3}, {3, 3, 0, 0}, {1, 1, 2, 2}}) == 9);
-  CHECK(unique_subarrays({0}) == 0);
   CHECK(color_path_counts({0, 1}, {}) == vector<int>({0, 1}));
   bool called = false;
   OfflineConnectivity(1, 0).run([&](int, const RollbackDsu&) { called = true; });
@@ -34,25 +30,6 @@ void test()
                for (int b = min(y, v); b < max(y, v); ++b) covered.emplace(a, b);
            }
            CHECK(rectangle_union_area(rects) == ssize(covered));
-         });
-
-  stress("unique_subarrays",
-         [&](mt19937_64& rng)
-         {
-           int n = rnd(rng, 1, 30), ans = 0;
-           record_case(n);
-           vector<int> a(n + 1);
-           for (int i = 1; i <= n; ++i) a[i] = rnd(rng, -3, 3);
-           for (int l = 1; l <= n; ++l)
-           {
-             map<int, int> count;
-             for (int r = l; r <= n; ++r)
-             {
-               ++count[a[r]];
-               ans += ranges::any_of(count, [](auto kv) { return kv.second == 1; });
-             }
-           }
-           CHECK(unique_subarrays(a) == ans);
          });
 
   stress("offline_connectivity",

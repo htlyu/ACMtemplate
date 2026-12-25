@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/historical_max.hpp"
 #include "algo/data_structure/historical_sum.hpp"
-#include "algo/data_structure/suffix_cover_sums.hpp"
 void test()
 {
   HistoricalMax h({0, -1000000000, -999999999});
@@ -51,8 +50,4 @@ void test()
   CHECK(s.query(1, 7).second == 16);
   CHECK(s.query(2, 2).second == 8);
   CHECK(s.query(1, 7).first == 6);
-  CHECK(suffix_cover_sums({0, 1, 2, 2, 2, 2}, {{1, 5, 1, 5}}) == vector<int>{45});
-  vector<int> a{0, -1000000000, 0, 1000000000, -1000000000, -1000000000};
-  auto q = suffix_cover_sums(a, {{4, 5, 1, 3}, {1, 5, 5, 5}, {1, 5, 1, 5}});
-  CHECK((q == vector<int>{0, 17, 38}));
 }

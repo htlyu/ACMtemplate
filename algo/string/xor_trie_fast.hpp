@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_XOR_TRIE_FAST
 #define ACM_STRING_XOR_TRIE_FAST
-namespace fast
-{
 // 可增删的 01 字典树：求最大异或，以及 minimax（见下面同名函数）。
 struct XorTrie
 {
@@ -97,5 +95,4 @@ struct XorTrie
     return (tr[find(~x).first].x ^ x) & mask;
   }
 };
-} // namespace fast
 #endif

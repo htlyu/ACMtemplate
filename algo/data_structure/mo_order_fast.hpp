@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_MO_ORDER_FAST
 #define ACM_DATA_STRUCTURE_MO_ORDER_FAST
-namespace fast
-{
 // 给莫队的询问排处理顺序，不用比较排序。
 // 返回块长、每块的第一问 head、每问的下一问 next，-1 为没有。
 inline auto mo_order(int n, int m, auto key, bool roll = false)
@@ -28,5 +26,4 @@ inline auto mo_order(int n, int m, auto key, bool roll = false)
     }
   return tuple{b, move(head), move(next)};
 }
-} // namespace fast
 #endif

@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_ORDERED_TREAP_FAST
 #define ACM_DATA_STRUCTURE_ORDERED_TREAP_FAST
-namespace fast
-{
 // 有序多重集合：能查排名，还能把不小于 c 的数一起减 c。
 struct OrderedTreap
 {
@@ -214,5 +212,4 @@ struct OrderedTreap
     return ans;
   }
 };
-} // namespace fast
 #endif

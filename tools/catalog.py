@@ -67,6 +67,15 @@ def catalog() -> list[Entry]:
     return entries
 
 
+def is_fast(entry):
+    return entry.stem.endswith("_fast")
+
+
+def by_version(entries):
+    """正常版和优化版里的函数同名，不能写进同一份程序，分成两组。"""
+    return [[e for e in entries if is_fast(e) == fast] for fast in (False, True)]
+
+
 def migration(entries: list[Entry]):
     by_id = {}
     for e in entries:
@@ -80,7 +89,10 @@ def migration(entries: list[Entry]):
     ):
         if int(number) != idx:
             raise ValueError(f"迁移清单缺少第 {idx} 项")
-        if target == "-":
+        if target == "删除":
+            if idx in by_id:
+                raise ValueError(f"代码块 {idx} 已标记删除，却还有实现")
+        elif target == "-":
             if idx not in by_id:
                 raise ValueError(f"代码块 {idx} 没有对应的实现")
             e = by_id.pop(idx)

@@ -52,8 +52,6 @@ inline void scan_axes(const auto& p, const auto& q, initializer_list<int> dims,
 
 #ifndef ACM_DATA_STRUCTURE_BOX_SUM_FAST
 #define ACM_DATA_STRUCTURE_BOX_SUM_FAST
-namespace fast
-{
 // 离线求多个长方体内的点权和，边界上的点也算。
 inline vector<int> box_sum(const vector<array<int, 4>>& p, const vector<array<int, 6>>& q)
 {
@@ -164,5 +162,4 @@ inline vector<int> box_sum(const vector<array<int, 4>>& p, const vector<array<in
   cdq(cdq, 0, a.size(), a, b);
   return ans;
 }
-} // namespace fast
 #endif

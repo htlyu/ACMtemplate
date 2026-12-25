@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_SLIDING_WINDOW_FAST
 #define ACM_DATA_STRUCTURE_SLIDING_WINDOW_FAST
-namespace fast
-{
 // 求每个长度为 k 的窗口的最值，结果按窗口左端点编号。
 // minimum 传 true 求最小值，传 false 求最大值。
 vector<int> window_extreme(const vector<int>& a, int k, bool minimum)
@@ -27,5 +25,4 @@ vector<int> window_extreme(const vector<int>& a, int k, bool minimum)
   }
   return b;
 }
-} // namespace fast
 #endif

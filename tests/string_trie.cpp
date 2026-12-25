@@ -1,10 +1,7 @@
 #include "tests/test.hpp"
 #include "algo/string/trie.hpp"
-#include "algo/tree/hld.hpp"
 #include "algo/string/carry_trie.hpp"
-#include "algo/string/neighborhood_xor.hpp"
 #include "algo/string/persistent_trie.hpp"
-#include "algo/string/subtree_distance_xor.hpp"
 #include "algo/string/xor_trie.hpp"
 
 void test_dynamic(mt19937_64& rng)
@@ -131,82 +128,8 @@ template <int Bits> void test_carry(mt19937_64& rng)
   }
 }
 
-template <int Bits> void test_tree(mt19937_64& rng)
-{
-  int n = rnd(rng, 1, 25), root = rnd(rng, 1, n);
-  vector<vector<int>> g(n + 1);
-  vector<u64> a(n + 1);
-  constexpr u64 mask = CarryTrie<Bits>::mask;
-  for (int i = 2; i <= n; ++i)
-  {
-    int p = rnd(rng, 1, i - 1);
-    g[i].push_back(p);
-    g[p].push_back(i);
-  }
-  for (int i = 1; i <= n; ++i) a[i] = rng() % 3 ? rng() & mask : mask;
-  Hld h(g, root);
-  auto sums = subtree_distance_xor<Bits>(h.parent, a);
-  vector<u64> want(n + 1);
-  for (int i = 1; i <= n; ++i)
-  {
-    u64 val = a[i];
-    for (int u = i; u; u = h.parent[u])
-    {
-      want[u] ^= val;
-      val = (val + 1) & mask;
-    }
-  }
-  CHECK(sums == want);
-  NeighborhoodXor<Bits> tr(g, a, root);
-  for (int i = 0; i < 40; ++i)
-  {
-    int u = rnd(rng, 1, n);
-    if (rng() % 2)
-    {
-      tr.increment_neighbors(u);
-      for (int v : g[u]) a[v] = (a[v] + 1) & mask;
-    }
-    else
-    {
-      u64 delta = rng();
-      tr.add(u, delta);
-      a[u] = (a[u] + delta) & mask;
-    }
-    for (int x = 1; x <= n; ++x)
-    {
-      u64 sum = 0;
-      for (int v : g[x]) sum ^= a[v];
-      CHECK(tr.query(x) == sum && tr.value(x) == a[x]);
-    }
-  }
-}
-
 void test()
 {
-  {
-    // 梳状树。每个主链点的叶子成对等权，在任意祖先处贡献都抵消。
-    int m = 512;
-    vector<vector<int>> g(17 * m + 1);
-    vector<u64> a(g.size());
-    for (int i = 1; i <= m; ++i)
-    {
-      if (i != m) g[i].push_back(i + 1);
-      for (int j = 0; j < 16; ++j)
-      {
-        int leaf = m + 16 * (i - 1) + j + 1;
-        a[leaf] = i + j / 2;
-        g[i].push_back(leaf);
-      }
-    }
-    auto ans = subtree_distance_xor<32>(Hld(g).parent, a);
-    u64 expected = 0;
-    for (int i = m; i; --i)
-    {
-      expected ^= m - i;
-      CHECK(ans[i] == expected);
-    }
-    for (int i = m + 1; i < ssize(a); ++i) CHECK(ans[i] == a[i]);
-  }
   PersistentTrie t;
   CHECK(!t.max_xor(1, 0, 0));
   t.append(9);
@@ -237,6 +160,4 @@ void test()
   stress("persistent_trie", test_persistent);
   stress("carry_trie", test_carry<6>);
   stress("carry_trie_64", test_carry<64>);
-  stress("tree_xor", test_tree<5>);
-  stress("tree_xor_64", test_tree<64>);
 }

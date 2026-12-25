@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_PALINDROME_TREE_FAST
 #define ACM_STRING_PALINDROME_TREE_FAST
-namespace fast
-{
 // 回文自动机：每种不同的回文是一个状态，可逐字添加、撤销。
 struct PalindromeTree
 {
@@ -129,5 +127,4 @@ struct PalindromeTree
     return cnt;
   }
 };
-} // namespace fast
 #endif

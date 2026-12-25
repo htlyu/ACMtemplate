@@ -10,7 +10,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from catalog import catalog, demo, migration, rows
+from catalog import by_version, catalog, demo, migration, rows
 from paste import ROOT, EXAMPLES, environment, snippet, sync
 
 BUILD = ROOT / ".build"
@@ -152,13 +152,15 @@ class Builder:
                            expected=out)
 
         self.parallel(check_entry, entries)
-        # 正序直接 include，逆序整体导出。每个调用拥有独立作用域。
-        native = '#include "contest.hpp"\n'
-        native += "".join(f'#include "algo/{e.name}.hpp"\n' for e in entries)
-        snippets = "\n".join(sample_block(e, checks) for e in entries)
-        driver = "\nsigned main()\n{\n" + snippets + "\n}\n"
-        self.generated("native", native + driver, native=True)
-        self.generated("combined", env + snippet([e.name for e in reversed(entries)]) + driver)
+        # 正序直接 include，逆序整体导出。每个调用拥有独立作用域。两份模板重名，分两批组合。
+        for suffix, group in zip(("", "_fast"), by_version(entries)):
+            native = '#include "contest.hpp"\n'
+            native += "".join(f'#include "algo/{e.name}.hpp"\n' for e in group)
+            snippets = "\n".join(sample_block(e, checks) for e in group)
+            driver = "\nsigned main()\n{\n" + snippets + "\n}\n"
+            self.generated("native" + suffix, native + driver, native=True)
+            self.generated("combined" + suffix,
+                           env + snippet([e.name for e in reversed(group)]) + driver)
         template = ROOT / "template.cpp"
         self.compile(template, self.dir / "template", independent(template.read_text(), "template"))
         run([self.dir / "template"], stdin=subprocess.DEVNULL, timeout=5)

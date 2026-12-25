@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_LINK_CUT_TREE_FAST
 #define ACM_DATA_STRUCTURE_LINK_CUT_TREE_FAST
-namespace fast
-{
 // 动态森林：边加边断边，边改边查两点间的路径。
 // 三种版本分别求路径上的和、异或、最小值，默认求和。
 enum class LinkCutKind
@@ -262,5 +260,4 @@ template <LinkCutKind K = LinkCutKind::Sum> struct LinkCutTree
 };
 using LinkCutXor = LinkCutTree<LinkCutKind::Xor>;
 using LinkCutMin = LinkCutTree<LinkCutKind::Min>;
-} // namespace fast
 #endif

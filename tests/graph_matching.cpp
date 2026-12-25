@@ -1,6 +1,5 @@
 #include "tests/test.hpp"
 #include "algo/graph/antichain.hpp"
-#include "algo/graph/balanced_assignment.hpp"
 #include "algo/graph/matching.hpp"
 #include "algo/graph/assignment.hpp"
 #include "algo/graph/bipartite_cover.hpp"
@@ -154,38 +153,26 @@ static void check_dag(mt19937_64& rng)
 static void check_assignment(mt19937_64& rng, int n)
 {
   vector<vector<int>> w(n + 1, vector<int>(n + 1, -inf));
-  vector<vector<int>> a(n + 1, vector<int>(n + 1)), b = a;
   for (int i = 1; i <= n; ++i)
     for (int j = 1; j <= n; ++j)
-    {
       if (rng() % 3) w[i][j] = rnd(rng, -20, 15);
-      a[i][j] = rnd(rng, -15, 10);
-      b[i][j] = rnd(rng, -15, 10);
-    }
   ostringstream input;
   for (int i = 1; i <= n; ++i)
-    for (int j = 1; j <= n; ++j)
-      input << '\n'
-            << i << ' ' << j << ' ' << w[i][j] << ' ' << a[i][j] << ' ' << b[i][j];
+    for (int j = 1; j <= n; ++j) input << '\n' << i << ' ' << j << ' ' << w[i][j];
   record_case(n, input.str());
   vector<int> permutation(n);
   iota(permutation.begin(), permutation.end(), 1LL);
-  int best = LLONG_MIN, balanced = LLONG_MIN;
+  int best = LLONG_MIN;
   do
   {
-    int weight = 0, sum = 0;
+    int weight = 0;
     bool ok = true;
-    vector<int> delta;
     for (int i = 1; i <= n; ++i)
     {
       int j = permutation[i - 1];
       if (w[i][j] != -inf) weight += w[i][j];
       else ok = false;
-      sum += a[i][j];
-      delta.push_back(b[i][j] - a[i][j]);
     }
-    sort(delta.begin(), delta.end(), greater<>());
-    balanced = max(balanced, accumulate(delta.begin(), delta.begin() + n / 2, sum));
     if (ok) best = max(best, weight);
   } while (next_permutation(permutation.begin(), permutation.end()));
   auto result = maximum_assignment(w);
@@ -204,19 +191,11 @@ static void check_assignment(mt19937_64& rng, int n)
     }
     CHECK(value == best);
   }
-  if (n % 2 == 0) CHECK(balanced_assignment(a, b) == balanced);
 }
 
 void test()
 {
   CHECK(maximum_assignment({})->weight == 0);
-  CHECK(balanced_assignment({}, {}) == 0);
-  vector<vector<int>> neg(5, vector<int>(5, -1'000'000'001)),
-      pos(5, vector<int>(5, 1'000'000'000));
-  CHECK(balanced_assignment(neg, pos) == -2);
-  CHECK(balanced_assignment(neg, neg) == 4 * -1'000'000'001LL);
-  vector<vector<int>> tied(23, vector<int>(23, -4));
-  CHECK(balanced_assignment(tied, tied) == -88);
   CHECK(Antichain(0, {}).width == 0);
   vector<vector<int>> w(3, vector<int>(3, -inf));
   w[1][1] = -1000000000;
@@ -224,12 +203,8 @@ void test()
   CHECK(maximum_assignment(w)->weight == -2000000000);
   w[1][2] = w[2][1] = 1000000000;
   CHECK(maximum_assignment(w)->weight == 2000000000);
-  CHECK(balanced_assignment({{}, {0, -9, -2}, {0, -3, -2}},
-                            {{}, {0, -4, -5}, {0, -1, -7}}) == -3);
   stress("graph_matching", check_matching);
   stress("graph_dag", check_dag);
   stress("graph_assignment",
          [](mt19937_64& rng) { check_assignment(rng, rnd(rng, 0, 6)); });
-  stress("graph_balanced_assignment",
-         [](mt19937_64& rng) { check_assignment(rng, 2 * rnd(rng, 0, 3)); });
 }

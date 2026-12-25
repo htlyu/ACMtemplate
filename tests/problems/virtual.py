@@ -1,6 +1,6 @@
 from random import Random
 
-PROGRAMS = ["tree_cut", "tree_colors"]
+PROGRAMS = ["tree_cut"]
 
 
 def check(run, seed):
@@ -35,28 +35,3 @@ def check(run, seed):
         lines.append(f"{len(keys)} " + " ".join(map(str, keys)))
         expected.append(str(min(c for c, red in values if red.isdisjoint(keys))))
     run("tree_cut", "\n".join(lines) + "\n", "\n".join(expected) + "\n")
-    lines = [str(n), *(f"{u} {v}" for u, v, _ in edges), str(q)]
-    expected = []
-    for _ in range(q):
-        starts = g.sample(nodes, g.randint(1, n))
-        speeds = [g.choice([1, 1, 2, 3, 10**6]) for _ in starts]
-        targets = g.sample(nodes, g.randint(1, n))
-        lines.append(f"{len(starts)} {len(targets)}")
-        lines.extend(f"{u} {v}" for u, v in zip(starts, speeds))
-        lines.append(" ".join(map(str, targets)))
-        color = {u: i for i, u in enumerate(starts, 1)}
-        while len(color) < n:
-            for i, speed in enumerate(speeds, 1):
-                for _ in range(min(speed, n)):
-                    add = {
-                        v
-                        for u, owner in color.items()
-                        if owner == i
-                        for v in adj[u]
-                        if v not in color
-                    }
-                    if not add:
-                        break
-                    color.update((v, i) for v in add)
-        expected.append(" ".join(str(color[u]) for u in targets))
-    run("tree_colors", "\n".join(lines) + "\n", "\n".join(expected) + "\n")

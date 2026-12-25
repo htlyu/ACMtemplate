@@ -123,7 +123,7 @@ void test()
   stress("misc_dancing_links_cover",
          [](mt19937_64& rng)
          {
-           // 列数超过 64，位集要用好几个整数。枚举行的子集来对拍。
+           // 列数超过 64，bitset 要用好几个整数。枚举行的子集来对拍。
            int m = rnd(rng, 60, 140), n = rnd(rng, 1, 10), density = rnd(rng, 30, 95);
            DancingLinks d(m);
            vector<bitset<140>> a(n);

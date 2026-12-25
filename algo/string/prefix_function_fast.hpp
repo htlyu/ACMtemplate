@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_PREFIX_FUNCTION_FAST
 #define ACM_STRING_PREFIX_FUNCTION_FAST
-namespace fast
-{
 // p[i]：前 i+1 个字符中，相同的开头与结尾最长多长（不算整段）。
 vector<int> prefix_function(string_view s)
 {
@@ -23,5 +21,4 @@ vector<int> prefix_function(string_view s)
   }
   return p;
 }
-} // namespace fast
 #endif

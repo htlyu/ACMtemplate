@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_MANACHER_FAST
 #define ACM_STRING_MANACHER_FAST
-namespace fast
-{
 // 求每个中心的最长回文，之后能立刻判断任意一段是否回文。
 struct Manacher
 {
@@ -29,5 +27,4 @@ struct Manacher
   }
   bool palindrome(int l, int r) const { return len[l + r] >= r - l; }
 };
-} // namespace fast
 #endif

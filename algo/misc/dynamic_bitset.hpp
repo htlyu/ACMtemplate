@@ -1,6 +1,6 @@
 #ifndef ACM_MISC_DYNAMIC_BITSET
 #define ACM_MISC_DYNAMIC_BITSET
-// 动态位集：长度可以运行时才定的 01 串，64 位一组打包存。
+// 动态 bitset：长度可以运行时才定的 01 串，64 位一组打包存。
 struct DynamicBitset
 {
   using B = DynamicBitset;
@@ -84,7 +84,7 @@ struct DynamicBitset
   }
   // 右移 k 就是左移 -k。
   B& operator>>=(int k) { return *this <<= -k; }
-  // 两个等长位集逐组做运算 op，与、或、异或共用它。
+  // 两个等长 bitset 逐组做运算 op，与、或、异或共用它。
   B& combine(const B& b, auto op)
   {
     for (int i = 0; i < ssize(w); ++i) w[i] = op(w[i], b.w[i]);
@@ -93,7 +93,7 @@ struct DynamicBitset
   B& operator&=(const B& b) { return combine(b, bit_and<>()); }
   B& operator|=(const B& b) { return combine(b, bit_or<>()); }
   B& operator^=(const B& b) { return combine(b, bit_xor<>()); }
-  // 下面的 a 是复制来的一份，改完直接交出去，原来的位集不变。
+  // 下面的 a 是复制来的一份，改完直接交出去，原来的 bitset 不变。
   friend auto operator&(B a, const B& b) { return move(a &= b); }
   friend auto operator|(B a, const B& b) { return move(a |= b); }
   friend auto operator^(B a, const B& b) { return move(a ^= b); }

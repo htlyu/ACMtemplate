@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/string/palindrome_tree.hpp"
 #include "algo/string/double_palindrome.hpp"
-#include "algo/string/palindrome_score.hpp"
 #include "algo/string/palindrome_series.hpp"
 
 bool palindrome(string_view s)
@@ -70,37 +69,6 @@ void test_rollback(mt19937_64& rng)
   validate(PalindromeTree(s), s);
 }
 
-void test_score(mt19937_64& rng)
-{
-  int n = rnd(rng, 0, 5), mod = rnd(rng, 1, 1000);
-  PalindromeScore score(n, mod, 2);
-  string s;
-  map<string, int> counts;
-  // 枚举所有目标串，逐个统计相同回文子串形成的位置对。
-  for (int mask = 0; mask < (1LL << n); ++mask)
-  {
-    string word(n, 'a');
-    for (int j = 0; j < n; ++j) word[j] += mask >> j & 1;
-    for (auto& [key, c] : palindromes(word)) counts[key] += c;
-  }
-  for (int i = 0; i < 20; ++i)
-  {
-    if (rng() % 3)
-    {
-      s.push_back('a' + rng() % 2);
-      score.append(s.back());
-    }
-    else
-    {
-      CHECK(score.pop() == !s.empty());
-      if (!s.empty()) s.pop_back();
-    }
-    int want = 0;
-    for (auto& [key, c] : palindromes(s)) want += c * counts[key];
-    CHECK(score.total == want % mod);
-  }
-}
-
 void test_partitions(const string& s, int mod)
 {
   int n = s.size(), best = 0;
@@ -124,20 +92,6 @@ void test_partitions(const string& s, int mod)
 
 void test()
 {
-  {
-    // 目标串长 10¹⁸，恰是模数的倍数。
-    const int mod = 2000000000;
-    PalindromeScore t(1000000000000000000, mod, 1);
-    t.append('a');
-    CHECK(t.total == 0);
-    t.append('a');
-    CHECK(t.total == mod - 1);
-    t.append('a');
-    CHECK(t.total == mod - 4);
-    CHECK(t.pop() && t.total == mod - 1);
-    CHECK(t.pop() && t.total == 0);
-    CHECK(t.pop() && !t.pop() && t.total == 0);
-  }
   {
     PalindromeTree t("abacaba", true);
     for (int i = 0; i < 520; ++i)
@@ -176,7 +130,6 @@ void test()
     }
   }
   stress("palindrome_tree_rollback", test_rollback);
-  stress("palindrome_score", test_score);
   stress("palindrome_series_double",
          [&](mt19937_64& rng)
          {

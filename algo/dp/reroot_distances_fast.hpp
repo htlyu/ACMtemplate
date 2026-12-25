@@ -1,7 +1,5 @@
 #ifndef ACM_DP_REROOT_DISTANCES_FAST
 #define ACM_DP_REROOT_DISTANCES_FAST
-namespace fast
-{
 // 对每个点 u，求各点到 u 的距离乘点权之和。
 inline vector<int> reroot_distances(const vector<vector<int>>& g,
                                     const vector<int>& w = {})
@@ -36,5 +34,4 @@ inline vector<int> reroot_distances(const vector<vector<int>>& g,
   for (auto [u, p] : q | views::drop(1)) a[u] = a[p] + total - 2 * a[u];
   return a;
 }
-} // namespace fast
 #endif

@@ -82,8 +82,6 @@ struct LcaRmq
 
 #ifndef ACM_GRAPH_CACTUS_FAST
 #define ACM_GRAPH_CACTUS_FAST
-namespace fast
-{
 // 仙人掌（每条边至多在一个环里）上求两点最短距离。
 // 环顶是环上最先访问的点，环尾是最后访问的点，两者有边相连。
 struct Cactus
@@ -205,5 +203,4 @@ struct Cactus
     return s - (a == b ? 2 * min(d, e) : max(min(a, b), 2 * (d + e) - max(a, b)));
   }
 };
-} // namespace fast
 #endif

@@ -1,7 +1,5 @@
 #ifndef ACM_LINEAR_ALGEBRA_DETERMINANT_FAST
 #define ACM_LINEAR_ALGEBRA_DETERMINANT_FAST
-namespace fast
-{
 // 行列式对 mod 取余，mod 不必是质数。a 下标从 1 开始。
 inline int determinant(vector<vector<int>> a, int mod)
 {
@@ -44,5 +42,4 @@ inline int determinant(vector<vector<int>> a, int mod)
   for (int i = 1; i <= n; ++i) det = det * a[i][i] % mod;
   return det < 0 ? det + mod : det;
 }
-} // namespace fast
 #endif

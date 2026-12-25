@@ -1,8 +1,6 @@
 # 算法片段或整题，随后列出需要内嵌的实现。顺序由左至右，自行递归去重。
 data_structure/distinct_with_updates data_structure/mo_updates
-data_structure/equal_span data_structure/rollback_mo data_structure/ranks
 data_structure/li_chao_segments data_structure/li_chao
-data_structure/max_frequency_product data_structure/rollback_mo data_structure/ranks
 data_structure/offline_connectivity data_structure/rollback_dsu
 data_structure/path_distinct data_structure/tree_mo data_structure/ranks
 data_structure/persistent_kth data_structure/ranks
@@ -12,7 +10,6 @@ data_structure/sliding_window_2d data_structure/sliding_window
 data_structure/spanning_width data_structure/dsu
 data_structure/strict_dominance data_structure/radix_sort
 data_structure/tree_mo tree/hld
-dp/equal_pairs data_structure/ranks
 dp/knapsack dp/knapsack_relax
 dp/knapsack_bounded dp/knapsack
 dp/knapsack_group dp/knapsack_relax
@@ -29,7 +26,6 @@ graph/dijkstra graph/weighted_arc
 graph/distances graph/weighted_arc
 graph/flow_rollback graph/dinic
 graph/floyd graph/min_plus_row
-graph/floyd_power graph/floyd graph/min_plus
 graph/layered_paths graph/weighted_arc
 graph/min_cost_flow graph/integer_cost_flow
 graph/min_cut graph/cut_components
@@ -52,18 +48,14 @@ math/sieve math/divisors
 string/dynamic_aho string/aho_corasick
 string/generalized_sam string/suffix_automaton string/trie
 string/kmp string/prefix_function
-string/neighborhood_xor string/carry_trie
-string/palindrome_score string/palindrome_tree
 string/suffix_info string/suffix_array string/kasai
 string/suffix_lcp data_structure/block_rmq string/suffix_array string/kasai
 tree/centroid_pairs graph/weighted_arc
 tree/subtree_modes tree/hld
-tree/virtual_colors tree/virtual_tree
 tree/virtual_cut tree/hld
 tree/virtual_tree tree/hld
 data_structure/box_sum_fast data_structure/scan_axes
 data_structure/distinct_with_updates_fast data_structure/mo_updates_fast
-data_structure/equal_span_fast data_structure/rollback_mo_fast data_structure/ranks
 data_structure/mo_fast data_structure/mo_order_fast
 data_structure/offline_connectivity_fast data_structure/rollback_dsu_fast
 data_structure/offline_rectangle_sum_fast data_structure/radix_sort
@@ -74,7 +66,6 @@ data_structure/sliding_window_2d_fast data_structure/sliding_window_fast
 data_structure/tree_mo_fast tree/hld_fast data_structure/mo_order_fast
 dp/knapsack_bounded_fast dp/knapsack
 dp/knapsack_group_fast dp/knapsack_relax
-dp/profile_dp data_structure/hash_table
 dp/top_k_penalty_fast data_structure/radix_sort
 geometry/angle_sweep geometry/point
 geometry/circle geometry/point
@@ -130,14 +121,12 @@ string/runs string/sais string/kasai data_structure/block_rmq
 tree/centroid_pairs_fast graph/weighted_arc
 tree/subtree_modes_fast tree/hld_fast
 tree/tree_difference tree/lca_rmq
-tree/virtual_colors_fast tree/virtual_tree_fast
 tree/virtual_cut_fast tree/hld_fast
 tree/virtual_tree_fast tree/hld_fast
 tree/kruskal data_structure/dsu
 examples/data_structure_affine.cpp data_structure/link_cut_tree
 examples/data_structure_assign.cpp data_structure/binary_assign_tree
 examples/data_structure_beats.cpp data_structure/segment_beats
-examples/data_structure_cards.cpp data_structure/winning_cards
 examples/data_structure_color_paths.cpp data_structure/color_path_counts
 examples/data_structure_dictionary.cpp data_structure/relation_dsu
 examples/data_structure_dot.cpp data_structure/prefix_dot_product
@@ -156,22 +145,15 @@ examples/data_structure_range_components.cpp data_structure/range_components
 examples/data_structure_reverse.cpp data_structure/splay_sequence
 examples/data_structure_sequence.cpp data_structure/sequence_treap
 examples/data_structure_subarray_minimum.cpp data_structure/subarray_minimum_sums
-examples/data_structure_subtract.cpp data_structure/purchase_counts
-examples/data_structure_suffix_cover.cpp data_structure/suffix_cover_sums
-examples/data_structure_unique.cpp data_structure/unique_subarrays
 examples/data_structure_width.cpp data_structure/spanning_width
 examples/data_structure_xor.cpp data_structure/xor_dsu
 examples/dp_choose.cpp dp/top_k_penalty
-examples/dp_dice.cpp dp/dice_path
-examples/dp_flips.cpp dp/min_flips
 examples/dp_layout.cpp dp/lower_hull
-examples/dp_pairs.cpp dp/equal_pairs
 examples/dp_party.cpp dp/dynamic_independent_set
 examples/dp_reroot.cpp dp/reroot_distances
 examples/dp_schedule.cpp dp/lower_hull
 examples/graph_antichain.cpp graph/antichain
 examples/graph_assignment.cpp graph/assignment
-examples/graph_balanced.cpp graph/balanced_assignment
 examples/graph_block_paths.cpp graph/block_cut_paths
 examples/graph_cactus.cpp graph/cactus
 examples/graph_candies.cpp graph/difference_constraints
@@ -185,7 +167,6 @@ examples/graph_group_sat.cpp graph/two_sat
 examples/graph_lis.cpp graph/cut_components
 examples/graph_minimum_ones.cpp graph/minimum_ones
 examples/graph_necklace.cpp graph/euler_path
-examples/graph_negate.cpp graph/floyd_power
 examples/graph_neighbors.cpp graph/euler_path
 examples/graph_replacement.cpp graph/replacement_paths
 examples/graph_residues.cpp graph/residue_paths
@@ -195,12 +176,10 @@ examples/graph_spaced_cover.cpp graph/two_sat
 examples/linear_algebra_range.cpp linear_algebra/range_xor
 examples/linear_algebra_walk.cpp linear_algebra/xor_walk
 examples/math_diophantine.cpp math/positive_solutions
-examples/misc_fractional.cpp misc/ratio_route
 examples/misc_ordered.cpp misc/ordered_bag
 examples/misc_subset.cpp misc/subset_count
 examples/offline_colors.cpp data_structure/distinct_with_updates
 examples/offline_kth.cpp data_structure/parallel_kth
-examples/offline_product.cpp data_structure/max_frequency_product
 examples/offline_tree_colors.cpp data_structure/path_distinct
 examples/string_bitset.cpp string/bitset_matcher
 examples/string_borders.cpp misc/int128 string/border_series
@@ -208,18 +187,14 @@ examples/string_documents.cpp string/sam_endpos
 examples/string_double.cpp string/double_palindrome
 examples/string_dynamic_aho.cpp string/dynamic_aho
 examples/string_minimax.cpp string/xor_trie
-examples/string_neighbors.cpp string/neighborhood_xor
 examples/string_pal_suffix.cpp string/palindrome_tree
 examples/string_partitions.cpp string/palindrome_series
 examples/string_patterns.cpp string/aho_corasick
 examples/string_positions.cpp string/sam_endpos
 examples/string_prefix.cpp string/kmp_automaton
-examples/string_score.cpp string/palindrome_score
 examples/string_shortest.cpp string/bitset_matcher
-examples/string_subtree.cpp string/subtree_distance_xor
 examples/string_xor.cpp string/xor_trie
 examples/tree_best_root.cpp tree/tree_hash
-examples/tree_colors.cpp tree/virtual_colors
 examples/tree_cut.cpp tree/virtual_cut
 examples/tree_extra_leaf.cpp tree/tree_hash
 examples/tree_hld.cpp data_structure/range_add_tree tree/hld

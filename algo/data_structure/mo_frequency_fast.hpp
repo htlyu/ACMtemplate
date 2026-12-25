@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_MO_FREQUENCY_FAST
 #define ACM_DATA_STRUCTURE_MO_FREQUENCY_FAST
-namespace fast
-{
 // 求每个询问区间里，出现最多的值出现了几次。
 inline vector<int> mode_frequency(vector<int> a, const vector<pair<int, int>>& q)
 {
@@ -95,5 +93,4 @@ inline vector<int> mode_frequency(vector<int> a, const vector<pair<int, int>>& q
     }
   return ans;
 }
-} // namespace fast
 #endif

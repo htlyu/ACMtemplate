@@ -1,26 +1,31 @@
 #include "tests/test.hpp"
 #include "algo/misc/argmin_int.hpp"
-#include "algo/misc/argmin_int_fast.hpp"
 #include "algo/misc/fractional.hpp"
-#include "algo/misc/fractional_fast.hpp"
 #include "algo/misc/inversions.hpp"
-#include "algo/misc/inversions_fast.hpp"
 #include "algo/misc/kth_smallest.hpp"
-#include "algo/misc/kth_smallest_fast.hpp"
 #include "algo/misc/merge_intervals.hpp"
-#include "algo/misc/merge_intervals_fast.hpp"
 #include "algo/misc/subset_count.hpp"
-#include "algo/misc/subset_count_fast.hpp"
 #include "algo/misc/ternary_search.hpp"
-#include "algo/misc/ternary_search_fast.hpp"
 #include "algo/tree/boruvka.hpp"
-#include "algo/tree/boruvka_fast.hpp"
 #include "algo/tree/centroid_pairs.hpp"
-#include "algo/tree/centroid_pairs_fast.hpp"
 #include "algo/tree/kruskal_tree.hpp"
-#include "algo/tree/kruskal_tree_fast.hpp"
 #include "algo/tree/tree_hash.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/misc/argmin_int_fast.hpp"
+#include "algo/misc/fractional_fast.hpp"
+#include "algo/misc/inversions_fast.hpp"
+#include "algo/misc/kth_smallest_fast.hpp"
+#include "algo/misc/merge_intervals_fast.hpp"
+#include "algo/misc/subset_count_fast.hpp"
+#include "algo/misc/ternary_search_fast.hpp"
+#include "algo/tree/boruvka_fast.hpp"
+#include "algo/tree/centroid_pairs_fast.hpp"
+#include "algo/tree/kruskal_tree_fast.hpp"
 #include "algo/tree/tree_hash_fast.hpp"
+} // namespace fast
 
 const int big = 1000000000;
 

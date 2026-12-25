@@ -11,8 +11,6 @@ using WeightedGraph = vector<vector<WeightedArc>>;
 
 #ifndef ACM_TREE_CENTROID_PAIRS_FAST
 #define ACM_TREE_CENTROID_PAIRS_FAST
-namespace fast
-{
 // 点分治：数树上有多少对点，路径权值和不超过 limit。
 inline int centroid_pairs(const WeightedGraph& g, int limit)
 {
@@ -124,5 +122,4 @@ inline int centroid_pairs(const WeightedGraph& g, int limit)
   }
   return ans;
 }
-} // namespace fast
 #endif

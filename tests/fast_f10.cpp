@@ -2,27 +2,32 @@
 #include "algo/misc/dynamic_bitset.hpp"
 #include "algo/linear_algebra/solution.hpp"
 #include "algo/linear_algebra/determinant.hpp"
-#include "algo/linear_algebra/determinant_fast.hpp"
 #include "algo/linear_algebra/gauss.hpp"
-#include "algo/linear_algebra/gauss_fast.hpp"
 #include "algo/linear_algebra/matrix.hpp"
-#include "algo/linear_algebra/matrix_fast.hpp"
 #include "algo/linear_algebra/range_xor.hpp"
-#include "algo/linear_algebra/range_xor_fast.hpp"
 #include "algo/linear_algebra/xor_basis.hpp"
-#include "algo/linear_algebra/xor_basis_fast.hpp"
 #include "algo/linear_algebra/xor_gauss.hpp"
-#include "algo/linear_algebra/xor_gauss_fast.hpp"
 #include "algo/linear_algebra/xor_walk.hpp"
-#include "algo/linear_algebra/xor_walk_fast.hpp"
 #include "algo/math/exgcd.hpp"
-#include "algo/math/exgcd_fast.hpp"
 #include "algo/math/crt.hpp"
-#include "algo/math/crt_fast.hpp"
 #include "algo/math/divisors.hpp"
-#include "algo/math/divisors_fast.hpp"
 #include "algo/math/sieve.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/linear_algebra/determinant_fast.hpp"
+#include "algo/linear_algebra/gauss_fast.hpp"
+#include "algo/linear_algebra/matrix_fast.hpp"
+#include "algo/linear_algebra/range_xor_fast.hpp"
+#include "algo/linear_algebra/xor_basis_fast.hpp"
+#include "algo/linear_algebra/xor_gauss_fast.hpp"
+#include "algo/linear_algebra/xor_walk_fast.hpp"
+#include "algo/math/exgcd_fast.hpp"
+#include "algo/math/crt_fast.hpp"
+#include "algo/math/divisors_fast.hpp"
 #include "algo/math/sieve_fast.hpp"
+} // namespace fast
 
 // 模数：很小的、2 的幂、常用质数、10⁹、允许的上限 2×10⁹。
 int pick_mod(mt19937_64& rng)

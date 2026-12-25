@@ -1,7 +1,7 @@
 % 使用 make docs 生成正文并编译。算法源码与调用示例均由 tools/docs.py 读取。
 \documentclass[UTF8,a4paper,fontset=none]{ctexart}
 \usepackage[left=9mm,right=9mm,top=13mm,bottom=10mm,headheight=11pt,headsep=6pt]{geometry}
-\usepackage{graphicx,xcolor,fancyhdr,needspace,fvextra,refcount}
+\usepackage{graphicx,xcolor,fancyhdr,needspace,refcount}
 \usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
 \usepackage{bookmark}
 \hypersetup{pdflinkmargin=-1.35pt,pdftitle={ACM / ICPC 竞赛算法手册},pdfauthor={SCUTSKY},pdfdisplaydoctitle=true}
@@ -18,7 +18,9 @@
 \setlength{\columnsep}{14pt}
 \setlength{\columnseprule}{0.24pt}
 \setlength{\emergencystretch}{3em}
-\raggedbottom
+\hfuzz=1pt
+\flushbottom
+\setlength{\topskip}{7pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\fontsize{8}{9}\selectfont\bfseries ACM / ICPC\quad\normalfont\fontsize{8}{9}\selectfont GNU++20}
@@ -26,82 +28,94 @@
 \fancyhead[R]{\fontsize{8}{9}\selectfont\hyperlink{book-index}{回到目录}\hspace{9pt}\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.5pt}
 \newcommand{\BodySize}{\fontsize{7.75}{9.65}\selectfont}
-\newcommand{\CodeSize}{\fontsize{7.5}{8.8}\selectfont}
-% 每行保留原来的字号与基线。仅宽于栏的长行横向缩放，不拆散标识符和表达式。
+\newcommand{\CodeSize}{\fontsize{7.5}{8.8}\ttfamily\selectfont}
+\newcommand{\NoteSize}{\fontsize{7}{8.8}\ttfamily\selectfont\color{black!62}}
+% 代码逐行成盒，由 tools/docs.py 给出缩进、代码、注释和能否换栏。
+% 只宽于栏的长行横向缩放，不拆散标识符和表达式。
 \newsavebox{\CodeLine}
-\newcount\CoreLine
-\CoreLine=-1
-\newcommand{\CoreStem}[2]{%
-  \ifnum\CoreLine>0\hyperlink{core#1}{\texttt{#2}}\else\texttt{#2}\fi}
-\newcommand{\ShowCore}{%
-  \ifnum\value{FancyVerbLine}=\CoreLine
-    \llap{\raisebox{8pt}[0pt][0pt]{\hypertarget{core\CoreID}{}}%
-      \rule[-1pt]{1.3pt}{6.2pt}\kern1.7pt}%
-    \global\CoreLine=-1
-  \fi}
-% 仅在短段之间换栏，避免注释、续行和闭括号脱离上一行。
-\let\BookStrut\relax
-\newcommand{\BeginCode}{%
-  \par\begingroup\let\BookStrut\strut\CodeSize\lineskip=0pt\parskip=0pt%
-  \fvset{listparameters={\topsep=0pt\partopsep=0pt}}\vskip 2pt}
-\newcommand{\StartChunk}[1]{%
-  \ifnum#1<0\relax\else\penalty0\fi
-  \ifnum#1>0\vskip 5pt\fi
-  \nointerlineskip\vbox\bgroup\ifnum#1=2\CoreLine=1\else\CoreLine=-1\fi}
-\newcommand{\StopChunk}{\egroup}
-\newcommand{\EndCode}{\par\endgroup}
-\renewcommand{\FancyVerbFormatLine}[1]{%
-  \ShowCore\sbox{\CodeLine}{\BookStrut#1}%
-  \ifdim\wd\CodeLine>\linewidth
-    \resizebox*{\linewidth}{\totalheight}{\usebox{\CodeLine}}%
-  \else\usebox{\CodeLine}\fi}
-\fvset{fontsize=\CodeSize,
-  listparameters={\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}}}
+\newlength{\CodeUnit}
+\newif\ifMain
+\newcommand{\CodeMark}{}
+\newcommand{\CodeBox}[3]{%
+  \nointerlineskip
+  \setbox\CodeLine\hbox{\CodeSize\vrule width 0pt height #1 depth #2\relax #3}%
+  \ifdim\wd\CodeLine>\hsize
+    \setbox\CodeLine\hbox{\resizebox*{\hsize}{\totalheight}{\usebox{\CodeLine}}}\fi
+  \ht\CodeLine=#1\dp\CodeLine=#2\relax
+  \hbox to \hsize{\CodeMark
+    \ifMain\rlap{\color{black!7}\vrule width \hsize height #1 depth #2}\fi
+    \box\CodeLine\hfil}%
+  \global\let\CodeMark\empty}
+\newcommand{\Row}[3]{\CodeBox{6.2pt}{2.6pt}{\hskip #1\CodeUnit #2%
+  \def\Note{#3}\ifx\Note\empty\else
+    \def\Note{#2}\ifx\Note\empty\else\hskip 2\CodeUnit\fi{\NoteSize #3}\fi}}
+% 独占一行的大括号压矮，少占地方。
+\newcommand{\Brace}[2]{\CodeBox{4.8pt}{1.2pt}{\hskip #1\CodeUnit #2}}
+\newcommand{\Stay}{\nobreak}
+\newcommand{\Next}[1]{\penalty#1\ifMain\else\vskip 0pt plus 0.3pt\fi}
+\newcommand{\Gap}{\penalty0\vskip 4.5pt plus 2.5pt minus 1pt}
+\newcommand{\GapStay}{\nobreak\vskip 4.5pt plus 1pt minus 1pt}
+\newcommand{\BeginCode}{\par\nobreak\vskip 2.5pt plus 0.5pt\relax}
+\newcommand{\MainStart}[1]{\penalty#1\vskip 4pt plus 2.5pt minus 1pt\Maintrue}
+\newcommand{\MainEnd}{\Mainfalse}
+\newcommand{\CoreMark}{\gdef\CodeMark{%
+  \llap{\raisebox{8pt}[0pt][0pt]{\hypertarget{core\CoreID}{}}\rule[-1pt]{1.3pt}{6.2pt}\kern1.7pt}}}
+% 目录与速查表。每栏撑到页底，行距自动均分。
+\newlength{\ColumnTall}
+\newlength{\ColumnWide}
+\newcommand{\ColumnSize}{}
+\newif\ifColumnTop
+\newcommand{\ColumnStart}{\vbox to \ColumnTall\bgroup\hsize=\ColumnWide\linewidth=\hsize
+  \ColumnSize\lineskip=0pt\lineskiplimit=-3pt\ColumnToptrue}
+\newcommand{\ColumnEnd}{\egroup\hfil}
+\newcommand{\ColumnGap}{\vskip 0pt plus 1fil}
+\newcommand{\ColumnHead}[1]{\ifColumnTop\else\vskip 3pt plus 2fil\fi\ColumnTopfalse
+  \hrule height 0.8pt\vskip 1.5pt
+  \hbox to \hsize{\fontsize{9.3}{10.8}\selectfont\bfseries #1}\vskip 0.5pt}
+\newcommand{\ColumnRow}[1]{\ColumnGap\hbox to \hsize{#1}}
+\newsavebox{\Cell}
+% 放不下的标题横向缩一点。参数是宽度和文字，后面的点线填满余下的地方。
+\newcommand{\Fit}[2]{\setbox\Cell\hbox{#2}%
+  \ifdim\wd\Cell>#1\resizebox*{#1}{\totalheight}{\usebox{\Cell}}\else\usebox{\Cell}\fi
+  \nobreak\hskip 2pt\leaders\hbox{{\color{black!45}.}\kern2pt}\hfill\hskip 2pt}
 \newcommand{\IndexStart}[2]{%
   \thispagestyle{empty}\hypertarget{book-index}{}\pdfbookmark[0]{模板索引}{index}%
+  \setbox\Cell\vbox{%
   {\fontsize{22}{25}\selectfont\bfseries ACM / ICPC\quad 竞赛算法手册\hfill
   \fontsize{10}{12}\selectfont SCUTSKY\par}
   \vskip 3pt\hrule height 1.2pt\vskip 5pt
   {\fontsize{8.3}{11}\selectfont
    \textbf{GNU++20}\quad #1\quad #2 道配套整题\quad
-   页码旁标“快”的是优化版，用法相同，调用时加 fast::。公共环境写一次。短竖线标记组合模板本体，点击英文名可直达。合用时去重，主函数留一个。\par
+   有的条目紧接着印一份优化版，函数名和用法相同，两份只抄一份。公共环境写一次。短竖线标记组合模板本体，点击英文名可直达。合用时去重，主函数留一个。\par
    点号和普通数组从 1 起，取 [l,r]。字符串从 0 起，取 [l,r)。边表、操作列表一般无占位。int 为有符号 64 位，另有 u64 和 i128。\par}
-  \vskip 6pt
-  \noindent\begin{minipage}[t]{0.319\textwidth}\IndexSize}
-\newcommand{\IndexSize}{\fontsize{7.75}{8.55}\selectfont}
-\newcommand{\IndexEnvironment}{%
-  \vskip 5pt\hrule height 0.55pt\vskip 2pt
-  \pdfbookmark[1]{公共环境}{environment}%
-  {\fontsize{9.3}{10.8}\selectfont\bfseries 公共环境\hfill
-   \fontsize{7.5}{9}\selectfont\normalfont\texttt{template.cpp}\par}}
-\newcommand{\IndexBreak}{\end{minipage}\hfill\begin{minipage}[t]{0.319\textwidth}\IndexSize}
-\newcommand{\IndexPage}{\end{minipage}\par\newpage\noindent\begin{minipage}[t]{0.319\textwidth}\IndexSize}
-\newcommand{\IndexEnd}{\end{minipage}\par\vfill
+  \vskip 7pt}%
+  \setlength{\ColumnTall}{\dimexpr\textheight-\ht\Cell-\dp\Cell-22pt\relax}%
+  \setlength{\ColumnWide}{\dimexpr(\textwidth-33pt)/4\relax}%
+  \def\ColumnSize{\fontsize{7.3}{8}\selectfont}%
+  \box\Cell\nointerlineskip\hbox to \textwidth\bgroup}
+\newcommand{\IndexEnd}{\unskip\egroup\nointerlineskip\vfill
   {\fontsize{7.6}{9}\selectfont\hrule\vskip 4pt
     \textbf{SCUTSKY}\enspace /\enspace South China University of Technology\hfill
     \texttt{github.com/htlyu/ACMtemplate}\par}}
-\newcommand{\IndexCat}[2]{\vskip 3pt\hrule height 0.55pt\vskip 1pt
-  {\fontsize{9.3}{10.8}\selectfont\bfseries #1\quad #2\par}\vskip 1.2pt}
-% 第四个参数是优化版的序号，没有就留空。有优化版时在页码后加印“快”和它的页码。
-\newcommand{\IndexRow}[4]{%
-  \hbox to \linewidth{\hyperref[item#1]{\makebox[14pt][l]{\bfseries #2}#3}%
-   \nobreak\hskip 2pt\leaders\hbox{.\kern2pt}\hfill\hskip 2pt\hyperref[item#1]{\pageref*{item#1}}%
-   \if\relax\detokenize{#4}\relax\else\hyperref[item#4]{ 快\,\pageref*{item#4}}\fi}}
+\newcommand{\IndexCat}[2]{\ColumnHead{#1\quad #2\hfil}}
+\newcommand{\IndexRow}[3]{\ColumnRow{\hyperref[item#1]{\makebox[13pt][l]{\bfseries #2}%
+  \Fit{\dimexpr\hsize-32pt\relax}{#3}}\hyperref[item#1]{\pageref*{item#1}}}}
+\newcommand{\IndexEnvironment}{\pdfbookmark[1]{公共环境}{environment}%
+  \ColumnHead{公共环境\hfil\normalfont\fontsize{7.3}{9}\selectfont\texttt{template.cpp}}\vskip 1.5pt}
 % 速查表。每行左边是题面说法，右边是编号和页码。
 \newcommand{\PickStart}{\newpage\hypertarget{pick}{}\pdfbookmark[0]{按题面找模板}{pick}%
-  {\fontsize{13}{16}\selectfont\bfseries 按题面找模板\hfill
-   \normalfont\fontsize{8}{10}\selectfont 先看题目像哪一句，再翻过去看“干什么用”确认\par}\vskip 4pt
-  \noindent\begin{minipage}[t]{0.319\textwidth}\IndexSize}
-\newcommand{\PickEnd}{\end{minipage}\par}
-\newcommand{\PickCat}[1]{\vskip 3pt\hrule height 0.55pt\vskip 1pt
-  {\fontsize{9.3}{10.8}\selectfont\bfseries #1\par}\vskip 1.2pt}
-\newcommand{\PickRow}[3]{%
-  \hbox to \linewidth{\hyperref[item#1]{#3}%
-   \nobreak\hskip 2pt\leaders\hbox{.\kern2pt}\hfill\hskip 2pt
-   \hyperref[item#1]{\textbf{#2}\enspace\makebox[14pt][r]{\pageref*{item#1}}}}}
+  \setbox\Cell\vbox{\fontsize{14}{17}\selectfont\bfseries 按题面找模板\hfill
+   \normalfont\fontsize{8.3}{10}\selectfont 先看题目像哪一句，再翻过去看“干什么用”确认\par\vskip 6pt}%
+  \setlength{\ColumnTall}{\dimexpr\textheight-\ht\Cell-\dp\Cell-2pt\relax}%
+  \setlength{\ColumnWide}{\dimexpr(\textwidth-30pt)/3\relax}%
+  \def\ColumnSize{\fontsize{8.6}{9.5}\selectfont}%
+  \box\Cell\nointerlineskip\hbox to \textwidth\bgroup}
+\newcommand{\PickEnd}{\unskip\egroup}
+\newcommand{\PickCat}[1]{\ColumnHead{#1\hfil}}
+\newcommand{\PickRow}[3]{\ColumnRow{\hyperref[item#1]{\Fit{\dimexpr\hsize-52pt\relax}{#3}}%
+  \hyperref[item#1]{\textbf{#2}\enspace\makebox[16pt][r]{\pageref*{item#1}}}}}
 \newcommand{\PageEntries}{}
 \newcommand{\PendingChapter}{}
-\newcommand{\Chapter}[2]{\def\PendingChapter{\pdfbookmark[0]{#1\space #2}{chapter#1}}}
 \newcommand{\OnPage}[3]{%
   \ifnum\getpagerefnumber{item#1}>\value{page}\else
     \ifnum\getpagerefnumber{end#1}<\value{page}\else
@@ -115,21 +129,45 @@
   \textbf{\FirstID}\enspace\FirstName
   \ifx\FirstID\LastID\else\enspace--\enspace\textbf{\LastID}\fi
   \fi}
-\newsavebox{\EntryText}
-\newcommand{\Field}[2]{\textbf{#1}\enspace #2\par}
-\newcommand{\Entry}[5]{%
-  \def\CoreID{#1}\par\setbox\EntryText=\vbox{\hsize=\columnwidth\BodySize\raggedright
-    \hrule height 0.65pt\vskip 3pt
-    \hbox to \columnwidth{%
-      {\setlength{\fboxsep}{2.2pt}\colorbox{black}{\color{white}\fontsize{8}{9}\selectfont\bfseries #2}}%
-      \hspace{5pt}{\fontsize{10.1}{12}\selectfont\bfseries #3}\hfill
-      {\fontsize{7.25}{9}\selectfont\CoreStem{#1}{#4}}}%
-    \vskip 3pt #5\vskip 1.3pt}%
-  \Needspace{\dimexpr\ht\EntryText+\dp\EntryText+54pt\relax}%
-  \vskip 4pt\phantomsection\label{item#1}%
-  \PendingChapter\let\PendingChapter\empty%
+% 每类第一条前面印大类名。
+\newcommand{\Chapter}[2]{\def\PendingChapter{\pdfbookmark[0]{#1\space #2}{chapter#1}}%
+  \def\ChapterTitle{\hbox to \hsize{\fontsize{16}{19}\selectfont\bfseries #1\hskip 9pt #2\hfil}%
+    \nobreak\vskip 5pt}}
+\newcommand{\ChapterTitle}{}
+\newcommand{\EntryBar}[5]{% 底色、编号块颜色、编号、标题、文件名
+  \hbox to \hsize{\rlap{\color{#1}\vrule width \hsize height 11pt depth 4pt}%
+    \rlap{\color{#2}\vrule width 33pt height 11pt depth 4pt}%
+    \hbox to 33pt{\hss\color{white}\fontsize{8.4}{10}\selectfont\bfseries #3\hss}%
+    \hskip 6pt{\fontsize{10.1}{12}\selectfont\bfseries #4}\hfil
+    {\fontsize{7.25}{9}\selectfont #5}\hskip 4pt}%
+  \nobreak\vskip 2.5pt}
+% 标题至少带上说明的头几行，其余说明可以换栏。
+\newcommand{\EntryText}{\BodySize\clubpenalty=10000\widowpenalty=10000\interlinepenalty=80
+  \hyphenpenalty=10000\exhyphenpenalty=10000\tolerance=3000\emergencystretch=6em\relax}
+\newcommand{\Entry}[4]{%
+  \par\gdef\CoreID{#1}\Needspace{70pt}\penalty-100\vskip 9pt plus 5pt minus 2pt
+  \phantomsection\label{item#1}%
+  \PendingChapter\let\PendingChapter\empty
   \pdfbookmark[1]{#2\space #3}{algo#1}%
-  \box\EntryText\nobreak}
+  \ChapterTitle\let\ChapterTitle\empty
+  \EntryBar{black!11}{black}{#2}{#3}{#4}\EntryText}
+% 优化版紧跟在正常版后面，不另编号，也不进目录和书签。
+\newcommand{\FastEntry}[3]{%
+  \par\gdef\CoreID{#1}\Needspace{70pt}\penalty0\vskip 7pt plus 4pt minus 2pt
+  \phantomsection\label{item#1}%
+  \EntryBar{black!4}{black!55}{优化版}{#2}{#3}\EntryText}
+\newcommand{\Cut}{\penalty150\relax}
+\newcommand{\FieldLabel}[1]{\textbf{#1}\hskip 5pt}
+\newcommand{\FieldGap}{\par\penalty30\vskip 0.8pt plus 0.5pt}
+\newcommand{\Field}[2]{\noindent\FieldLabel{#1}#2\FieldGap}
+% 多条时第一条接在栏目名后面，其余各占一行，折行缩进对齐。
+\newif\ifFirstItem
+\newcommand{\ItemStart}{\ifFirstItem\FirstItemfalse\else\par\penalty50\fi\hangindent=7pt\hangafter=1\noindent}
+\newcommand{\FieldList}[2]{\FirstItemtrue\def\ItemLabel{\FieldLabel{#1}}#2\FieldGap}
+\newcommand{\ItemHead}{\ItemStart\ItemLabel\let\ItemLabel\empty}
+\newcommand{\Item}[1]{\ItemHead\hbox to 7pt{\raisebox{1.7pt}{\rule{2.3pt}{2.3pt}}\hss}#1}
+\newcommand{\NumberItem}[1]{\ItemHead\hskip 7pt\relax #1}
 \begin{document}
+\settowidth{\CodeUnit}{\CodeSize 0}
 \InputIfFileExists{.build/docs/manual.tex}{}{\errmessage{Run make docs first}}
 \end{document}

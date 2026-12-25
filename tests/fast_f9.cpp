@@ -1,18 +1,23 @@
 #include "tests/test.hpp"
 #include "algo/graph/bipartite_coloring.hpp"
-#include "algo/graph/bipartite_coloring_fast.hpp"
 #include "algo/graph/block_cut_paths.hpp"
-#include "algo/graph/block_cut_paths_fast.hpp"
 #include "algo/graph/cactus.hpp"
-#include "algo/graph/cactus_fast.hpp"
 #include "algo/graph/euler_path.hpp"
-#include "algo/graph/euler_path_fast.hpp"
 #include "algo/graph/lowlink.hpp"
-#include "algo/graph/lowlink_fast.hpp"
 #include "algo/graph/min_cycle.hpp"
-#include "algo/graph/min_cycle_fast.hpp"
 #include "algo/graph/triangles.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/graph/bipartite_coloring_fast.hpp"
+#include "algo/graph/block_cut_paths_fast.hpp"
+#include "algo/graph/cactus_fast.hpp"
+#include "algo/graph/euler_path_fast.hpp"
+#include "algo/graph/lowlink_fast.hpp"
+#include "algo/graph/min_cycle_fast.hpp"
 #include "algo/graph/triangles_fast.hpp"
+} // namespace fast
 
 // 随机无向图：稀疏、稠密、树状、带大量重边和自环的都会出现。
 vector<array<int, 2>> graph(mt19937_64& rng, int n, int m)

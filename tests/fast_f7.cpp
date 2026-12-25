@@ -1,24 +1,29 @@
 #include "tests/test.hpp"
 #include "algo/dp/dynamic_independent_set.hpp"
-#include "algo/dp/dynamic_independent_set_fast.hpp"
 #include "algo/dp/knapsack_bounded.hpp"
-#include "algo/dp/knapsack_bounded_fast.hpp"
 #include "algo/dp/knapsack_group.hpp"
-#include "algo/dp/knapsack_group_fast.hpp"
 #include "algo/dp/lower_hull.hpp"
-#include "algo/dp/lower_hull_fast.hpp"
 #include "algo/dp/monotone_dp.hpp"
-#include "algo/dp/monotone_dp_fast.hpp"
 #include "algo/dp/partition_cost.hpp"
-#include "algo/dp/partition_cost_fast.hpp"
 #include "algo/dp/reroot_distances.hpp"
-#include "algo/dp/reroot_distances_fast.hpp"
 #include "algo/dp/top_k_penalty.hpp"
-#include "algo/dp/top_k_penalty_fast.hpp"
 #include "algo/dp/tree_knapsack.hpp"
-#include "algo/dp/tree_knapsack_fast.hpp"
 #include "algo/dp/unicyclic.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/dp/dynamic_independent_set_fast.hpp"
+#include "algo/dp/knapsack_bounded_fast.hpp"
+#include "algo/dp/knapsack_group_fast.hpp"
+#include "algo/dp/lower_hull_fast.hpp"
+#include "algo/dp/monotone_dp_fast.hpp"
+#include "algo/dp/partition_cost_fast.hpp"
+#include "algo/dp/reroot_distances_fast.hpp"
+#include "algo/dp/top_k_penalty_fast.hpp"
+#include "algo/dp/tree_knapsack_fast.hpp"
 #include "algo/dp/unicyclic_fast.hpp"
+} // namespace fast
 
 const int H = 1e9;
 

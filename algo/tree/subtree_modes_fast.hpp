@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_HLD_FAST
 #define ACM_TREE_HLD_FAST
-namespace fast
-{
 // 重链剖分：给点重新编号，把子树和路径变成若干段连续编号。
 struct Hld
 {
@@ -100,13 +98,10 @@ struct Hld
     return path(u, v, [](int, int) {});
   }
 };
-} // namespace fast
 #endif
 
 #ifndef ACM_TREE_SUBTREE_MODES_FAST
 #define ACM_TREE_SUBTREE_MODES_FAST
-namespace fast
-{
 // 对每个点，求子树里出现次数最多的颜色编号之和。
 inline vector<int> subtree_modes(const Hld& h, const vector<int>& color)
 {
@@ -165,5 +160,4 @@ inline vector<int> subtree_modes(const Hld& h, const vector<int>& color)
   }
   return ans;
 }
-} // namespace fast
 #endif

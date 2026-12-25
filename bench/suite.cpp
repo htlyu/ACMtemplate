@@ -11,10 +11,8 @@
 #include "algo/data_structure/segment_beats.hpp"
 #include "algo/data_structure/sparse_table.hpp"
 #include "algo/data_structure/sparse_table_2d.hpp"
-#include "algo/data_structure/winning_cards.hpp"
 #include "algo/dp/dynamic_independent_set.hpp"
 #include "algo/dp/top_k_penalty.hpp"
-#include "algo/graph/balanced_assignment.hpp"
 #include "algo/graph/dense_dijkstra.hpp"
 #include "algo/graph/dijkstra.hpp"
 #include "algo/graph/dinic.hpp"
@@ -27,7 +25,6 @@
 #include "algo/misc/pbds.hpp"
 #include "algo/string/persistent_trie.hpp"
 #include "algo/string/sam_endpos.hpp"
-#include "algo/string/subtree_distance_xor.hpp"
 #include "algo/string/sais.hpp"
 #include "algo/string/suffix_array.hpp"
 #include "algo/string/suffix_automaton.hpp"
@@ -150,14 +147,6 @@ u64 measure(string_view name)
           mix(tree.query(l, r).sum);
       }
     }
-  }
-  else if (name == "cards")
-  {
-    int n = 200000, p = 1000000;
-    vector<array<int, 3>> cards(n);
-    for (auto& a : cards)
-      for (auto& x : a) x = random_in(p);
-    mix(winning_cards(p, p, p, move(cards)));
   }
   else if (name == "history")
   {
@@ -337,16 +326,6 @@ u64 measure(string_view name)
     if (flow != n) throw logic_error("Dinic");
     mix(flow);
   }
-  else if (name == "balanced")
-  {
-    int n = 18;
-    vector a(n + 1, vector<int>(n + 1));
-    auto b = a;
-    for (auto* matrix : {&a, &b})
-      for (auto& row : *matrix)
-        for (int& x : row) x = random_in(10000) - 5000;
-    mix(balanced_assignment(a, b));
-  }
   else if (name.starts_with("suffix") || name.starts_with("sais"))
   {
     string s(500000, 'a');
@@ -390,20 +369,6 @@ u64 measure(string_view name)
       auto [l, r] = interval(n);
       mix(trie.max_xor(l, r, rng() % (1ULL << 30)).value());
     }
-  }
-  else if (name == "comb")
-  {
-    int n = 530000;
-    vector<vector<int>> g(n + 1);
-    vector<u64> a(n + 1);
-    for (int u = 2; u <= n; ++u)
-    {
-      int p = u <= n / 2 ? u - 1 : u - n / 2;
-      g[u].push_back(p);
-      g[p].push_back(u);
-      a[u] = rng() % (1ULL << 20);
-    }
-    for (auto x : subtree_distance_xor<32>(Hld(g).parent, a)) mix(x);
   }
   else if (name == "sieve")
   {

@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_INVERSIONS_FAST
 #define ACM_MISC_INVERSIONS_FAST
-namespace fast
-{
 // 求逆序对（前面的数严格大于后面的数）的个数，并把 a 排成升序。
 inline int count_inversions(vector<int>& a)
 {
@@ -56,5 +54,4 @@ inline int count_inversions(vector<int>& a)
   solve(solve, a.data() + 1, n);
   return ans;
 }
-} // namespace fast
 #endif

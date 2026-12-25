@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_RANGE_MODE_FAST
 #define ACM_DATA_STRUCTURE_RANGE_MODE_FAST
-namespace fast
-{
 // 区间众数：查一段里出现最多的值，次数相同取较小的值。
 struct RangeMode
 {
@@ -80,5 +78,4 @@ struct RangeMode
     return value[ans];
   }
 };
-} // namespace fast
 #endif

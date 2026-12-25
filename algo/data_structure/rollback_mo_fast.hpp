@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_MO_ORDER_FAST
 #define ACM_DATA_STRUCTURE_MO_ORDER_FAST
-namespace fast
-{
 // 给莫队的询问排处理顺序，不用比较排序。
 // 返回块长、每块的第一问 head、每问的下一问 next，-1 为没有。
 inline auto mo_order(int n, int m, auto key, bool roll = false)
@@ -28,13 +26,10 @@ inline auto mo_order(int n, int m, auto key, bool roll = false)
     }
   return tuple{b, move(head), move(next)};
 }
-} // namespace fast
 #endif
 
 #ifndef ACM_DATA_STRUCTURE_ROLLBACK_MO_FAST
 #define ACM_DATA_STRUCTURE_ROLLBACK_MO_FAST
-namespace fast
-{
 // 回滚莫队：只会加入、不会直接删除时用。
 // add(i, cur) 加入位置 i 并返回新答案，undo(i) 撤销最近一次加入。
 inline auto rollback_mo(int n, const vector<pair<int, int>>& q, auto init, auto add,
@@ -67,5 +62,4 @@ inline auto rollback_mo(int n, const vector<pair<int, int>>& q, auto init, auto 
   }
   return ans;
 }
-} // namespace fast
 #endif

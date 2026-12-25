@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_ROLLBACK_DSU_FAST
 #define ACM_DATA_STRUCTURE_ROLLBACK_DSU_FAST
-namespace fast
-{
 // 可撤销并查集：能合并，也能按原路退回以前的状态。
 struct RollbackDsu
 {
@@ -52,13 +50,10 @@ struct RollbackDsu
     }
   }
 };
-} // namespace fast
 #endif
 
 #ifndef ACM_DATA_STRUCTURE_OFFLINE_CONNECTIVITY_FAST
 #define ACM_DATA_STRUCTURE_OFFLINE_CONNECTIVITY_FAST
-namespace fast
-{
 // 时间分治：每条边只在一段时刻存在，依次得到每个时刻的连通情况。
 struct OfflineConnectivity
 {
@@ -111,5 +106,4 @@ struct OfflineConnectivity
     solve(solve, 1, times, e.size());
   }
 };
-} // namespace fast
 #endif

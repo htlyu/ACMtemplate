@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_SUBSET_COUNT_FAST
 #define ACM_MISC_SUBSET_COUNT_FAST
-namespace fast
-{
 // 数出 a[1..n] 有多少个子集，元素和不超过 limit。含空集。
 inline int count_subsets_leq(const vector<int>& a, int limit)
 {
@@ -73,5 +71,4 @@ inline int count_subsets_leq(const vector<int>& a, int limit)
   ans *= 1LL << (n - m);
   return lo <= hi ? ans : (1LL << n) - ans;
 }
-} // namespace fast
 #endif

@@ -1,7 +1,5 @@
 #ifndef ACM_MATH_INVERSES_FAST
 #define ACM_MATH_INVERSES_FAST
-namespace fast
-{
 // 求 1 到 n 每个数模 p 的逆元，p 是质数，0 ≤ n < p。
 inline vector<int> inverses(int n, int p)
 {
@@ -26,5 +24,4 @@ inline vector<int> inverses(int n, int p)
   for (int i = m + 1; i <= n; i++) inv[i] = p - inv[p - i];
   return inv;
 }
-} // namespace fast
 #endif

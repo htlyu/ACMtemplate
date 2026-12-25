@@ -4,45 +4,37 @@
 #include "algo/graph/floyd.hpp"
 #include "algo/graph/min_cycle.hpp"
 #include "algo/graph/min_plus.hpp"
-#include "algo/graph/floyd_power.hpp"
 
 using Matrix = vector<vector<int>>;
 using Edges = vector<array<int, 3>>;
 constexpr i128 inf128 = i128(1) << 120;
-static Matrix walks(int n, const Edges& e, int k)
+// 逐个起点做 n 轮松弛，作为全源最短路的参照。图里没有负环。
+static Matrix walks(int n, const Edges& e)
 {
   Matrix ans(n + 1, vector<int>(n + 1, inf));
   for (int s = 1; s <= n; ++s)
   {
-    vector d(k + 1, vector<i128>(n + 1, inf128));
-    d[0][s] = 0;
-    for (int it = 1; it < n * (k + 1); ++it)
+    vector<i128> d(n + 1, inf128);
+    d[s] = 0;
+    for (int it = 1; it < n; ++it)
     {
       auto next = d;
-      for (int j = 0; j <= k; ++j)
-        for (auto [x, y, w] : e)
-          if (d[j][x] != inf128)
-          {
-            next[j][y] = min(next[j][y], d[j][x] + w);
-            if (j < k) next[j + 1][y] = min(next[j + 1][y], d[j][x] - w);
-          }
+      for (auto [x, y, w] : e)
+        if (d[x] != inf128) next[y] = min(next[y], d[x] + w);
       if (next == d) break;
       d = move(next);
     }
     for (int v = 1; v <= n; ++v)
-      for (int j = 0; j <= k; ++j)
-      {
-        CHECK(d[j][v] >= LLONG_MIN);
-        ans[s][v] = min<i128>(ans[s][v], d[j][v]);
-      }
+    {
+      CHECK(d[v] >= LLONG_MIN);
+      ans[s][v] = min<i128>(ans[s][v], d[v]);
+    }
   }
   return ans;
 }
-static void check_paths(int n, const Edges& e, int k)
+static void check_paths(int n, const Edges& e)
 {
-  auto d = walks(n, e, 0), q = walks(n, e, k);
-  CHECK(floyd(n, e) == d);
-  CHECK(discount_paths(n, e, k) == q);
+  CHECK(floyd(n, e) == walks(n, e));
 }
 static void check_cycle(int n, Edges e)
 {
@@ -67,7 +59,7 @@ static void check_cycle(int n, Edges e)
     };
     dfs(dfs, s, 1ULL << s, 0);
   }
-  auto expected = pair{best, walks(n, e, 0)};
+  auto expected = pair{best, walks(n, e)};
   CHECK(min_cycle(n, e) == expected);
 }
 static void check_matrix(const Matrix& a, const Matrix& b)
@@ -102,13 +94,13 @@ void test()
   check_cycle(3, {{1, 2, 1}, {2, 3, 1}, {1, 3, 3}});
   check_cycle(3, {{1, 2, 1000000000}, {2, 3, 8}, {3, 1, 8}});
   check_cycle(4, {{1, 2, 999999999}, {2, 3, 3}, {3, 4, 5}, {1, 4, 999999992}, {2, 4, 3}});
-  check_paths(0, {}, 4);
-  check_paths(2, {{1, 2, -1000000000}}, 2);
-  check_paths(3, {{1, 2, -1000000000}, {2, 3, 12}}, 1);
-  check_paths(4, {{1, 2, 2}, {1, 2, 20}, {2, 3, 8}, {3, 4, 3}, {4, 1, 0}, {1, 1, 11}}, 5);
-  check_paths(2, {{1, 2, 1000000000}}, 1);
-  check_paths(3, {{2, 3, 10}, {1, 2, 10}}, 1);
-  check_paths(1, {{1, 1, 1}}, 7);
+  check_paths(0, {});
+  check_paths(2, {{1, 2, -1000000000}});
+  check_paths(3, {{1, 2, -1000000000}, {2, 3, 12}});
+  check_paths(4, {{1, 2, 2}, {1, 2, 20}, {2, 3, 8}, {3, 4, 3}, {4, 1, 0}, {1, 1, 11}});
+  check_paths(2, {{1, 2, 1000000000}});
+  check_paths(3, {{2, 3, 10}, {1, 2, 10}});
+  check_paths(1, {{1, 1, 1}});
   check_matrix({}, {});
   Matrix a = {{M}, {M, 1, 2}}, b = {{M}, {M, M, 8}, {M, 2, M}},
          c = {{M, M, M}, {M, 11, 3}};
@@ -120,8 +112,6 @@ void test()
                                              {0, M, M, W - 2, M},
                                              {0, -W, -W, -W, -W},
                                              {0, M, W - 7, -1, M}});
-  CHECK(discount_paths(1, {{1, 1, 1}}, W)[1][1] == -W);
-  CHECK(discount_paths(1, {{1, 1, W}}, W)[1][1] == -W * W);
   stress("cycle_incremental",
          [](mt19937_64& rng)
          {
@@ -136,10 +126,10 @@ void test()
            record_case(n, e);
            check_cycle(n, e);
          });
-  stress("negative_discounts",
+  stress("negative_potentials",
          [](mt19937_64& rng)
          {
-           int n = rnd(rng, 1, 6), m = rnd(rng, 0, 15), k = rnd(rng, 0, 5);
+           int n = rnd(rng, 1, 6), m = rnd(rng, 0, 15);
            vector<int> p(n + 1);
            if (rng() % 2)
              for (int& v : p) v = rnd(rng, -100, 100);
@@ -149,8 +139,8 @@ void test()
              int u = rnd(rng, 1, n), v = rnd(rng, 1, n);
              e.push_back({u, v, rnd(rng, 0, 50) + p[v] - p[u]});
            }
-           record_case(n, k, e);
-           check_paths(n, e, k);
+           record_case(n, e);
+           check_paths(n, e);
          });
   stress("rectangular_min_plus",
          [](mt19937_64& rng)

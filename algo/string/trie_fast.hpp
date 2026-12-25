@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_TRIE_FAST
 #define ACM_STRING_TRIE_FAST
-namespace fast
-{
 // 字典树：每条边是一个字母，从根走到一个点就拼出一个前缀。
 struct Trie
 {
@@ -74,5 +72,4 @@ struct Trie
     return u < 0 ? 0 : tr[u].terminal;
   }
 };
-} // namespace fast
 #endif

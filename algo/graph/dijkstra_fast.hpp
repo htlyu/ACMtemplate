@@ -73,8 +73,6 @@ struct RadixHeap
 
 #ifndef ACM_GRAPH_DIJKSTRA_FAST
 #define ACM_GRAPH_DIJKSTRA_FAST
-namespace fast
-{
 // 最短距离、路上的前一个点、进来的那条边的编号、确定的先后。
 struct ShortestPaths
 {
@@ -111,5 +109,4 @@ inline ShortestPaths dijkstra(const WeightedGraph& g, int s)
   }
   return p;
 }
-} // namespace fast
 #endif

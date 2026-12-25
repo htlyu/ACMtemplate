@@ -13,11 +13,12 @@ from paste import environment, order, parts, sync
 def recover(pdf, expected):
     raw = subprocess.check_output(["pdftotext", "-raw", pdf, "-"]).decode()
     # Poppler 会折叠缩进和对齐空格。带引号的行保留字面量内的全部空白。
-    # 整行注释里的全角标点旁会多出空格，注释不影响编译，去掉空格再比。
+    # 注释里的全角标点旁会多出空格，注释不影响编译，去掉空格再比。
     def key(line):
-        if line.startswith("//"):
-            return line.replace(" ", "")
-        return line if '"' in line or "'" in line else re.sub(" +", " ", line)
+        text, mark, note = line.partition("//")
+        if '"' not in text and "'" not in text:
+            text = re.sub(" +", " ", text)
+        return text.rstrip() + mark + note.replace(" ", "")
 
     rows = [s.strip() for s in raw.splitlines()
             if s.strip() and not re.match(r"^ACM / ICPC GNU\+\+20 .*回到目录 \d+$", s)]
@@ -30,8 +31,7 @@ def recover(pdf, expected):
         for i in range(at, end):
             if lines[i] == wanted[0] and lines[i:i + len(wanted)] == wanted:
                 at = i + len(wanted)
-                out[name] = "\n".join(lines[k] if rows[k].startswith("//") else rows[k]
-                                      for k in range(i, at)) + "\n"
+                out[name] = "\n".join(rows[i:at]) + "\n"
                 break
         else:
             raise ValueError(f"印刷代码与模板的行或次序不符 {name}")
@@ -61,8 +61,8 @@ def main():
         parser.error("并行度应为正数")
     sync()
     entries = catalog()
-    expected = {"env": environment()}
-    expected.update((e.name, code) for _, _, e, code in printed(number(entries)))
+    expected = {"env": printed(environment())}
+    expected.update((e.name, printed(code)) for _, _, e, code in number(entries))
     blocks = recover(ROOT / (TITLE + ".pdf"), expected)
     env = blocks.pop("env")
     count = sum(s.count("\n") for s in blocks.values())

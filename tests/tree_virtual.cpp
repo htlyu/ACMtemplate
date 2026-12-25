@@ -2,7 +2,6 @@
 #include "algo/tree/virtual_tree.hpp"
 #include "algo/tree/centroid_pairs.hpp"
 #include "algo/graph/weighted_graph.hpp"
-#include "algo/tree/virtual_colors.hpp"
 #include "algo/tree/virtual_cut.hpp"
 
 vector<vector<int>> make_tree(mt19937_64& rng, int n)
@@ -106,48 +105,10 @@ void test_cut(mt19937_64& rng)
   CHECK(virtual_cut(h, cost, {1}) == inf);
 }
 
-void test_colors(mt19937_64& rng)
-{
-  int n = rnd(rng, 1, 45), k = rnd(rng, 1, n);
-  auto g = make_tree(rng, n);
-  Hld h(g, rnd(rng, 1, n));
-  vector<int> order(n), color(n + 1), targets(rnd(rng, 0, 40));
-  iota(order.begin(), order.end(), 1LL);
-  shuffle(order.begin(), order.end(), rng);
-  vector<array<int, 2>> starts;
-  for (int i = 0; i < k; ++i)
-  {
-    starts.push_back({order[i], rnd(rng, 1, 5)});
-    color[order[i]] = i + 1;
-  }
-  for (int& u : targets) u = rnd(rng, 1, n);
-  // 在原树上逐轮、逐色、逐层扩展，已占领的点不会易主。
-  int uncolored = n - k;
-  while (uncolored)
-    for (int i = 0; i < k; ++i)
-    {
-      for (int j = 1; j <= starts[i][1]; ++j)
-      {
-        vector<int> add;
-        for (int u = 1; u <= n; ++u)
-          if (color[u] == i + 1)
-            for (int v : g[u])
-              if (!color[v]) add.push_back(v);
-        for (int v : add)
-          if (!color[v]) color[v] = i + 1, --uncolored;
-        if (add.empty()) break;
-      }
-    }
-  vector<int> ans;
-  for (int u : targets) ans.push_back(color[u]);
-  CHECK(virtual_colors(h, starts, targets) == ans);
-}
-
 void test()
 {
   Hld empty(vector<vector<int>>{});
   CHECK(virtual_cut(empty, {}, {}) == 0);
-  CHECK(virtual_colors(empty, {}, {}).empty());
   CHECK(centroid_pairs({}, 0) == 0);
   CHECK(centroid_pairs(weighted_graph(3, {{1, 2, 5}, {2, 3, -5}}, true), 0) == 2);
   for (int n : {511, 512, 513, 4097})
@@ -170,13 +131,8 @@ void test()
   Hld path({{}, {2}, {1, 3}, {2, 4}, {3}}, 4);
   CHECK(VirtualTree(path, {1, 1, 4, 3, 3, 4}).id == vector<int>({3, 3, 1, 2, 2, 1}));
   CHECK(virtual_cut(path, {0, 1, 5, 5, 0}, {3, 2, 1, 3}) == 5);
-  CHECK(virtual_colors(path, {{1, 2}, {4, 1}}, {2, 3}) == vector<int>({1, 1}));
-  CHECK(virtual_colors(path, {{1, 1000000000}, {2, 1}}, {3, 4, 3}) ==
-        vector<int>({2, 2, 2}));
   Hld star({{}, {2, 3}, {1}, {1}});
   CHECK(virtual_cut(star, {0, 0, 1000000000, 1000000000}, {3, 2, 3}) == 2000000000);
-  CHECK(virtual_colors(star, {{3, 1}, {2, 1000000000}}, {1, 2, 3}) ==
-        vector<int>({1, 2, 1}));
   {
     int n = 50000;
     WeightedGraph chain(n + 1);
@@ -190,5 +146,4 @@ void test()
   stress("centroid_pairs", test_centroid);
   stress("virtual_tree", test_virtual);
   stress("virtual_cut", test_cut);
-  stress("virtual_colors", test_colors);
 }

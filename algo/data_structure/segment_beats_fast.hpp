@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_SEGMENT_BEATS_FAST
 #define ACM_DATA_STRUCTURE_SEGMENT_BEATS_FAST
-namespace fast
-{
 // 吉司机线段树：区间加、取小、取大，并记历史最大值和被压低次数。
 struct SegmentBeats
 {
@@ -193,5 +191,4 @@ struct SegmentBeats
   Node query(int l, int r) { return walk<'?'>(l, r); }
   int cap_count(int i) { return query(i, i).caps; }
 };
-} // namespace fast
 #endif

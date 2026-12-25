@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_FREQUENCY_FOREST_FAST
 #define ACM_DATA_STRUCTURE_FREQUENCY_FOREST_FAST
-namespace fast
-{
 // 放节点的数组，平时就是 vector。
 // 要保留旧树时节点很多，改用 deque：它一块一块地加长，
 // 不像 vector 那样搬家，最多时占的内存约少一半。
@@ -179,5 +177,4 @@ template <bool Persistent = false> struct FrequencyForest
     else if (p) visit(t.x, (int)t.cnt);
   }
 };
-} // namespace fast
 #endif

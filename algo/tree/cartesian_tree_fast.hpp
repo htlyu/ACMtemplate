@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_CARTESIAN_TREE_FAST
 #define ACM_TREE_CARTESIAN_TREE_FAST
-namespace fast
-{
 // 大根笛卡尔树：每个区间的最大值当根，左右两边各自再建子树。
 struct CartesianTree
 {
@@ -30,5 +28,4 @@ struct CartesianTree
     for (int p = ssize(a) - 1; p > 0;) p = pop(p, root);
   }
 };
-} // namespace fast
 #endif

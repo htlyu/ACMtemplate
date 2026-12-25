@@ -1,6 +1,11 @@
 #include "tests/test.hpp"
 #include "algo/math/inverses.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
 #include "algo/math/inverses_fast.hpp"
+} // namespace fast
 
 void test()
 {

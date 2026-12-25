@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_SUFFIX_AUTOMATON_FAST
 #define ACM_STRING_SUFFIX_AUTOMATON_FAST
-namespace fast
-{
 // 一张出边表。to[x] 是接字符 x 后到的状态，0 表示没有边。
 // 只有出边不止一条的状态才用它。
 struct LetterRow
@@ -179,13 +177,10 @@ template <class Row> struct BasicSam
 
 using SuffixAutomaton = BasicSam<LetterRow>;
 using SparseSam = BasicSam<MapRow>;
-} // namespace fast
 #endif
 
 #ifndef ACM_STRING_TRIE_FAST
 #define ACM_STRING_TRIE_FAST
-namespace fast
-{
 // 字典树：每条边是一个字母，从根走到一个点就拼出一个前缀。
 struct Trie
 {
@@ -258,13 +253,10 @@ struct Trie
     return u < 0 ? 0 : tr[u].terminal;
   }
 };
-} // namespace fast
 #endif
 
 #ifndef ACM_STRING_GENERALIZED_SAM_FAST
 #define ACM_STRING_GENERALIZED_SAM_FAST
-namespace fast
-{
 // 把字典树里所有词的子串放进同一个后缀自动机。
 inline SuffixAutomaton generalized_sam(const Trie& trie)
 {
@@ -298,5 +290,4 @@ inline SuffixAutomaton generalized_sam(const Trie& trie)
   }
   return sam;
 }
-} // namespace fast
 #endif

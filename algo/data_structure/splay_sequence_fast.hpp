@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_SPLAY_SEQUENCE_FAST
 #define ACM_DATA_STRUCTURE_SPLAY_SEQUENCE_FAST
-namespace fast
-{
 // 伸展树存序列：翻转一段，按位置取值。
 // 树上从左到右就是序列顺序，首尾各多放一个哨兵（占位的点）。
 struct SplaySequence
@@ -131,5 +129,4 @@ struct SplaySequence
     return a;
   }
 };
-} // namespace fast
 #endif

@@ -2,7 +2,6 @@
 #include "algo/misc/kth_smallest.hpp"
 #include "algo/misc/inversions.hpp"
 #include "algo/misc/fractional.hpp"
-#include "algo/misc/ratio_route.hpp"
 #include "algo/misc/ternary_search.hpp"
 #include "algo/misc/argmin_int.hpp"
 #include "algo/misc/subset_count.hpp"
@@ -106,49 +105,6 @@ void exact_ratio(mt19937_64& g)
   auto solve = [&](auto fn) { CHECK(close_score(fn(a, k), Real(p) / q)); };
   solve(max_ratio);
 }
-Real path_value(const V& x, const V& b, int len, const V& path)
-{
-  i128 q = 0;
-  Real p = 0;
-  int last = 0;
-  for (int i : path)
-  {
-    CHECK(i > last && i < ssize(x));
-    p += sqrtl(abs((i128)x[i] - x[last] - len));
-    q += b[i];
-    last = i;
-  }
-  CHECK(last + 1 == ssize(x));
-  return p / q;
-}
-void route(mt19937_64& g)
-{
-  constexpr int M = 1000000000;
-  int n = 1 + g() % 10, len = value(g) % (M + 1);
-  V x(n + 1), b(n + 1);
-  for (int i = 0; i <= n; ++i)
-  {
-    x[i] = value(g) % (M + 1);
-    b[i] = g() % 3 ? 1 + g() % 52 : 1 + g() % M;
-  }
-  record_case(x, b, len);
-  Real best = numeric_limits<Real>::infinity();
-  for (int s = 0; s < 1LL << (n - 1); ++s)
-  {
-    V path;
-    for (int i = 1; i < n; ++i)
-      if (s >> (i - 1) & 1) path.push_back(i);
-    path.push_back(n);
-    best = min(best, path_value(x, b, len, path));
-  }
-  auto solve = [&](auto fn)
-  {
-    auto [q, path] = fn(x, b, len);
-    CHECK(close_score(q, best));
-    CHECK(close_score(q, path_value(x, b, len, path)));
-  };
-  solve(min_ratio_route);
-}
 void peaks(mt19937_64& g)
 {
   int p = value(g), q = g() % 2 ? p : value(g), l = value(g), r = g() % 2 ? value(g) : p;
@@ -247,7 +203,6 @@ void test()
   stress("search_partition", selection);
   stress("search_strict_inversions", inversions);
   stress("search_exact_fraction", exact_ratio);
-  stress("search_path", route);
   stress("search_extrema", peaks);
   stress("search_signed_subsets", count_sets);
   stress("search_components", intervals);

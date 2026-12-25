@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_RANGE_KNAPSACK_FAST
 #define ACM_DATA_STRUCTURE_RANGE_KNAPSACK_FAST
-namespace fast
-{
 // 离线回答：只用第 l 到 r 件物品、容量 c 的 01 背包最大价值。
 inline vector<int> range_knapsack(const vector<pair<int, int>>& items,
                                   const vector<array<int, 3>>& queries)
@@ -122,5 +120,4 @@ inline vector<int> range_knapsack(const vector<pair<int, int>>& items,
   };
   return free + cap * high <= UINT32_MAX ? solve(uint32_t{}) : solve(0LL);
 }
-} // namespace fast
 #endif

@@ -6,8 +6,6 @@
 #include "algo/dp/partition_cost.hpp"
 #include "algo/data_structure/range_knapsack.hpp"
 #include "algo/dp/submask.hpp"
-#include "algo/dp/min_flips.hpp"
-#include "algo/dp/dice_path.hpp"
 
 void test()
 {
@@ -59,28 +57,6 @@ void test()
     a = {{}, {}, {}, {1024, 2}, {1024, 3}, {512, 2}, {}, {}};
     CHECK(range_knapsack(a, {{4, 5, 1024}, {3, 5, 1024}, {4, 6, 0}}) ==
           vector<int>({3, 3, 0}));
-  }
-  CHECK(!dice_path("", 1));
-  CHECK(!dice_path("01", 1));
-  CHECK(!dice_path("10", 2));
-  CHECK(dice_path("0", 0)->empty());
-  CHECK(dice_path("00000", 3) == vector<int>({1, 3}));
-  CHECK(!min_flips(2, {}));
-  CHECK(min_flips(0, {}) == 0);
-  CHECK(min_flips(100, {{90, 90}, {140, 150}}) == 3);
-  CHECK(min_flips(100, {{10, 11}, {40, 40}, {139, 139}}) == 4);
-  CHECK(min_flips(12, {{1, 1}, {5, 6}, {10, 11}, {15, 15}, {20, 20}}) == 5);
-  CHECK(!min_flips(99, {{2, 2}, {96, 96}, {168, 168}}));
-  for (int m : {2, 5, 80})
-  {
-    vector<pair<int, int>> w;
-    int t = 0;
-    for (int i = 0; i < 2 * m; i++)
-    {
-      t += m + (i & 1);
-      w.emplace_back(t, t);
-    }
-    CHECK(min_flips(m * (m + 1), w) == 2 * m);
   }
 
   stress("knapsack",
@@ -177,64 +153,5 @@ void test()
            };
            dfs(dfs, 0, 0);
            CHECK(min_partition_cost(cost) == best);
-         });
-
-  stress("min_flips",
-         [](mt19937_64& rng)
-         {
-           int n = rnd(rng, 1, 6);
-           vector<pair<int, int>> intervals;
-           vector<int> times;
-           for (int t = rnd(rng, 0, 2); t <= 2 * n;)
-           {
-             int r = rnd(rng, t, min(t + 2, 2 * n));
-             intervals.emplace_back(t, r);
-             for (int i = t; i <= r; ++i) times.push_back(i);
-             t = r + rnd(rng, 1, 3);
-           }
-           optional<int> expected;
-           for (u64 s = 0; s < (1ULL << times.size()); ++s)
-           {
-             int moves = popcount(s);
-             if (expected && *expected <= moves) continue;
-             int last = 0, total = 0;
-             bool side = false;
-             for (int i = 0; i < ssize(times); ++i)
-               if (s >> i & 1)
-               {
-                 if (side) total += times[i] - last;
-                 side = !side;
-                 last = times[i];
-               }
-             if (side) total += 2 * n - last;
-             if (total == n) expected = moves;
-           }
-           CHECK(min_flips(n, intervals) == expected);
-         });
-
-  stress("dice_path",
-         [](mt19937_64& rng)
-         {
-           int n = rnd(rng, 0, 45), m = rnd(rng, 0, 9);
-           string s(n + 1, '0');
-           for (int i = 1; i < n; ++i) s[i] = rng() % 3 ? '0' : '1';
-           record_case(s, m);
-           vector<optional<vector<int>>> path(n + 1);
-           path[0].emplace();
-           queue<int> q;
-           q.push(0);
-           while (!q.empty())
-           {
-             int u = q.front();
-             q.pop();
-             for (int v = u + 1; v <= min(n, u + m); ++v)
-             {
-               if (path[v] || s[v] == '1') continue;
-               path[v] = path[u];
-               path[v]->push_back(v - u);
-               q.push(v);
-             }
-           }
-           CHECK(dice_path(s, m) == path[n]);
          });
 }

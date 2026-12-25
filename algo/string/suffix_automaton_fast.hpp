@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_SUFFIX_AUTOMATON_FAST
 #define ACM_STRING_SUFFIX_AUTOMATON_FAST
-namespace fast
-{
 // 一张出边表。to[x] 是接字符 x 后到的状态，0 表示没有边。
 // 只有出边不止一条的状态才用它。
 struct LetterRow
@@ -179,5 +177,4 @@ template <class Row> struct BasicSam
 
 using SuffixAutomaton = BasicSam<LetterRow>;
 using SparseSam = BasicSam<MapRow>;
-} // namespace fast
 #endif

@@ -35,7 +35,7 @@ void test()
       CHECK(lcs_bitset(S(n, 'a'), S(m, 'a')) == min(n, m));
       CHECK(lcs_bitset(S(n, 'a'), S(m, 'b')) == 0);
     }
-  // 最大的取值 k-1 也能用，负责最后一行位集。
+  // 最大的取值 k-1 也能用，负责最后一行 bitset。
   CHECK(lcs_bitset(vector<int>{4, 0, 4}, vector<int>{0, 4, 4}, 5) == 2);
   // 大一些的排列：答案等于把 b 换成在 a 里的位置后的最长上升子序列。
   {

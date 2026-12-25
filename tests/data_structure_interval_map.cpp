@@ -52,7 +52,7 @@ void test()
   one.assign(1, 1, "y");
   one.walk(1, 1, [](int l, int r, string& s) { CHECK(l == 1 && r == 1 && s == "y"); });
 
-  // 位集有四层，查找和清除都要跨很多层。
+  // bitset 有四层，查找和清除都要跨很多层。
   const int n = 300000;
   IntervalMap<int> t(vector<int>(n + 1, 7));
   t.assign(1, n, 1);

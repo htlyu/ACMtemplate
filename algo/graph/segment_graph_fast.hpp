@@ -11,8 +11,6 @@ using WeightedGraph = vector<vector<WeightedArc>>;
 
 #ifndef ACM_GRAPH_SEGMENT_GRAPH_FAST
 #define ACM_GRAPH_SEGMENT_GRAPH_FAST
-namespace fast
-{
 // 把区间 l..r 拆成若干个线段树节点，对每个节点调用 visit。
 inline void segment_nodes(int n, int l, int r, auto visit)
 {
@@ -83,5 +81,4 @@ struct SegmentGraph
     to_range(v, l2, r2, 0);
   }
 };
-} // namespace fast
 #endif

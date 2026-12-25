@@ -24,7 +24,7 @@ make docs
 make docs-check
 ```
 
-`make docs` 先从源码生成 `.build/docs/manual.tex`，再以 [Algorithm-template.tex](Algorithm-template.tex) 为入口编译，禁用 shell escape。正文使用 Noto Sans CJK SC、DejaVu Sans 与 DejaVu Sans Mono，无需额外的 Python 高亮包。工具会等待交叉引用稳定，检查缺字、溢出、纸张、页眉和书签。核对章书签与首项落点，确认示例没有跨栏。再分栏提取 PDF 中的代码，忽略阅读器重建的空白后逐段对照源码。编译日志在 `.build/docs/pass-*.log`。
+`make docs` 先从源码生成 `.build/docs/manual.tex`，再以 [Algorithm-template.tex](Algorithm-template.tex) 为入口编译，禁用 shell escape。正文使用 Noto Sans CJK SC、DejaVu Sans 与 DejaVu Sans Mono，无需额外的 Python 高亮包。工具会等待交叉引用稳定，检查缺字、溢出、纸张、页眉和书签。核对章书签与首项落点，确认短示例没有跨栏。再分栏提取 PDF 中的代码，忽略阅读器重建的空白后逐段对照源码。编译日志在 `.build/docs/pass-*.log`。
 
 ## 复制、组合与提交
 
@@ -74,7 +74,7 @@ make sanitize GROUP=graph_vertex_cut SEED=20261224 SAN_ROUNDS=1
 
 1. 在 `algo/<分类>/<名称>.hpp` 最后一个同名保护块中编辑算法本体。以 Dinic 为例，保护宏是 `ACM_GRAPH_DINIC`。保留末尾的 `#endif`。公共环境只需维护 [template.cpp](template.cpp) 中 `void solve()` 之前的部分，`make sync` 会同步测试用的 `contest.hpp` 及整题。
 2. 若需要内嵌其他实现，在 `tools/parts.txt` 中登记一行，先写当前名称，再依次写直接用到的名称。例题行以完整的 `examples/名称.cpp` 开始。例题的题意注释和 `// 主程序` 后面的代码由人维护，中间的算法由 `make sync` 更新。
-3. 在 `docs/<分类>.tsv` 维护 9 个制表符分隔的字段，依次为文件名去掉扩展名、标题、原代码块编号、干什么用、快慢、注意、怎么调用、原理和最小主函数体。多个编号用逗号连接，新增算法填 `-`。说明用字面量 `\n` 分条，最小调用用它表示换行，工具会补上 `signed main()` 和缩进。在 `docs/levels.tsv` 登记难度（入门、进阶、高阶）和要先学什么，每个模板都要有一行。可在 `docs/notes.tsv` 写补充说明。优化版单独占一行，紧跟在正常版后面。常考的模板再到 `docs/pick.tsv` 加一行题面说法。
+3. 在 `docs/<分类>.tsv` 维护 9 个制表符分隔的字段，依次为文件名去掉扩展名、标题、原代码块编号、干什么用、快慢、注意、怎么调用、原理和最小主函数体。多个编号用逗号连接，新增算法填 `-`。说明用字面量 `\n` 分条，最小调用用它表示换行，工具会补上 `signed main()` 和缩进。可在 `docs/notes.tsv` 写补充说明。优化版单独占一行，紧跟在正常版后面。常考的模板再到 `docs/pick.tsv` 加一行题面说法。
 4. 在 `tests/*.cpp` 中直接包含并测试模板。用固定输入覆盖边界和退化情况，适合对拍时增加名称唯一的 `stress("组名", ...)`，对照独立朴素解。新例题在同名目录中配齐至少两组 `.in`、`.out`，多解题增加接收两个文件路径的 `checker.py`。
 5. 执行下列流程。格式工具只用 clang-format，导出器按完整保护块拼接实现。修改后的手册与迁移表会从同一份源码再生成。
 

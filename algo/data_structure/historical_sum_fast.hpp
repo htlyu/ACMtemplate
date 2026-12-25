@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_HISTORICAL_SUM_FAST
 #define ACM_DATA_STRUCTURE_HISTORICAL_SUM_FAST
-namespace fast
-{
 // 历史和：区间加、区间采样，查一段的当前和与历史和。
 // 采样 times 次，就是给每个位置的历史值加上 times 份当前值。
 struct HistoricalSum
@@ -109,5 +107,4 @@ struct HistoricalSum
   void sample(int l, int r, int times = 1) { walk<'S'>(l, r, times); }
   pair<int, int> query(int l, int r) { return walk<'?'>(l, r); }
 };
-} // namespace fast
 #endif

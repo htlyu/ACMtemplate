@@ -11,8 +11,6 @@ using WeightedGraph = vector<vector<WeightedArc>>;
 
 #ifndef ACM_GRAPH_SPFA_FAST
 #define ACM_GRAPH_SPFA_FAST
-namespace fast
-{
 // 从邻接表求最短路，可以有负边。走得到负环时返回 nullopt。
 optional<vector<int>> spfa(const WeightedGraph& g, int s)
 {
@@ -61,5 +59,4 @@ optional<vector<int>> spfa(const WeightedGraph& g, int s)
   }
   return d;
 }
-} // namespace fast
 #endif

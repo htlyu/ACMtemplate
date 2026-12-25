@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_PERSISTENT_RANGE_ADD_FAST
 #define ACM_DATA_STRUCTURE_PERSISTENT_RANGE_ADD_FAST
-namespace fast
-{
 // 每次区间加都生成一个新版本，旧版本照样能查区间和。
 struct PersistentRangeAdd
 {
@@ -65,5 +63,4 @@ struct PersistentRangeAdd
     return s;
   }
 };
-} // namespace fast
 #endif

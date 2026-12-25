@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_PARALLEL_KTH_FAST
 #define ACM_DATA_STRUCTURE_PARALLEL_KTH_FAST
-namespace fast
-{
 // 整体二分：离线回答区间第 k 小，允许中途改单个位置的值。
 // 每写入一次值就占一个槽，同一位置的槽挨在一起。
 inline vector<int> parallel_kth(const vector<int>& a, const vector<array<int, 4>>& ops)
@@ -129,5 +127,4 @@ inline vector<int> parallel_kth(const vector<int>& a, const vector<array<int, 4>
   go(go, 0, ssize(e), n, e, b);
   return ans;
 }
-} // namespace fast
 #endif

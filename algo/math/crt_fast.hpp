@@ -1,7 +1,5 @@
 #ifndef ACM_MATH_EXGCD_FAST
 #define ACM_MATH_EXGCD_FAST
-namespace fast
-{
 // 满足 a * x + b * y = gcd 的一组结果。
 struct Bezout
 {
@@ -27,13 +25,10 @@ inline Bezout exgcd(int a, int b)
   if (a < 0) return {-a, -x, -y};
   return {a, x, y};
 }
-} // namespace fast
 #endif
 
 #ifndef ACM_MATH_CRT_FAST
 #define ACM_MATH_CRT_FAST
-namespace fast
-{
 // 答案是所有除以 modulus 余 residue 的数。
 struct Congruence
 {
@@ -73,5 +68,4 @@ inline optional<Congruence> crt(const vector<pair<int, int>>& equations)
   }
   return Congruence{x, m};
 }
-} // namespace fast
 #endif

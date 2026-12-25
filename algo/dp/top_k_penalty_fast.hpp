@@ -26,8 +26,6 @@ inline void radix_sort(vector<pair<int, int>>& a, vector<pair<int, int>>& b)
 
 #ifndef ACM_DP_TOP_K_PENALTY_FAST
 #define ACM_DP_TOP_K_PENALTY_FAST
-namespace fast
-{
 // 每件物品是 (a, b)。选 k 件的得分是 a 的和减去其中最大的 b。
 // 对每个 k 求最高得分，存在 ans[k]。
 inline vector<int> top_k_penalty(vector<pair<int, int>> a)
@@ -143,5 +141,4 @@ inline vector<int> top_k_penalty(vector<pair<int, int>> a)
   solve(solve, 1, n, 1, n, 0, 0, 0);
   return ans;
 }
-} // namespace fast
 #endif

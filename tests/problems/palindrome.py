@@ -1,6 +1,6 @@
 from random import Random
 
-PROGRAMS = ["string_pal_suffix", "string_double", "string_score"]
+PROGRAMS = ["string_pal_suffix", "string_double"]
 
 
 def check(run, seed):
@@ -28,32 +28,3 @@ def check(run, seed):
                 best = max(best, len(p))
     run(PROGRAMS[0], s + "\n", " ".join(suffixes))
     run(PROGRAMS[1], f"{len(s)}\n{s}\n", str(best))
-
-    s = word(15)
-    L = g.choice((0, 1, 2, 26, 127, g.randrange(300)))
-    q = g.randint(1, 27)
-    m = g.choice((1, 12, 97, 1_000_000_007, 10**9, g.randint(1, 10**9)))
-    rows = [f"{L} {q} {m} {s}"]
-
-    def total(s):
-        return str(
-            sum(
-                (L - len(p) + 1) * pow(26, L - len(p), m)
-                for j in range(1, len(s) + 1)
-                for p in pals(s[:j])
-                if len(p) <= L
-            )
-            % m
-        )
-
-    expected = [total(s)]
-    for _ in range(q):
-        if g.randrange(2):
-            s = s[:-1]
-            rows.append("2")
-        else:
-            t = word(4)
-            s += t
-            rows.append("1 " + t)
-        expected.append(total(s))
-    run(PROGRAMS[2], "\n".join(rows) + "\n", "\n".join(expected))

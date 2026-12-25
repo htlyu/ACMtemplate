@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_HLD_FAST
 #define ACM_TREE_HLD_FAST
-namespace fast
-{
 // 重链剖分：给点重新编号，把子树和路径变成若干段连续编号。
 struct Hld
 {
@@ -100,5 +98,4 @@ struct Hld
     return path(u, v, [](int, int) {});
   }
 };
-} // namespace fast
 #endif

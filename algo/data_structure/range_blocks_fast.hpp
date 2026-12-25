@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_RANGE_BLOCKS_FAST
 #define ACM_DATA_STRUCTURE_RANGE_BLOCKS_FAST
-namespace fast
-{
 // 分块：区间加一个数，数区间内有几个数严格小于 x。
 struct RangeBlocks
 {
@@ -80,5 +78,4 @@ struct RangeBlocks
     return ans;
   }
 };
-} // namespace fast
 #endif

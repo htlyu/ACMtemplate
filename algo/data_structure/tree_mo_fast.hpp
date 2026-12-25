@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_HLD_FAST
 #define ACM_TREE_HLD_FAST
-namespace fast
-{
 // 重链剖分：给点重新编号，把子树和路径变成若干段连续编号。
 struct Hld
 {
@@ -100,13 +98,10 @@ struct Hld
     return path(u, v, [](int, int) {});
   }
 };
-} // namespace fast
 #endif
 
 #ifndef ACM_DATA_STRUCTURE_MO_ORDER_FAST
 #define ACM_DATA_STRUCTURE_MO_ORDER_FAST
-namespace fast
-{
 // 给莫队的询问排处理顺序，不用比较排序。
 // 返回块长、每块的第一问 head、每问的下一问 next，-1 为没有。
 inline auto mo_order(int n, int m, auto key, bool roll = false)
@@ -133,13 +128,10 @@ inline auto mo_order(int n, int m, auto key, bool roll = false)
     }
   return tuple{b, move(head), move(next)};
 }
-} // namespace fast
 #endif
 
 #ifndef ACM_DATA_STRUCTURE_TREE_MO_FAST
 #define ACM_DATA_STRUCTURE_TREE_MO_FAST
-namespace fast
-{
 // 树上莫队：把路径询问重新排序，靠移动两个端点逐个回答。
 inline vector<int> tree_mo(const Hld& h, vector<pair<int, int>> q, auto toggle, auto get)
 {
@@ -185,5 +177,4 @@ inline vector<int> tree_mo(const Hld& h, vector<pair<int, int>> q, auto toggle, 
     }
   return ans;
 }
-} // namespace fast
 #endif

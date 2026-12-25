@@ -1,7 +1,5 @@
 #ifndef ACM_DP_LOWER_HULL_FAST
 #define ACM_DP_LOWER_HULL_FAST
-namespace fast
-{
 // 不断加点 (x,y)，x 不减，查询 y-k*x 的最小值。
 struct LowerHull
 {
@@ -54,5 +52,4 @@ struct LowerHull
     return p.front().eval(k);
   }
 };
-} // namespace fast
 #endif

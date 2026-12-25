@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_LOWLINK_FAST
 #define ACM_GRAPH_LOWLINK_FAST
-namespace fast
-{
 // 无向图找桥、割点、边双、点双。可有重边和自环，自环不进点双。
 struct Lowlink
 {
@@ -120,5 +118,4 @@ struct Lowlink
     return g;
   }
 };
-} // namespace fast
 #endif

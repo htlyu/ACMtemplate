@@ -1,7 +1,5 @@
 #ifndef ACM_MATH_DIVISORS_FAST
 #define ACM_MATH_DIVISORS_FAST
-namespace fast
-{
 // 由质因子列表生成全部约数，相同的质因子要挨在一起。
 inline vector<int> divisors_from_factors(const vector<int>& factors)
 {
@@ -26,13 +24,10 @@ inline vector<int> divisors_from_factors(const vector<int>& factors)
   fill(d.data());
   return d;
 }
-} // namespace fast
 #endif
 
 #ifndef ACM_MATH_SIEVE_FAST
 #define ACM_MATH_SIEVE_FAST
-namespace fast
-{
 // 线性筛：求 n 以内的质数，以及每个数的最小质因子。
 struct Sieve
 {
@@ -75,5 +70,4 @@ struct Sieve
   }
   vector<int> divisors(int x) const { return divisors_from_factors(factors(x)); }
 };
-} // namespace fast
 #endif

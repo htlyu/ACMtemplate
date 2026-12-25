@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_BLOCK_CUT_PATHS_FAST
 #define ACM_GRAPH_BLOCK_CUT_PATHS_FAST
-namespace fast
-{
 // 圆方树：每个点双建一个方点，原来的点叫圆点。查两点间的路径。
 struct BlockCutPaths
 {
@@ -145,5 +143,4 @@ struct BlockCutPaths
     return min(ans, tree[pos[a]]);
   }
 };
-} // namespace fast
 #endif

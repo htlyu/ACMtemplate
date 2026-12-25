@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_SPARSE_TABLE_2D_FAST
 #define ACM_DATA_STRUCTURE_SPARSE_TABLE_2D_FAST
-namespace fast
-{
 // 二维稀疏表：矩阵不修改，O(1) 查询子矩形最大值。
 struct SparseTable2D
 {
@@ -64,5 +62,4 @@ struct SparseTable2D
     return b - a <= h ? ans : max({ans, row(a + h), row(b - h)});
   }
 };
-} // namespace fast
 #endif

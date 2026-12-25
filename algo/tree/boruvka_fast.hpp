@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_BORUVKA_FAST
 #define ACM_TREE_BORUVKA_FAST
-namespace fast
-{
 // 求最小生成树的总权值，不连通时返回空。边是 (u,v,w)。
 inline optional<int> boruvka(int n, const vector<array<int, 3>>& edges)
 {
@@ -50,5 +48,4 @@ inline optional<int> boruvka(int n, const vector<array<int, 3>>& edges)
   }
   return sum;
 }
-} // namespace fast
 #endif

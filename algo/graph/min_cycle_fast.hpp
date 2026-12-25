@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_MIN_CYCLE_FAST
 #define ACM_GRAPH_MIN_CYCLE_FAST
-namespace fast
-{
 // 无向图，边权不为负。返回最小环长度和任意两点的最短距离。
 // 环至少要有三个点，自环和两点来回走的不算。
 inline pair<int, vector<vector<int>>> min_cycle(int n, const vector<array<int, 3>>& edges)
@@ -53,5 +51,4 @@ inline pair<int, vector<vector<int>>> min_cycle(int n, const vector<array<int, 3
   }
   return {ans, move(d)};
 }
-} // namespace fast
 #endif

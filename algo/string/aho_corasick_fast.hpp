@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_AHO_CORASICK_FAST
 #define ACM_STRING_AHO_CORASICK_FAST
-namespace fast
-{
 // AC 自动机：一次扫描文本，统计许多模式串的出现次数。
 struct AhoCorasick
 {
@@ -92,5 +90,4 @@ struct AhoCorasick
     return ans;
   }
 };
-} // namespace fast
 #endif

@@ -1,36 +1,10 @@
 from random import Random
 
-PROGRAMS = ["dp_flips", "dp_dice", "dp_layout", "dp_schedule"]
+PROGRAMS = ["dp_layout", "dp_schedule"]
 
 
 def check(run, seed):
     rng = Random(seed)
-    n = rng.randint(1, 35)
-    windows = []
-    t = rng.randrange(3)
-    f = {0: 0}
-    while t <= 2 * n:
-        b = min(t + rng.randrange(6), 2 * n)
-        windows.append((t, b))
-        for j in range(t, b + 1):
-            g = f.copy()
-            for x, z in f.items():
-                g[j - x] = min(g.get(j - x, z + 1), z + 1)
-            f = g
-        t = b + 1 + rng.randrange(8)
-    data = f"{n} {len(windows)}\n" + "".join(f"{u} {v}\n" for u, v in windows)
-    run("dp_flips", data, f"Full\n{f[n]}\n" if n in f else "Hungry\n")
-    n = rng.randrange(60)
-    m = rng.randrange(12)
-    s = "".join(rng.choice("001") if 0 < i < n else "0" for i in range(n + 1))
-    best = {0: []}
-    q = [0]
-    for i in q:
-        for j in range(i + 1, min(n, i + m) + 1):
-            if s[j] == "0" and j not in best:
-                best[j] = best[i] + [j - i]
-                q.append(j)
-    run("dp_dice", f"{n} {m}\n{s}\n", " ".join(map(str, best.get(n, [-1]))))
     n = rng.randint(1, 55)
     a = [rng.randrange(100000) if rng.randrange(4) else 0 for _ in range(n)]
     t = rng.randint(-(10**7), 10**7)

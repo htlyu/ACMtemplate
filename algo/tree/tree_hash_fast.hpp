@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_TREE_HASH_FAST
 #define ACM_TREE_TREE_HASH_FAST
-namespace fast
-{
 // 树哈希：同形的有根树得到同一个数。
 // 还能算出每个点当根时，子树共有几种形状。
 struct TreeHash
@@ -87,5 +85,4 @@ struct TreeHash
     return a;
   }
 };
-} // namespace fast
 #endif

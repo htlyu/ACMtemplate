@@ -1,12 +1,17 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/link_cut_tree.hpp"
-#include "algo/data_structure/link_cut_tree_fast.hpp"
 #include "algo/data_structure/ordered_treap.hpp"
-#include "algo/data_structure/ordered_treap_fast.hpp"
 #include "algo/data_structure/sequence_treap.hpp"
-#include "algo/data_structure/sequence_treap_fast.hpp"
 #include "algo/data_structure/splay_sequence.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/data_structure/link_cut_tree_fast.hpp"
+#include "algo/data_structure/ordered_treap_fast.hpp"
+#include "algo/data_structure/sequence_treap_fast.hpp"
 #include "algo/data_structure/splay_sequence_fast.hpp"
+} // namespace fast
 
 template <class T>
 concept HasAffine = requires(T& t) { t.path_affine(1, 2, 3, 4); };

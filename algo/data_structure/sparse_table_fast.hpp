@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_SPARSE_TABLE_FAST
 #define ACM_DATA_STRUCTURE_SPARSE_TABLE_FAST
-namespace fast
-{
 // 稀疏表：数组不修改，O(1) 查询区间最值及其位置。
 struct SparseTable
 {
@@ -46,5 +44,4 @@ struct SparseTable
   }
   int query(int l, int r) const { return a[arg_query(l, r)]; }
 };
-} // namespace fast
 #endif

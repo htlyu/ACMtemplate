@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_TRIANGLES_FAST
 #define ACM_GRAPH_TRIANGLES_FAST
-namespace fast
-{
 // 数无向图里的三角形：三个点两两有边。自环和重边会被忽略。
 inline int count_triangles(int n, const vector<array<int, 2>>& edges)
 {
@@ -87,5 +85,4 @@ inline int count_triangles(int n, const vector<array<int, 2>>& edges)
   }
   return ans;
 }
-} // namespace fast
 #endif

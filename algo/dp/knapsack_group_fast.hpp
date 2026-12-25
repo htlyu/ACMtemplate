@@ -10,8 +10,6 @@ inline void knapsack_relax(int& best, int prev, int value)
 
 #ifndef ACM_DP_KNAPSACK_GROUP_FAST
 #define ACM_DP_KNAPSACK_GROUP_FAST
-namespace fast
-{
 // 分组背包：items 是一组 (体积, 价值)，最多取其中一件。
 inline void knapsack_group(vector<int>& dp, const vector<pair<int, int>>& items)
 {
@@ -29,5 +27,4 @@ inline void knapsack_group(vector<int>& dp, const vector<pair<int, int>>& items)
     copy_n(a, r - l, dp.data() + l);
   }
 }
-} // namespace fast
 #endif

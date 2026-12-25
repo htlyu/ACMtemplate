@@ -1,7 +1,5 @@
 #ifndef ACM_DP_DYNAMIC_INDEPENDENT_SET_FAST
 #define ACM_DP_DYNAMIC_INDEPENDENT_SET_FAST
-namespace fast
-{
 // 树上最大权独立集，可以随时改一个点的权值。
 struct DynamicIndependentSet
 {
@@ -120,5 +118,4 @@ struct DynamicIndependentSet
   }
   int best() const { return ans; }
 };
-} // namespace fast
 #endif

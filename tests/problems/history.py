@@ -1,6 +1,6 @@
 from random import Random
 
-PROGRAMS = ["data_structure_historical_max", "data_structure_suffix_cover"]
+PROGRAMS = ["data_structure_historical_max"]
 
 
 def check(run, seed):
@@ -35,26 +35,3 @@ def check(run, seed):
             out.append(str(max((high if op == "A" else a)[l:r])))
         lines.append(line)
     run(PROGRAMS[0], "\n".join(lines) + "\n", "\n".join(out))
-
-    n, q = rng.randint(1, 24), 40
-    alphabet = [val() for _ in range(rng.randint(1, n))]
-    a = [rng.choice(alphabet) for _ in range(n)]
-    g = [[0] * n for _ in a]
-    for i in range(n):
-        for j in range(i, n):
-            missing = set(a[i : j + 1])
-            k = j
-            while missing:
-                missing.discard(a[k])
-                k -= 1
-            g[i][j] = k + 2
-    lines = [f"{n} {q}", " ".join(map(str, a))]
-    out = []
-    for step in range(q):
-        l, r = sorted((rng.randrange(n), rng.randrange(n)))
-        x, y = sorted((rng.randrange(n), rng.randrange(n)))
-        if step == 0:
-            l, r, x, y = 0, n - 1, 0, n - 1
-        lines.append(f"{l + 1} {r + 1} {x + 1} {y + 1}")
-        out.append(str(sum(sum(row[x : y + 1]) for row in g[l : r + 1])))
-    run(PROGRAMS[1], "\n".join(lines) + "\n", "\n".join(out))

@@ -73,8 +73,6 @@ struct RadixHeap
 
 #ifndef ACM_GRAPH_LAYERED_PATHS_FAST
 #define ACM_GRAPH_LAYERED_PATHS_FAST
-namespace fast
-{
 // 最多 k 条边免费，求 s 到每个点的最小费用。
 vector<int> free_edge_paths(const WeightedGraph& g, int s, int k)
 {
@@ -109,5 +107,4 @@ vector<int> free_edge_paths(const WeightedGraph& g, int s, int k)
     order.clear();
   }
 }
-} // namespace fast
 #endif

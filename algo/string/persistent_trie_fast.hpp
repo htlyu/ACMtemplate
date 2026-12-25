@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_PERSISTENT_TRIE_FAST
 #define ACM_STRING_PERSISTENT_TRIE_FAST
-namespace fast
-{
 // 可持久化 01 Trie：数列只在末尾追加，查询任意区间。
 struct PersistentTrie
 {
@@ -106,5 +104,4 @@ struct PersistentTrie
     return (v[r].x ^ x) & mask;
   }
 };
-} // namespace fast
 #endif

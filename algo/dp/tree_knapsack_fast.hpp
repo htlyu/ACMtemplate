@@ -1,7 +1,5 @@
 #ifndef ACM_DP_TREE_KNAPSACK_FAST
 #define ACM_DP_TREE_KNAPSACK_FAST
-namespace fast
-{
 // 树上背包：选一个点就必须选它的父亲，求恰好选若干点的最大权和。
 // f 是一叠首尾相接的表，每张表的值都包含祖先的权值。
 inline vector<int> tree_knapsack(const vector<vector<int>>& g, const vector<int>& w,
@@ -61,5 +59,4 @@ inline vector<int> tree_knapsack(const vector<vector<int>>& g, const vector<int>
   }
   return f;
 }
-} // namespace fast
 #endif

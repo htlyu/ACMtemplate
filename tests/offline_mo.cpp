@@ -9,8 +9,6 @@
 #include "algo/data_structure/tree_mo.hpp"
 #include "algo/data_structure/mo_order.hpp"
 #include "algo/data_structure/distinct_with_updates.hpp"
-#include "algo/data_structure/equal_span.hpp"
-#include "algo/data_structure/max_frequency_product.hpp"
 #include "algo/data_structure/path_distinct.hpp"
 #include "algo/data_structure/rectangle_sum.hpp"
 
@@ -180,8 +178,6 @@ void test()
     CHECK(mode_frequency(a, q) == res);
   }
   CHECK(distinct_with_updates({0}, {}).empty());
-  CHECK(equal_span({0}, {}).empty());
-  CHECK(max_frequency_product({0, 1000000000, 1000000000}, {{1, 2}})[0] == 2000000000);
   RangeBlocks extreme({0, -1000000000, 0, 1000000000});
   extreme.add(1, 1, 5);
   CHECK(extreme.count_less(1, 3, -1000000000) == 0);
@@ -223,32 +219,32 @@ void test()
            }
            RangeMode mode(a);
            vector<pair<int, int>> q;
-           vector<int> freq, span;
-           vector<int> product;
+           vector<int> freq, product;
            for (int rep = 0; rep < 80; ++rep)
            {
              int l = rnd(rng, 1, n), r = rnd(rng, l, n);
              q.emplace_back(l, r);
-             map<int, int> count, weighted, first;
-             int width = 0, score = 0;
+             map<int, int> count, weighted;
+             int score = 0;
              for (int i = l; i <= r; ++i)
              {
                int x = a[i];
                ++count[x];
-               if (!first.count(x)) first[x] = i;
-               width = max(width, i - first[x]);
                score = max(score, ++weighted[abs(x)] * abs(x));
              }
              auto [value, times] =
                  *ranges::max_element(count, {}, [](auto p) { return p.second; });
              CHECK(mode.query(l, r) == value);
              freq.push_back(times);
-             span.push_back(width);
              product.push_back(score);
            }
            CHECK(mode_frequency(a, q) == freq);
-           CHECK(equal_span(a, q) == span);
-           CHECK(max_frequency_product(positive, q) == product);
+           // 回滚莫队直接对拍：求区间里“值 × 出现次数”的最大值。
+           vector<int> times(7);
+           auto add = [&](int i, int cur)
+           { return max(cur, ++times[positive[i]] * positive[i]); };
+           auto undo = [&](int i) { --times[positive[i]]; };
+           CHECK(rollback_mo(n, q, 0LL, add, undo) == product);
          });
 
   stress("range_distinct",

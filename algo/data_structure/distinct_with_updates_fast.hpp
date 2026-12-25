@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_MO_UPDATES_FAST
 #define ACM_DATA_STRUCTURE_MO_UPDATES_FAST
-namespace fast
-{
 // 带修改莫队：左右端点之外，再多一个会移动的时间。
 // ops 每项是 Q、左端、右端，或者 R、位置、新值。
 // add、del 收到的是值，get 返回当前区间的答案。
@@ -71,13 +69,10 @@ inline vector<int> mo_updates(vector<int> a, const vector<array<int, 3>>& ops, a
     }
   return ans;
 }
-} // namespace fast
 #endif
 
 #ifndef ACM_DATA_STRUCTURE_DISTINCT_WITH_UPDATES_FAST
 #define ACM_DATA_STRUCTURE_DISTINCT_WITH_UPDATES_FAST
-namespace fast
-{
 // 带单点修改，求区间里有多少种不同的值。
 inline vector<int> distinct_with_updates(vector<int> a, vector<array<int, 3>> ops)
 {
@@ -102,5 +97,4 @@ inline vector<int> distinct_with_updates(vector<int> a, vector<array<int, 3>> op
   auto del = [&](int x) { ans -= --count[x] == 0; };
   return mo_updates(move(a), ops, add, del, [&] { return ans; });
 }
-} // namespace fast
 #endif

@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_MERGE_INTERVALS_FAST
 #define ACM_MISC_MERGE_INTERVALS_FAST
-namespace fast
-{
 // 把相交的闭区间合并，返回从左到右、互不相交的区间。
 inline vector<pair<int, int>> merge_intervals(vector<pair<int, int>> a)
 {
@@ -29,5 +27,4 @@ inline vector<pair<int, int>> merge_intervals(vector<pair<int, int>> a)
   ranges::sort(a, {}, [](auto p) { return p.first; });
   return merge_intervals(move(a));
 }
-} // namespace fast
 #endif

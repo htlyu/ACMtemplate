@@ -5,7 +5,6 @@
 #include "algo/graph/min_cycle.hpp"
 #include "algo/graph/min_plus.hpp"
 #include "algo/graph/dijkstra.hpp"
-#include "algo/graph/floyd_power.hpp"
 #include "algo/graph/layered_paths.hpp"
 #include "algo/graph/replacement_paths.hpp"
 #include "algo/graph/residue_paths.hpp"
@@ -175,7 +174,6 @@ void test()
   CHECK(dense_dijkstra({}, 0).empty());
   CHECK(free_edge_paths(WeightedGraph(1), 0, 0) == vector<int>{inf});
   CHECK(min_plus({}, {}).empty());
-  CHECK(discount_paths(0, {}, 4).size() == 1);
   auto g = weighted_graph(3, {{1, 3, 5}, {1, 2, 4}, {2, 3, 1}}, true);
   CHECK(dijkstra(g, 1).edge[3] == 3);
   g = weighted_graph(4, {{1, 2, 6}, {1, 3, 5}, {3, 4, 1}, {2, 4, 0}}, true);
@@ -201,12 +199,8 @@ void test()
            record_case(n, m, k);
            for (auto [u, v, w] : edges) record_case(u, v, w);
            auto g = weighted_graph(n, edges);
-           auto discount = discount_paths(n, edges, k);
            for (int s = 1; s <= n; ++s)
-           {
-             CHECK(discount[s] == walk_dp(n, edges, s, k, -1));
              CHECK(free_edge_paths(g, s, k) == walk_dp(n, edges, s, k, 0));
-           }
          });
   stress("graph_residues",
          [](mt19937_64& rng)

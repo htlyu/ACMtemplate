@@ -52,8 +52,6 @@ inline void scan_axes(const auto& p, const auto& q, initializer_list<int> dims,
 
 #ifndef ACM_DATA_STRUCTURE_RECTANGLE_SUM_FAST
 #define ACM_DATA_STRUCTURE_RECTANGLE_SUM_FAST
-namespace fast
-{
 // 离线求多个矩形内的点权和，边界上的点也算。
 inline vector<int> rectangle_sum(const vector<array<int, 3>>& p,
                                  const vector<array<int, 4>>& q)
@@ -95,5 +93,4 @@ inline vector<int> rectangle_sum(const vector<array<int, 3>>& p,
             });
   return ans;
 }
-} // namespace fast
 #endif

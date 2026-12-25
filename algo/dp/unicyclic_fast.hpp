@@ -1,7 +1,5 @@
 #ifndef ACM_DP_UNICYCLIC_FAST
 #define ACM_DP_UNICYCLIC_FAST
-namespace fast
-{
 // 每个连通块恰有一个环的无向图：找环，求最大权独立集。
 struct Unicyclic
 {
@@ -78,5 +76,4 @@ struct Unicyclic
     return ans;
   }
 };
-} // namespace fast
 #endif

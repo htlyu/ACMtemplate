@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_NEXT_GREATER_FAST
 #define ACM_DATA_STRUCTURE_NEXT_GREATER_FAST
-namespace fast
-{
 // 对每个位置，求右边第一个严格更大的数的下标，没有记 0。
 vector<int> next_greater(const vector<int>& a)
 {
@@ -38,5 +36,4 @@ vector<array<int, 2>> dominate_range(const vector<int>& a)
   }
   return ans;
 }
-} // namespace fast
 #endif

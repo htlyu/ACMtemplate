@@ -2,7 +2,6 @@
 #include "algo/misc/kth_smallest.hpp"
 #include "algo/misc/inversions.hpp"
 #include "algo/misc/fractional.hpp"
-#include "algo/misc/ratio_route.hpp"
 #include "algo/misc/ternary_search.hpp"
 #include "algo/misc/argmin_int.hpp"
 #include "algo/misc/subset_count.hpp"
@@ -16,12 +15,6 @@ void test()
     CHECK(max_ratio({{h, 1}, {-h, 1}, {-h, 2}}, 2) == 0);
     CHECK(max_ratio({{h, 1}, {1 - h, 2}, {1 - h, 1}}, 2) == .5L);
     CHECK(max_ratio({{h, 4}, {2 - h, 4}, {2 - h, 5}}, 2) == .25L);
-    auto [zero, stops] = min_ratio_route({0, 2, -999999999, -1000000000, 4},
-                                         {1, 1, 999999996, 999999996, 1}, 2);
-    CHECK(zero == 0 && stops == vector<int>({1, 4}));
-    auto [v, path] = min_ratio_route({0, 11, -193461067, 763458154, 12},
-                                     {1, 999999999, 905436957, 909164244, 1}, 11);
-    CHECK(path == vector<int>({1, 4}) && abs(v * 1000000000.L - sqrtl(10)) < 1e-14L);
   }
   vector<int> empty;
   CHECK(count_inversions(empty) == 0 && !kth_smallest(empty, 1, 0, 0));
@@ -179,47 +172,19 @@ void test()
   stress("fractional",
          [](mt19937_64& rng)
          {
-           int n = rnd(rng, 1, 10), k = rnd(rng, 1, n), len = rnd(rng, 1, 6);
+           int n = rnd(rng, 1, 10), k = rnd(rng, 1, n);
            vector<pair<int, int>> items(n);
-           vector<int> x(n + 1), b(n + 1);
-           for (int i = 1; i <= n; ++i)
-           {
-             items[i - 1] = {rnd(rng, -20, 20), rnd(rng, 1, 10)};
-             x[i] = x[i - 1] + rnd(rng, 1, 7);
-             b[i] = rnd(rng, 1, 6);
-           }
-           auto eval = [&](const vector<int>& path)
-           {
-             int last = 0, gain = 0;
-             long double sum = 0;
-             for (int i : path)
-             {
-               CHECK(last < i);
-               sum += sqrtl(abs(x[i] - x[last] - len));
-               gain += b[i];
-               last = i;
-             }
-             CHECK(last == n);
-             return sum / gain;
-           };
-           long double high = -1e9L, low = 1e9L;
+           for (auto& [x, y] : items) x = rnd(rng, -20, 20), y = rnd(rng, 1, 10);
+           long double high = -1e9L;
            for (u64 s = 1; s < (1ULL << n); ++s)
            {
+             if (popcount(s) != k) continue;
              int num = 0, den = 0;
-             vector<int> path;
              for (int i = 0; i < n; ++i)
-               if (s >> i & 1)
-               {
-                 num += items[i].first;
-                 den += items[i].second;
-                 path.push_back(i + 1);
-               }
-             if (ssize(path) == k) high = max(high, static_cast<long double>(num) / den);
-             if (path.back() == n) low = min(low, eval(path));
+               if (s >> i & 1) num += items[i].first, den += items[i].second;
+             high = max(high, static_cast<long double>(num) / den);
            }
            CHECK(abs(max_ratio(items, k) - high) < 1e-12L);
-           auto [score, path] = min_ratio_route(x, b, len);
-           CHECK(abs(score - low) < 1e-12L && abs(eval(path) - low) < 1e-12L);
          });
 
   stress("ternary_search",

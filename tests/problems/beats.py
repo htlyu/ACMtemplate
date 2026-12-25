@@ -2,7 +2,7 @@
 
 from random import Random
 
-PROGRAMS = ["data_structure_cards", "data_structure_beats"]
+PROGRAMS = ["data_structure_beats"]
 
 
 def check(run, seed):
@@ -47,16 +47,3 @@ def check(run, seed):
             out.append(max(h[l:r]))
         inp += "\n"
     assert query("beats", inp) == out
-    p, q, r = (g.randint(0, 8) for i in range(3))
-    cards = [
-        [number() if g.randrange(4) == 0 else g.randint(-1, 9) for j in range(3)]
-        for i in range(g.randint(0, 12))
-    ]
-    ans = sum(
-        all((i > x) + (j > y) + (k > z) >= 2 for x, y, z in cards)
-        for i in range(1, p + 1)
-        for j in range(1, q + 1)
-        for k in range(1, r + 1)
-    )
-    inp = f"{len(cards)} {p} {q} {r}\n" + "".join(" ".join(map(str, c)) + "\n" for c in cards)
-    assert query("cards", inp) == [ans]

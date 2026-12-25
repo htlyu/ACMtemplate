@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_TOPOLOGICAL_SORT_FAST
 #define ACM_GRAPH_TOPOLOGICAL_SORT_FAST
-namespace fast
-{
 // 选哪一种顺序：任意、字典序最小、字典序最大、让小编号尽早。
 enum class TopologicalOrder
 {
@@ -79,5 +77,4 @@ topological_sort(const vector<vector<int>>& g,
   }
   return ans;
 }
-} // namespace fast
 #endif

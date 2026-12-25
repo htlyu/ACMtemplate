@@ -1,31 +1,8 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/segment_beats.hpp"
-#include "algo/data_structure/winning_cards.hpp"
 
 void test()
 {
-  // 第二维到 10⁹ 时不能按它的上界开数组。
-  int limit = 1000000000;
-  CHECK(winning_cards(2, limit, limit, {}) == 2 * limit * limit);
-  CHECK(winning_cards(1, limit, 1, {{0, limit, 0}}) == limit);
-  CHECK(!winning_cards(4, 0, 2, {{1, 1, 1}}));
-  vector<array<int, 3>> small;
-  for (int x = 0; x <= 3; ++x)
-    for (int y = 0; y <= 3; ++y)
-      for (int z = 0; z <= 3; ++z) small.push_back({x, y, z});
-  for (auto first : small)
-    for (auto second : small)
-    {
-      int ans = 0;
-      for (int a = 1; a <= 3; ++a)
-        for (int b = 1; b <= 3; ++b)
-          for (int c = 1; c <= 3; ++c)
-          {
-            auto win = [&](auto t) { return (a > t[0]) + (b > t[1]) + (c > t[2]) >= 2; };
-            ans += win(first) && win(second);
-          }
-      CHECK(winning_cards(3, 3, 3, {first, second}) == ans);
-    }
   // 恰好压到次大值时必须递归，以便正确合并最大值组及递减次数。
   SegmentBeats tree({0, 8, 5, 8, 0});
   tree.chmin(1, 4, 5);
@@ -41,7 +18,6 @@ void test()
   CHECK(wide.query(1, 3).second_max == lo);
   wide.chmin(1, 3, hi - 1);
   CHECK(wide.query(1, 2).sum == -2);
-  CHECK(winning_cards(limit, 2, limit, {}) == 2 * limit * limit);
 
   stress("segment_beats",
          [&](mt19937_64& rng)
@@ -122,32 +98,5 @@ void test()
              verify(i, i);
              CHECK(t.cap_count(i) == caps[i]);
            }
-         });
-
-  stress("winning_cards",
-         [&](mt19937_64& rng)
-         {
-           int p = rnd(rng, 1, 7), q = rnd(rng, 1, 7), r = rnd(rng, 1, 7);
-           int n = rnd(rng, 0, 8);
-           record_case(n, p, q, r);
-           vector<array<int, 3>> cards(n);
-           for (auto& [x, y, z] : cards)
-           {
-             x = rnd(rng, -1, p + 1);
-             y = rnd(rng, -1, q + 1);
-             z = rnd(rng, -1, r + 1);
-           }
-           record_case(cards);
-           int ans = 0;
-           for (int a = 1; a <= p; ++a)
-             for (int b = 1; b <= q; ++b)
-               for (int c = 1; c <= r; ++c)
-               {
-                 bool good = true;
-                 for (auto [x, y, z] : cards)
-                   if ((a > x) + (b > y) + (c > z) < 2) good = false;
-                 ans += good;
-               }
-           CHECK(winning_cards(p, q, r, cards) == ans);
          });
 }

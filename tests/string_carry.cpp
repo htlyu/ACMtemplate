@@ -1,7 +1,5 @@
 #include "tests/test.hpp"
 #include "algo/string/carry_trie.hpp"
-#include "algo/string/neighborhood_xor.hpp"
-#include "algo/string/subtree_distance_xor.hpp"
 void test()
 {
   CarryTrie<64> t;
@@ -41,53 +39,4 @@ void test()
   big.merge(x, y);
   CHECK(!y && !big.sum(x));
   CHECK(big.tr.size() == 4096);
-  CHECK(subtree_distance_xor({0}, {0}) == vector<u64>{0});
-  CHECK(subtree_distance_xor({0, 0}, {1, 9}) == vector<u64>({0, 9}));
-  CHECK(subtree_distance_xor({0, 2, 0}, {9, ~0ULL, 4}) == vector<u64>({0, ~0ULL, 4}));
-  stress("neighbors_and_distances",
-         [](mt19937_64& rng)
-         {
-           int n = rnd(rng, 1, 80);
-           vector<int> p(n + 1), order(n);
-           iota(order.begin(), order.end(), 1);
-           shuffle(order.begin(), order.end(), rng);
-           vector<vector<int>> g(n + 1);
-           for (int i = 1; i < n; i++)
-           {
-             int v = order[i], u = order[rng() % 2 ? 0 : rng() % i];
-             p[v] = u;
-             g[u].push_back(v);
-             g[v].push_back(u);
-           }
-           vector<u64> a(n + 1), want(n + 1);
-           for (auto& v : a) v = rng() % 3 ? rng() : ~0ULL;
-           for (int i = 1; i <= n; i++)
-           {
-             auto x = a[i];
-             for (int u = i; u; u = p[u]) want[u] ^= x++;
-           }
-           CHECK(subtree_distance_xor(p, a) == want);
-           NeighborhoodXor<> t(g, a, order[0]);
-           for (int j = 0; j < 50; j++)
-           {
-             int u = j % 4 ? rnd(rng, 1, n) : order[0];
-             if (j % 3)
-             {
-               t.increment_neighbors(u);
-               for (int v : g[u]) a[v]++;
-             }
-             else
-             {
-               u64 z = rng();
-               t.add(u, z);
-               a[u] += z;
-             }
-             for (int x = 1; x <= n; x++)
-             {
-               u64 s = 0;
-               for (int v : g[x]) s ^= a[v];
-               CHECK(t.value(x) == a[x] && t.query(x) == s);
-             }
-           }
-         });
 }

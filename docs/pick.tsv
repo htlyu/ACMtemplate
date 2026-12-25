@@ -112,7 +112,6 @@
 动态规划	n 十万的最长公共子序列	string/lcs_bitset
 动态规划	合并石子	dp/interval_dp
 动态规划	1 到 n 里满足条件的数	dp/digit_dp
-动态规划	棋盘铺砖	dp/profile_dp
 动态规划	对所有子集求和	dp/sum_over_subsets
 动态规划	转移是一条直线	dp/lower_hull
 动态规划	恰好分成 k 段	dp/aliens_trick

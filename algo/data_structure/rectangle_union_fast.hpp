@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_RECTANGLE_UNION_FAST
 #define ACM_DATA_STRUCTURE_RECTANGLE_UNION_FAST
-namespace fast
-{
 // 求若干个边平行于坐标轴的矩形一共盖住多大面积。
 inline int rectangle_union_area(const vector<array<int, 4>>& rects)
 {
@@ -79,5 +77,4 @@ inline int rectangle_union_area(const vector<array<int, 4>>& rects)
   }
   return ans;
 }
-} // namespace fast
 #endif

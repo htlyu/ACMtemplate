@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_HISTORICAL_MAX_FAST
 #define ACM_DATA_STRUCTURE_HISTORICAL_MAX_FAST
-namespace fast
-{
 // 区间加、区间赋值，查当前最大值和历史最大值。
 struct HistoricalMax
 {
@@ -82,5 +80,4 @@ struct HistoricalMax
   int maximum(int l, int r) { return walk<'M'>(l, r); }
   int historical_max(int l, int r) { return walk<'H'>(l, r); }
 };
-} // namespace fast
 #endif

@@ -1,16 +1,21 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/historical_max.hpp"
-#include "algo/data_structure/historical_max_fast.hpp"
 #include "algo/data_structure/historical_sum.hpp"
-#include "algo/data_structure/historical_sum_fast.hpp"
 #include "algo/data_structure/persistent_range_add.hpp"
-#include "algo/data_structure/persistent_range_add_fast.hpp"
 #include "algo/data_structure/range_add_tree.hpp"
-#include "algo/data_structure/range_add_tree_fast.hpp"
 #include "algo/data_structure/range_blocks.hpp"
-#include "algo/data_structure/range_blocks_fast.hpp"
 #include "algo/data_structure/segment_beats.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/data_structure/historical_max_fast.hpp"
+#include "algo/data_structure/historical_sum_fast.hpp"
+#include "algo/data_structure/persistent_range_add_fast.hpp"
+#include "algo/data_structure/range_add_tree_fast.hpp"
+#include "algo/data_structure/range_blocks_fast.hpp"
 #include "algo/data_structure/segment_beats_fast.hpp"
+} // namespace fast
 
 // 长度多取 3 的幂、16 的倍数附近，正好卡在换分支的地方。
 int length(mt19937_64& rng)

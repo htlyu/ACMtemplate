@@ -1,7 +1,6 @@
-from collections import Counter
 from random import Random
 
-PROGRAMS = ["offline_colors", "offline_product", "offline_tree_colors"]
+PROGRAMS = ["offline_colors", "offline_tree_colors"]
 
 
 def check(run, seed):
@@ -9,7 +8,7 @@ def check(run, seed):
     for stem in PROGRAMS:
         n = rng.randint(1, 50)
         m = rng.randint(0, 85)
-        lo, hi = (0 if stem == "offline_product" else -(10**9)), 10**9
+        lo, hi = -(10**9), 10**9
         domain = [lo, hi, 0, 1, n] + [rng.randint(lo, hi) for _ in range(n // 3)]
         a = [rng.choice(domain) for _ in range(n + 1)]
         data = [f"{n} {m}", " ".join(map(str, a[1:]))]
@@ -32,9 +31,6 @@ def check(run, seed):
                 else:
                     a[u] = rng.choice(domain)
                     data.append(f"R {u} {a[u]}")
-            elif stem == "offline_product":
-                data.append(f"{l} {r}")
-                expected.append(max(x * y for x, y in Counter(a[l : r + 1]).items()))
             else:
                 data.append(f"{u} {v}")
                 parent = {u: 0}

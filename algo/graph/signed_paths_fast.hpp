@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_SIGNED_PATHS_FAST
 #define ACM_GRAPH_SIGNED_PATHS_FAST
-namespace fast
-{
 // 从边表求最短路，可以有负边。走得到负环时返回 nullopt。
 optional<vector<int>> bellman_ford(int n, const vector<array<int, 3>>& edges, int s)
 {
@@ -50,5 +48,4 @@ optional<vector<int>> bellman_ford(int n, const vector<array<int, 3>>& edges, in
   d[0] = inf;
   return d;
 }
-} // namespace fast
 #endif

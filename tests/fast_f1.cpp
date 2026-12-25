@@ -1,16 +1,21 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/box_sum.hpp"
-#include "algo/data_structure/box_sum_fast.hpp"
 #include "algo/data_structure/dominance_chain.hpp"
-#include "algo/data_structure/dominance_chain_fast.hpp"
 #include "algo/data_structure/offline_rectangle_sum.hpp"
-#include "algo/data_structure/offline_rectangle_sum_fast.hpp"
 #include "algo/data_structure/parallel_kth.hpp"
-#include "algo/data_structure/parallel_kth_fast.hpp"
 #include "algo/data_structure/rectangle_sum.hpp"
-#include "algo/data_structure/rectangle_sum_fast.hpp"
 #include "algo/data_structure/rectangle_union.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/data_structure/box_sum_fast.hpp"
+#include "algo/data_structure/dominance_chain_fast.hpp"
+#include "algo/data_structure/offline_rectangle_sum_fast.hpp"
+#include "algo/data_structure/parallel_kth_fast.hpp"
+#include "algo/data_structure/rectangle_sum_fast.hpp"
 #include "algo/data_structure/rectangle_union_fast.hpp"
+} // namespace fast
 
 const int M = 1000000000;
 

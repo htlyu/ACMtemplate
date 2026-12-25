@@ -1,7 +1,5 @@
 #ifndef ACM_DP_PARTITION_COST_FAST
 #define ACM_DP_PARTITION_COST_FAST
-namespace fast
-{
 // 把所有元素分成若干组，cost[s] 是集合 s 放一组的费用，求最小总费用。
 inline int min_partition_cost(const vector<int>& cost)
 {
@@ -32,5 +30,4 @@ inline int min_partition_cost(const vector<int>& cost)
   }
   return ans;
 }
-} // namespace fast
 #endif

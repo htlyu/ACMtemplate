@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_SEQUENCE_TREAP_FAST
 #define ACM_DATA_STRUCTURE_SEQUENCE_TREAP_FAST
-namespace fast
-{
 // 用随机平衡的二叉树存序列，中序遍历（左、根、右）就是序列顺序。
 // K 是求和时位置权重的最高次数，区间加和翻转只有 K=0 能用。
 template <int K = 0> struct SequenceTreap
@@ -267,5 +265,4 @@ template <int K = 0> struct SequenceTreap
   // 区间内第 1、2、3 项依次乘 1ᵏ、2ᵏ、3ᵏ，再求和。
   int weighted_sum(int l, int r, int k = 0) { return walk<'S'>(l, r, k); }
 };
-} // namespace fast
 #endif

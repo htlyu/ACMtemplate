@@ -1,5 +1,6 @@
 """模板、整题、清单及对拍工具的契约测试。"""
 
+import re
 import shlex
 import subprocess
 import sys
@@ -68,17 +69,34 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(with_demo(name + ".hpp"), with_demo(name))
 
     def test_handbook_environment(self):
-        from docs import explanations, levels, manual, markdown, number
+        from docs import arrange, explanations, manual, markdown, number, row
 
         entries = catalog()
-        items, notes, ranks = number(entries), explanations(entries), levels(entries)
-        for book in (manual(items, notes, ranks), markdown(items, notes, ranks)):
-            self.assertEqual(book.count(environment().rstrip()), 1)
-            self.assertEqual(book.count("\nsigned main()\n{"), len(entries))
-            for line in environment().splitlines():
-                if line:
-                    # 说明文字可以提到环境，独占一行的代码只能有一份。
-                    self.assertEqual(book.splitlines().count(line), 1, line)
+        items, notes = number(entries), explanations(entries)
+        book = markdown(items, notes)
+        self.assertEqual(book.count(environment().rstrip()), 1)
+        self.assertEqual(book.count("\nsigned main()\n{"), len(entries))
+        for line in environment().splitlines():
+            if line:
+                # 说明文字可以提到环境，独占一行的代码只能有一份。
+                self.assertEqual(book.splitlines().count(line), 1, line)
+        # 印刷版逐行排代码，公共环境的每一行也只能出现一次。
+        printed = manual(items, notes).splitlines()
+        self.assertEqual(sum(s.startswith(r"\MainStart") for s in printed), len(entries))
+        for data in arrange(environment()):
+            self.assertEqual(printed.count(row(*data[:3])), 1, data)
+
+    def test_printed_code(self):
+        from docs import printed
+
+        code = "// 甲\nint a = 1;\n\n// 乙\n// 丙\nint b;\n// 丁\nsigned main()\n{\n}\n"
+        self.assertEqual(printed(code), "int a = 1;  // 甲\n// 乙\n// 丙\nint b;\n"
+                         "// 丁\nsigned main()\n{\n}\n")
+        for e in catalog():
+            # 只许挪注释，去掉注释后代码的每一行和次序都不变。
+            old, new = ([s for s in (re.sub(r"\s*//.*", "", x) for x in t.splitlines()) if s.strip()]
+                        for t in (snippet([e.name]), printed(snippet([e.name]))))
+            self.assertEqual(old, new, e.name)
 
     def test_failure_replay(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch("check.BUILD", Path(folder)):

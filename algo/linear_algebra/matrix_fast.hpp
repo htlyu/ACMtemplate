@@ -1,7 +1,5 @@
 #ifndef ACM_LINEAR_ALGEBRA_MATRIX_FAST
 #define ACM_LINEAR_ALGEBRA_MATRIX_FAST
-namespace fast
-{
 // 取模矩阵：乘法与快速幂。
 struct Matrix
 {
@@ -54,5 +52,4 @@ struct Matrix
     return c;
   }
 };
-} // namespace fast
 #endif

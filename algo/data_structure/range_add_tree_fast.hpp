@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_RANGE_ADD_TREE_FAST
 #define ACM_DATA_STRUCTURE_RANGE_ADD_TREE_FAST
-namespace fast
-{
 // 线段树：区间加、单点赋值，查区间和、最大值。没有懒标记。
 struct RangeAddTree
 {
@@ -114,5 +112,4 @@ struct RangeAddTree
     return walk(l, r, buy);
   }
 };
-} // namespace fast
 #endif

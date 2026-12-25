@@ -1,7 +1,5 @@
 #ifndef ACM_DP_MONOTONE_DP_FAST
 #define ACM_DP_MONOTONE_DP_FAST
-namespace fast
-{
 // 求 f[i] = min(f[j] + cost(j, i))，j < i，结果相同取最大的 j。
 // 要求：较大的 j 在某个 i 不比较小的 j 差，i 再变大也一直不差。
 // 返回 f 和 p，p[i] 是 f[i] 选中的 j。
@@ -79,5 +77,4 @@ inline auto monotone_dp(int n, auto cost)
   }
   return pair{move(f), move(p)};
 }
-} // namespace fast
 #endif

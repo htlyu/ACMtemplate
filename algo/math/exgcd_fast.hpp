@@ -1,7 +1,5 @@
 #ifndef ACM_MATH_EXGCD_FAST
 #define ACM_MATH_EXGCD_FAST
-namespace fast
-{
 // 满足 a * x + b * y = gcd 的一组结果。
 struct Bezout
 {
@@ -27,5 +25,4 @@ inline Bezout exgcd(int a, int b)
   if (a < 0) return {-a, -x, -y};
   return {a, x, y};
 }
-} // namespace fast
 #endif

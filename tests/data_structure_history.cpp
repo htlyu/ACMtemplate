@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/historical_sum.hpp"
 #include "algo/data_structure/historical_max.hpp"
-#include "algo/data_structure/suffix_cover_sums.hpp"
 
 void test()
 {
@@ -17,7 +16,6 @@ void test()
   t.add(1, 3, 1000000000);
   t.sample(1, 3, 2);
   CHECK(t.query(1, 2).second == 4000000000);
-  CHECK(suffix_cover_sums({0}, {}).empty());
 
   stress("historical_max",
          [&](mt19937_64& rng)
@@ -90,42 +88,5 @@ void test()
              }
            }
            for (int i = 1; i <= n; ++i) CHECK(tree.query(i, i).second == sums[i]);
-         });
-
-  stress("suffix_cover_sums",
-         [&](mt19937_64& rng)
-         {
-           int n = rnd(rng, 1, 15);
-           record_case(n);
-           vector<int> a(n + 1);
-           for (int i = 1; i <= n; ++i) a[i] = rnd(rng, -3, 3);
-           vector<vector<int>> g(n + 1, vector<int>(n + 1));
-           for (int i = 1; i <= n; ++i)
-             for (int j = i; j <= n; ++j)
-             {
-               set<int> missing(a.begin() + i, a.begin() + j + 1);
-               for (int k = j; k >= i; --k)
-               {
-                 missing.erase(a[k]);
-                 if (missing.empty())
-                 {
-                   g[i][j] = k;
-                   break;
-                 }
-               }
-             }
-           vector<array<int, 4>> queries;
-           vector<int> ans;
-           for (int t = 0; t < 40; ++t)
-           {
-             int l = rnd(rng, 1, n), r = rnd(rng, l, n);
-             int x = rnd(rng, 1, n), y = rnd(rng, x, n);
-             queries.push_back({l, r, x, y});
-             int sum = 0;
-             for (int i = l; i <= r; ++i)
-               for (int j = x; j <= y; ++j) sum += g[i][j];
-             ans.push_back(sum);
-           }
-           CHECK(suffix_cover_sums(a, queries) == ans);
          });
 }

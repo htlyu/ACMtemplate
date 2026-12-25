@@ -1,7 +1,5 @@
 #ifndef ACM_LINEAR_ALGEBRA_XOR_WALK_FAST
 #define ACM_LINEAR_ALGEBRA_XOR_WALK_FAST
-namespace fast
-{
 // 从 source 走到 target，点和边可重复走，求最大异或和。
 inline optional<u64> max_xor_walk(int n, const vector<array<int, 3>>& edges, int source,
                                   int target)
@@ -56,5 +54,4 @@ inline optional<u64> max_xor_walk(int n, const vector<array<int, 3>>& edges, int
   for (u64 x : row) ans = max(ans, ans ^ x);
   return ans;
 }
-} // namespace fast
 #endif

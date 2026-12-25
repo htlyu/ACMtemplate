@@ -1,20 +1,23 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/path_distinct.hpp"
-#include "algo/data_structure/path_distinct_fast.hpp"
 #include "algo/data_structure/tree_mo.hpp"
-#include "algo/data_structure/tree_mo_fast.hpp"
 #include "algo/tree/cartesian_tree.hpp"
-#include "algo/tree/cartesian_tree_fast.hpp"
 #include "algo/tree/hld.hpp"
-#include "algo/tree/hld_fast.hpp"
 #include "algo/tree/subtree_modes.hpp"
-#include "algo/tree/subtree_modes_fast.hpp"
-#include "algo/tree/virtual_colors.hpp"
-#include "algo/tree/virtual_colors_fast.hpp"
 #include "algo/tree/virtual_cut.hpp"
-#include "algo/tree/virtual_cut_fast.hpp"
 #include "algo/tree/virtual_tree.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/data_structure/path_distinct_fast.hpp"
+#include "algo/data_structure/tree_mo_fast.hpp"
+#include "algo/tree/cartesian_tree_fast.hpp"
+#include "algo/tree/hld_fast.hpp"
+#include "algo/tree/subtree_modes_fast.hpp"
+#include "algo/tree/virtual_cut_fast.hpp"
 #include "algo/tree/virtual_tree_fast.hpp"
+} // namespace fast
 
 // 随机树：链、菊花、浅树、深树、完全二叉树都会出现，编号再打乱。
 vector<vector<int>> shape(mt19937_64& rng, int n)
@@ -171,14 +174,6 @@ void test_virtual(mt19937_64& rng)
   record_case(cost);
   if (rnd(rng, 0, 3)) erase(keys, root);
   CHECK(virtual_cut(a, cost, keys) == fast::virtual_cut(b, cost, keys));
-
-  shuffle(order.begin(), order.end(), rng);
-  vector<array<int, 2>> starts(rnd(rng, 0, min<int>(n, 12)));
-  int fastest = array{1, 4, 1000000000}[rnd(rng, 0, 2)];
-  for (int i = 0; i < ssize(starts); ++i) starts[i] = {order[i], rnd(rng, 1, fastest)};
-  auto targets = points(rng, n, rnd(rng, 0, 20));
-  record_case(starts, targets);
-  CHECK(virtual_colors(a, starts, targets) == fast::virtual_colors(b, starts, targets));
 }
 
 void test_cartesian(mt19937_64& rng)
@@ -203,7 +198,6 @@ void test()
   CHECK(empty.n == none.n && empty.root == none.root && fast::Hld().n == 0);
   CHECK(fast::VirtualTree(empty, {}).node == VirtualTree(none, {}).node);
   CHECK(fast::virtual_cut(empty, {}, {}) == 0);
-  CHECK(fast::virtual_colors(empty, {}, {}).empty());
   CHECK(fast::path_distinct(empty, {0}, {}).empty());
   CHECK(fast::subtree_modes(empty, {0}) == subtree_modes(none, {0}));
   CHECK(fast::CartesianTree(vector<int>{}).root == 0);
@@ -247,10 +241,6 @@ void test()
       int x = s.id[i], y = t.id[i];
       CHECK(s.node[x] == t.node[y] && s.node[s.parent[x]] == t.node[t.parent[y]]);
     }
-    vector<array<int, 2>> starts;
-    for (int u = 1; u <= n; ++u)
-      if (rnd(rng, 0, 9) == 0) starts.push_back({u, rnd(rng, 1, 5)});
-    CHECK(virtual_colors(a, starts, keys) == fast::virtual_colors(b, starts, keys));
   }
 
   stress("fast_hld", test_hld);

@@ -1,21 +1,26 @@
 #include "tests/test.hpp"
 #include "algo/graph/difference_constraints.hpp"
-#include "algo/graph/difference_constraints_fast.hpp"
 #include "algo/graph/dijkstra.hpp"
-#include "algo/graph/dijkstra_fast.hpp"
 #include "algo/graph/distances.hpp"
 #include "algo/graph/layered_paths.hpp"
-#include "algo/graph/layered_paths_fast.hpp"
 #include "algo/graph/segment_graph.hpp"
-#include "algo/graph/segment_graph_fast.hpp"
 #include "algo/graph/signed_paths.hpp"
-#include "algo/graph/signed_paths_fast.hpp"
 #include "algo/graph/sparse_graph.hpp"
-#include "algo/graph/sparse_graph_fast.hpp"
 #include "algo/graph/spfa.hpp"
-#include "algo/graph/spfa_fast.hpp"
 #include "algo/graph/topological_sort.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/graph/difference_constraints_fast.hpp"
+#include "algo/graph/dijkstra_fast.hpp"
+#include "algo/graph/layered_paths_fast.hpp"
+#include "algo/graph/segment_graph_fast.hpp"
+#include "algo/graph/signed_paths_fast.hpp"
+#include "algo/graph/sparse_graph_fast.hpp"
+#include "algo/graph/spfa_fast.hpp"
 #include "algo/graph/topological_sort_fast.hpp"
+} // namespace fast
 
 // 检查路线合法，返回整棵树的边权和。e[i] 是第 i 条边。
 int tree_weight(const auto& p, const vector<array<int, 3>>& e, int s, bool both)

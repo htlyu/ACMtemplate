@@ -2,7 +2,6 @@
 #include "algo/dp/lower_hull.hpp"
 #include "algo/dp/monotone_dp.hpp"
 #include "algo/dp/top_k_penalty.hpp"
-#include "algo/dp/equal_pairs.hpp"
 
 void test()
 {
@@ -32,28 +31,6 @@ void test()
         want = max(want, b * 1000000000 - (k - b) * 1000000000 - (j - 1));
       }
       CHECK(score[k] == want);
-    }
-  }
-  CHECK(min_equal_pairs({0}, 0) == 0);
-  CHECK(!min_equal_pairs({0, 1}, 2));
-  CHECK(!min_equal_pairs({0, 1, 1}, 0));
-  CHECK(min_equal_pairs({0, 3, 3, 3}, 1) == 3);
-  CHECK(min_equal_pairs({0, 3, 3, 3}, 2) == 1);
-  CHECK(min_equal_pairs({0, 0, 0, 1, 0, 0}, 3) == 1);
-  // 每种值都能均分，两个相邻的等值对却不能同时切断。
-  CHECK(min_equal_pairs({0, 1, 1, 2, 2}, 2) == 1);
-  for (int n : {20, 100000})
-  {
-    vector<int> a(n + 1);
-    for (int i = 1; i <= n; ++i) a[i] = (i - 1) / 2;
-    for (int k : {2LL, n / 6, n / 3, n / 2, n - 1})
-      CHECK(min_equal_pairs(a, k) == max(0LL, n / 2 - k + 1));
-    fill(a.begin(), a.end(), -1000000000);
-    for (int k : {2LL, n / 2 + 1, n - 1, 512LL})
-    {
-      if (k > n) continue;
-      int t = n / k;
-      CHECK(min_equal_pairs(a, k) == k * t * (t - 1) / 2 + n % k * t);
     }
   }
   {
@@ -191,27 +168,5 @@ void test()
              best[k] = max(best[k], sum - b);
            }
            CHECK(top_k_penalty(a) == best);
-         });
-
-  stress("equal_pairs",
-         [](mt19937_64& rng)
-         {
-           int n = rnd(rng, 1, 28), k = rnd(rng, 1, n);
-           vector<int> a(n + 1);
-           for (int i = 1; i <= n; ++i) a[i] = rnd(rng, -2, 2);
-           vector cost(n + 1, vector<int>(n + 1));
-           for (int i = 1; i <= n; ++i)
-             for (int j = i; j <= n; ++j)
-             {
-               cost[i][j] = cost[i][j - 1];
-               for (int x = i; x < j; ++x) cost[i][j] += a[x] == a[j];
-             }
-           vector dp(k + 1, vector<int>(n + 1, 1000000));
-           dp[0][0] = 0;
-           for (int t = 1; t <= k; ++t)
-             for (int i = t; i <= n; ++i)
-               for (int j = t - 1; j < i; ++j)
-                 dp[t][i] = min(dp[t][i], dp[t - 1][j] + cost[j + 1][i]);
-           CHECK(min_equal_pairs(a, k) == dp[k][n]);
          });
 }

@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_FRACTIONAL_FAST
 #define ACM_MISC_FRACTIONAL_FAST
-namespace fast
-{
 // 从 a 中恰好选 k 项，让分子之和除以分母之和最大。
 inline long double max_ratio(vector<pair<int, int>> a, int k)
 {
@@ -26,5 +24,4 @@ inline long double max_ratio(vector<pair<int, int>> a, int k)
                 });
   }
 }
-} // namespace fast
 #endif

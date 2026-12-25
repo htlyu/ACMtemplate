@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_KTH_SMALLEST_FAST
 #define ACM_MISC_KTH_SMALLEST_FAST
-namespace fast
-{
 // 求 a[l..r] 里第 k 小的数，会打乱这一段的顺序。
 inline optional<int> kth_smallest(vector<int>& a, int l, int r, int k)
 {
@@ -37,5 +35,4 @@ inline optional<int> kth_smallest(vector<int>& a, int l, int r, int k)
     }
   }
 }
-} // namespace fast
 #endif

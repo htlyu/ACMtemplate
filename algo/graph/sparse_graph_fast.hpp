@@ -11,8 +11,6 @@ using WeightedGraph = vector<vector<WeightedArc>>;
 
 #ifndef ACM_GRAPH_SPARSE_GRAPH_FAST
 #define ACM_GRAPH_SPARSE_GRAPH_FAST
-namespace fast
-{
 // 区间向区间连边：用代表一整段的辅助点，代替逐点连边。
 struct SparseGraph
 {
@@ -96,5 +94,4 @@ struct SparseGraph
     }
   }
 };
-} // namespace fast
 #endif

@@ -1,21 +1,24 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/distinct_with_updates.hpp"
-#include "algo/data_structure/distinct_with_updates_fast.hpp"
-#include "algo/data_structure/equal_span.hpp"
-#include "algo/data_structure/equal_span_fast.hpp"
 #include "algo/data_structure/mo.hpp"
-#include "algo/data_structure/mo_fast.hpp"
 #include "algo/data_structure/mo_frequency.hpp"
-#include "algo/data_structure/mo_frequency_fast.hpp"
 #include "algo/data_structure/mo_order.hpp"
-#include "algo/data_structure/mo_order_fast.hpp"
 #include "algo/data_structure/mo_updates.hpp"
-#include "algo/data_structure/mo_updates_fast.hpp"
 #include "algo/data_structure/range_mode.hpp"
-#include "algo/data_structure/range_mode_fast.hpp"
 #include "algo/data_structure/ranks.hpp"
 #include "algo/data_structure/rollback_mo.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/data_structure/distinct_with_updates_fast.hpp"
+#include "algo/data_structure/mo_fast.hpp"
+#include "algo/data_structure/mo_frequency_fast.hpp"
+#include "algo/data_structure/mo_order_fast.hpp"
+#include "algo/data_structure/mo_updates_fast.hpp"
+#include "algo/data_structure/range_mode_fast.hpp"
 #include "algo/data_structure/rollback_mo_fast.hpp"
+} // namespace fast
 
 using Queries = vector<pair<int, int>>;
 
@@ -109,7 +112,6 @@ void test()
   CHECK(run_updates(upd_new, {0}, {}).empty());
   CHECK(run_updates(upd_new, {0, 1}, {{'R', 1, 5}}).empty());
   CHECK(fast::distinct_with_updates({0}, {}).empty());
-  CHECK(fast::equal_span({0}, {}).empty() && fast::equal_span({0, 3}, {}).empty());
   CHECK(fast::mode_frequency({}, {}).empty() && fast::mode_frequency({0}, {}).empty());
 
   stress("fast_mo_order",
@@ -156,7 +158,6 @@ void test()
            record_case(a, q);
            CHECK(run_mo(mo_new, n, q) == run_mo(mo_old, n, q));
            CHECK(run_rollback(roll_new, n, q) == run_rollback(roll_old, n, q));
-           CHECK(fast::equal_span(a, q) == equal_span(a, q));
          });
   stress("fast_mo_updates",
          [&](auto& rng)
@@ -222,7 +223,6 @@ void test()
         }
         CHECK(run_mo(mo_new, n, q) == run_mo(mo_old, n, q));
         CHECK(run_rollback(roll_new, n, q) == run_rollback(roll_old, n, q));
-        CHECK(fast::equal_span(a, q) == equal_span(a, q));
         CHECK(fast::distinct_with_updates(a, ops) == distinct_with_updates(a, ops));
         CHECK(fast::mode_frequency(a, q) == mode_frequency(a, q));
         RangeMode x(a);
@@ -239,29 +239,23 @@ void test()
         for (int i = 1, x = code; i <= n; ++i, x /= 3) a[i] = (x % 3 - 1) * gap;
         Queries q;
         vector<array<int, 3>> ops;
-        vector<int> times, kinds, span;
+        vector<int> times, kinds;
         fast::RangeMode mode(a);
         for (int l = 1; l <= n; ++l)
           for (int r = l; r <= n; ++r)
           {
             q.emplace_back(l, r);
             ops.push_back({'Q', l, r});
-            map<int, int> cnt, first;
-            int far = 0, best = 0, who = 0;
-            for (int i = l; i <= r; ++i)
-            {
-              ++cnt[a[i]];
-              far = max(far, i - first.try_emplace(a[i], i).first->second);
-            }
+            map<int, int> cnt;
+            int best = 0, who = 0;
+            for (int i = l; i <= r; ++i) ++cnt[a[i]];
             for (auto [x, c] : cnt)
               if (c > best) best = c, who = x;
             CHECK(mode.query(l, r) == who);
             times.push_back(best);
             kinds.push_back(cnt.size());
-            span.push_back(far);
           }
         CHECK(fast::mode_frequency(a, q) == times);
-        CHECK(fast::equal_span(a, q) == span);
         CHECK(fast::distinct_with_updates(a, ops) == kinds);
       }
   // 最大值减最小值恰在 n 的两侧，正好换离散化的办法。
@@ -316,7 +310,6 @@ void test()
              for (auto& [l, r] : q) r = n;
            record_case(a, q);
            CHECK(fast::mode_frequency(a, q) == mode_frequency(a, q));
-           CHECK(fast::equal_span(a, q) == equal_span(a, q));
            RangeMode x(a);
            fast::RangeMode y(a);
            for (auto [l, r] : q) CHECK(x.query(l, r) == y.query(l, r));

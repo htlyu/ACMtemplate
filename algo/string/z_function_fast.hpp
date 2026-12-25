@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_Z_FUNCTION_FAST
 #define ACM_STRING_Z_FUNCTION_FAST
-namespace fast
-{
 // z[i]：从 s[i] 开始，与模式串 p 的开头最多有几个字符相同。
 vector<int> z_function(string_view s, string_view p)
 {
@@ -38,5 +36,4 @@ vector<int> z_function(string_view s)
 {
   return z_function(s, s);
 }
-} // namespace fast
 #endif

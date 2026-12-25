@@ -1,7 +1,5 @@
 #ifndef ACM_GRAPH_DIFFERENCE_CONSTRAINTS_FAST
 #define ACM_GRAPH_DIFFERENCE_CONSTRAINTS_FAST
-namespace fast
-{
 // 每条约束 x[v] >= x[u] + w，w 非负，求每个变量的最小值。
 inline optional<vector<int>> least_assignment(int n, const vector<array<int, 3>>& edges,
                                               int base = 0)
@@ -66,5 +64,4 @@ inline optional<vector<int>> least_assignment(int n, const vector<array<int, 3>>
   x[0] = 0;
   return x;
 }
-} // namespace fast
 #endif

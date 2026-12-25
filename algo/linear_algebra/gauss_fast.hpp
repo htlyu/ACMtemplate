@@ -13,8 +13,6 @@ template <class T> struct LinearSolution
 
 #ifndef ACM_LINEAR_ALGEBRA_GAUSS_FAST
 #define ACM_LINEAR_ALGEBRA_GAUSS_FAST
-namespace fast
-{
 // 实数高斯消元。a 从第 1 行、第 1 列开始存，第 n+1 列是常数。
 inline LinearSolution<long double> gauss(vector<vector<long double>> a, int n,
                                          long double eps = 1e-12L)
@@ -71,5 +69,4 @@ inline LinearSolution<long double> gauss(vector<vector<long double>> a, int n,
   }
   return {r, move(x)};
 }
-} // namespace fast
 #endif

@@ -1,16 +1,21 @@
 #include "tests/test.hpp"
 #include "algo/string/kmp.hpp"
 #include "algo/string/kmp_automaton.hpp"
+#include "algo/string/manacher.hpp"
+#include "algo/string/palindrome_tree.hpp"
+#include "algo/string/prefix_function.hpp"
+#include "algo/string/z_function.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
 #include "algo/string/kmp_automaton_fast.hpp"
 #include "algo/string/kmp_fast.hpp"
-#include "algo/string/manacher.hpp"
 #include "algo/string/manacher_fast.hpp"
-#include "algo/string/palindrome_tree.hpp"
 #include "algo/string/palindrome_tree_fast.hpp"
-#include "algo/string/prefix_function.hpp"
 #include "algo/string/prefix_function_fast.hpp"
-#include "algo/string/z_function.hpp"
 #include "algo/string/z_function_fast.hpp"
+} // namespace fast
 
 // 随机串：字母种类少，或由短串重复几次再改掉一个字符，容易有长匹配。
 string word(mt19937_64& rng, int n)

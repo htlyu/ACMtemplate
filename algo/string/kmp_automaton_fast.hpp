@@ -1,7 +1,5 @@
 #ifndef ACM_STRING_KMP_AUTOMATON_FAST
 #define ACM_STRING_KMP_AUTOMATON_FAST
-namespace fast
-{
 // 可撤销的 KMP 自动机。状态 i 表示已经对上 s 的前 i 个字符。
 // 某个串的 fail：相同的开头与结尾最长多长，不算整个串。
 struct KmpAutomaton
@@ -76,5 +74,4 @@ struct KmpAutomaton
     return p;
   }
 };
-} // namespace fast
 #endif

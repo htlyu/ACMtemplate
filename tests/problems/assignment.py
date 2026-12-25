@@ -1,7 +1,7 @@
 from itertools import permutations
 from random import Random
 
-PROGRAMS = ["graph_assignment", "graph_balanced"]
+PROGRAMS = ["graph_assignment"]
 
 
 def check(run, seed):
@@ -35,22 +35,3 @@ def check(run, seed):
     else:
         total, *p = map(int, result)
         assert value == total and sorted(p) == ids and score(p) == value
-
-    n = 2 * rng.randrange(5)
-    a, b = ([[weight() for _ in range(n)] for _ in range(n)] for _ in range(2))
-    # 逐行选择各个空列及其颜色，不使用增广和对偶上界。
-    dp = {(0, 0): 0}
-    for x, y in zip(a, b):
-        nxt = {}
-        for (mask, count), value in dp.items():
-            for j in range(n):
-                bit = 1 << j
-                if mask & bit:
-                    continue
-                for color, z in enumerate((x[j], y[j])):
-                    key = (mask | bit, count + color)
-                    if key[1] <= n // 2 and (key not in nxt or nxt[key] < value + z):
-                        nxt[key] = value + z
-        dp = nxt
-    text = f"{n}\n" + "".join(" ".join(map(str, row)) + "\n" for row in a + b)
-    run("graph_balanced", text, f"{dp[((1 << n) - 1, n // 2)]}\n")

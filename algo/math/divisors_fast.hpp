@@ -1,7 +1,5 @@
 #ifndef ACM_MATH_DIVISORS_FAST
 #define ACM_MATH_DIVISORS_FAST
-namespace fast
-{
 // 由质因子列表生成全部约数，相同的质因子要挨在一起。
 inline vector<int> divisors_from_factors(const vector<int>& factors)
 {
@@ -26,5 +24,4 @@ inline vector<int> divisors_from_factors(const vector<int>& factors)
   fill(d.data());
   return d;
 }
-} // namespace fast
 #endif

@@ -1,7 +1,5 @@
 #ifndef ACM_MISC_ARGMIN_INT_FAST
 #define ACM_MISC_ARGMIN_INT_FAST
-namespace fast
-{
 // 整数区间 [l, r] 上先降后升的 f，求最小值最靠左的位置。
 inline int argmin_int(int l, int r, auto f)
 {
@@ -34,5 +32,4 @@ inline int argmin_int(int l, int r, auto f)
   }
   return m;
 }
-} // namespace fast
 #endif

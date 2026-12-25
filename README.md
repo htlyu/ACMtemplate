@@ -1,23 +1,23 @@
 # ACM / ICPC 竞赛算法模板
 
-**[新手指南](docs/beginner.md) · [查阅手册](Algorithm-template.md) · [A4 打印版](Algorithm-template.pdf) · [95 道完整例题](examples/README.md) · [赛场速查](docs/contest.md)**
+**[新手指南](docs/beginner.md) · [查阅手册](Algorithm-template.md) · [A4 打印版](Algorithm-template.pdf) · [80 道完整例题](examples/README.md) · [赛场速查](docs/contest.md)**
 
 SCUTSKY · South China University of Technology
 
-仓库按 10 类收录 301 种算法，其中 102 种另有优化版，共 403 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
+仓库按 10 类收录 284 种算法，其中 100 种另有优化版，共 384 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
 
-不知道用哪个模板时，先查手册的[题面速查表](Algorithm-template.md#按题面查找)，打印版在第 3 页。
+不知道用哪个模板时，先查手册的[题面速查表](Algorithm-template.md#按题面查找)，打印版在第 2 页。
 
-有些模板有两份。正常版是课本写法，好懂好改，平时抄它。优化版的文件名多一个 `_fast`，更快或更省内存，调用时在前面加 `fast::`，参数和返回值一样。例如 `make paste NAME=string/kmp_fast`。打印版把优化版集中放在书末，不需要时可以不印。
+有些模板有两份。正常版是课本写法，好懂好改，平时抄它。优化版的文件名多一个 `_fast`，更快或更省内存。两份的函数名、参数和返回值一样，所以同一份程序里只能贴其中一份。例如 `make paste NAME=string/kmp_fast`。手册里优化版紧跟在正常版后面，两份合用一个编号，目录只列一行。
 
-打印版目录点击整行可跳转。组合模板先给必要依赖，短竖线标出本体开头。已经抄过依赖时，点英文名就能直达本体。每页顶部列出本页的编号范围。
+打印版目录点击整行可跳转。组合模板先给必要依赖，短竖线标出本体开头。已经抄过依赖时，点英文名就能直达本体。每页顶部列出本页的编号范围。为了省纸，短注释印在代码行右边，独占一行的大括号压矮，代码本身和源文件一样。
 
 只求后缀顺序时可直接用 `make paste NAME=string/suffix_array`。还要逆排名、相邻 LCP 或不同子串数时取 `string/suffix_info`，在线比较子串用 `string/suffix_lcp`。其余常见拆法见[接口与选用说明](docs/experiments/interfaces.md)。
 
 ## 新手从这里开始
 
 1. 读[新手指南](docs/beginner.md)，十分钟弄清怎么看条目、怎么用模板，术语也能在里面查。
-2. 在手册的[难度表](Algorithm-template.md#按难度查找)里挑一个“入门”条目，先抄正常版。每个条目都写了它解决什么题、怎么调用、容易错在哪里、为什么能算对。
+2. 在手册的[题面速查表](Algorithm-template.md#按题面查找)里找到和题目像的一句，点进去先抄正常版。每个条目都写了它解决什么题、怎么调用、容易错在哪里、为什么能算对。
 3. 用 `make demo` 导出能直接运行的小程序，改改数据看输出。
 
 ## 从一道最大流开始
@@ -47,25 +47,25 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 
 | 手册 | 算法 | 优化版 | 源码 | 常用内容 |
 |---|---:|---:|---|---|
-| [数据结构](Algorithm-template.md#data_structure) | 77 | 36 | [data_structure](algo/data_structure/) | RMQ、树状数组、线段树、可持久化结构、平衡树、动态树、莫队、数点 |
-| [树](Algorithm-template.md#tree) | 18 | 10 | [tree](algo/tree/) | 重链剖分、LCA、直径、最小生成树、点分治、虚树、树上差分 |
-| [图论](Algorithm-template.md#graph) | 60 | 15 | [graph](algo/graph/) | 最短路、连通性、2-SAT、支配树、匹配、网络流、上下界 |
-| [字符串](Algorithm-template.md#string) | 34 | 12 | [string](algo/string/) | KMP、Trie、AC 自动机、后缀数组、SAM、回文树、Lyndon |
-| [动态规划](Algorithm-template.md#dp) | 24 | 10 | [dp](algo/dp/) | 背包、数位、区间、状压、换根、斜率优化、决策单调性 |
+| [数据结构](Algorithm-template.md#data_structure) | 71 | 35 | [data_structure](algo/data_structure/) | RMQ、树状数组、线段树、可持久化结构、平衡树、动态树、莫队、数点 |
+| [树](Algorithm-template.md#tree) | 17 | 9 | [tree](algo/tree/) | 重链剖分、LCA、直径、最小生成树、点分治、虚树、树上差分 |
+| [图论](Algorithm-template.md#graph) | 58 | 15 | [graph](algo/graph/) | 最短路、连通性、2-SAT、支配树、匹配、网络流、上下界 |
+| [字符串](Algorithm-template.md#string) | 31 | 12 | [string](algo/string/) | KMP、Trie、AC 自动机、后缀数组、SAM、回文树、Lyndon |
+| [动态规划](Algorithm-template.md#dp) | 20 | 10 | [dp](algo/dp/) | 背包、数位、区间、状压、换根、斜率优化、决策单调性 |
 | [数论](Algorithm-template.md#math) | 17 | 5 | [math](algo/math/) | 筛法、莫比乌斯、杜教筛、组合数、CRT、BSGS、原根、分解质因数 |
 | [多项式](Algorithm-template.md#poly) | 20 | 0 | [poly](algo/poly/) | NTT、FFT、求逆、ln、exp、开根、多点求值、插值、线性递推 |
 | [线性代数](Algorithm-template.md#linear_algebra) | 13 | 7 | [linear_algebra](algo/linear_algebra/) | 矩阵、消元、行列式、矩阵树定理、线性基、单纯形 |
 | [计算几何](Algorithm-template.md#geometry) | 14 | 0 | [geometry](algo/geometry/) | 凸包、半平面交、圆、最近点对、三角剖分、三维几何 |
-| [杂项](Algorithm-template.md#misc) | 24 | 7 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
+| [杂项](Algorithm-template.md#misc) | 23 | 7 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
 
 原手册的 229 个代码块逐项对应到[迁移与验证清单](docs/migration.md)，可按旧章节或行号查找合并后的实现、整题及工具。手册的每个条目都链接到相关测试。
 
 ## 验证范围
 
 - `make test` 在空白文件中依次写入公共环境、单份算法和最小主函数。原始头文件和手册片段分别编译运行，另测比赛模板、全库正序包含与逆序导出。[示例校验表](tests/sample_checks.tsv)逐字核对 400 份示例的输出，另外 3 份（计时器、随机数据、调试宏）检查结果条件。例题直接编译单文件版本。
-- [184 个 C++ 测试程序](tests/)含 513 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
-- 95 道整题配有 237 组输入输出，14 道使用独立校验器检查构造。还可按题型运行[独立整题对拍](docs/experiments/problems.md)，正式记录合计 98,000 次进程调用。
-- `make print-check` 直接从 PDF 读回公共环境和 403 份代码，分别编译运行，再按依赖组合核对示例。
+- [182 个 C++ 测试程序](tests/)含 495 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
+- 80 道整题配有 198 组输入输出，12 道使用独立校验器检查构造。还可按题型运行[独立整题对拍](docs/experiments/problems.md)，正式记录合计 98,000 次进程调用。
+- `make print-check` 直接从 PDF 读回公共环境和 384 份代码，分别编译运行，再按依赖组合核对示例。
 - [GitHub Actions](.github/workflows/check.yml) 分开检查竞赛代码、运行安全和文档。完整重放命令与测试范围见[编译指南](COMPILE_GUIDE.md)。
 
 ## 性能与适用范围

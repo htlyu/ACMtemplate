@@ -1,16 +1,21 @@
 #include "tests/test.hpp"
 #include "algo/string/aho_corasick.hpp"
-#include "algo/string/aho_corasick_fast.hpp"
 #include "algo/string/generalized_sam.hpp"
-#include "algo/string/generalized_sam_fast.hpp"
 #include "algo/string/persistent_trie.hpp"
-#include "algo/string/persistent_trie_fast.hpp"
 #include "algo/string/suffix_automaton.hpp"
-#include "algo/string/suffix_automaton_fast.hpp"
 #include "algo/string/trie.hpp"
-#include "algo/string/trie_fast.hpp"
 #include "algo/string/xor_trie.hpp"
+
+// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+namespace fast
+{
+#include "algo/string/aho_corasick_fast.hpp"
+#include "algo/string/generalized_sam_fast.hpp"
+#include "algo/string/persistent_trie_fast.hpp"
+#include "algo/string/suffix_automaton_fast.hpp"
+#include "algo/string/trie_fast.hpp"
 #include "algo/string/xor_trie_fast.hpp"
+} // namespace fast
 
 // 字母种类少时容易共用前缀，26 种时容易分叉。
 string word(mt19937_64& rng, int n, int k)

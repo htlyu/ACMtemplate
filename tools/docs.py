@@ -8,10 +8,11 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from catalog import CATEGORIES, DOCS, ROOT, catalog, demo, migration, rows
+from catalog import CATEGORIES, DOCS, ROOT, catalog, demo, is_fast, migration, rows
 from check import TESTS, includes, write_if_changed
 from paste import body as core_body
 from paste import ALGO, EXAMPLES, environment, example_parts, parts, snippet, sync
@@ -19,9 +20,10 @@ from paste import ALGO, EXAMPLES, environment, example_parts, parts, snippet, sy
 BUILD = ROOT / ".build/docs"
 TITLE = "Algorithm-template"
 BASELINE = "12064840ee111aa7cc34c33a207725d6ca19c047"
-LEVELS = ("入门", "进阶", "高阶")
 FIELDS = [("干什么用", "purpose"), ("怎么调用", "interface"), ("注意", "limits"),
           ("原理", "idea"), ("快慢", "complexity")]
+# 正文一栏的可用宽度，和代码、注释里每个字符的宽度，单位都是 pt。只用来判断注释能否排在代码右边。
+COLUMN, CODE_CHAR, NOTE_CHAR, NOTE_HAN = 258, 3.8, 3.54, 7.0
 
 
 def tex(value):
@@ -45,12 +47,12 @@ def number(entries):
     indices = defaultdict(int)
     for serial, e in enumerate(entries, 1):
         cat = list(CATEGORIES).index(e.category) + 1
-        # 优化版紧跟在正常版后面，编号相同，末尾加 F。
-        fast = e.stem.endswith("_fast")
+        # 优化版紧跟在正常版后面，两份合用一个编号。
+        fast = is_fast(e)
         if fast and (not result or f"{result[-1][2].name}_fast" != e.name):
             raise ValueError(f"优化版应紧跟在正常版后面 {e.name}")
         indices[cat] += not fast
-        no = f"{cat:02}.{indices[cat]:02}" + "F" * fast
+        no = f"{cat:02}.{indices[cat]:02}"
         code = snippet([e.name]) + "\n" + demo(e)
         result.append((serial, no, e, code))
     return result
@@ -66,27 +68,13 @@ def explanations(entries):
     return notes
 
 
-def levels(entries):
-    """每个条目的难度，以及读之前要先会什么。"""
-    result = {}
-    for name, level, before in rows(DOCS / "levels.tsv", 3):
-        if level not in LEVELS or name in result:
-            raise ValueError(f"难度有误或重复 {name}")
-        result[name] = (level, before)
-    if result.keys() != {e.name for e in entries}:
-        raise ValueError(f"难度表与模板不一致 {result.keys() ^ {e.name for e in entries}}")
-    return result
-
-
-def fields(entry, notes, ranks):
+def fields(entry, notes):
     """说明中的字面量反斜杠 n 表示分条。"""
     def split(value):
         # 句末统一补句号。以冒号、问号结尾的不补。
         found = [s.strip() for s in value.split("\\n")]
         return [s if s.endswith(("。", "：", "？")) else s + "。" for s in found if s]
 
-    level, before = ranks[entry.name]
-    yield "难度", [level + ("。" if before == "无" else f"。先学：{before.removesuffix('。')}。")]
     for label, attr in FIELDS:
         yield label, split(getattr(entry, attr))
     if entry.name in notes:
@@ -127,139 +115,161 @@ class References:
         return "".join(pieces)
 
 
-def tex_field(values, link):
-    # 印刷版不用代码字体，去掉反引号。引用的模板后面补编号，可以点击。多条时逐条另起一行。
+def tex_field(label, values, link):
+    # 印刷版不用代码字体，去掉反引号。引用的模板后面补编号，可以点击。多条时每条前面加小方块。
     def mark(word, i, no):
         return f"{word}\ue000{i}\ue001{no}\ue002"
 
-    values = [tex(link(v, mark).replace("`", "")) for v in values]
+    def cuts(found):
+        # 长的调用写法放不下时，在下划线、逗号、点和左括号后面折行，不加连字符。
+        return re.sub(r"([_,.(]|::)(?=[^)])", "\\1\ue003", found[0])
+
+    values = [link(v, mark).replace("`", "") for v in values]
+    values = [tex(re.sub(r"[!-~]{12,}", cuts, v)).replace("\ue003", r"\Cut{}") for v in values]
     values = [re.sub("\ue000(.*?)\ue001(.*?)\ue002", r"（\\hyperref[item\1]{\2}）", v) for v in values]
-    return values[0] if len(values) == 1 else r"\par ".join(["", *("·\\enspace " + v for v in values)])
+    if len(values) == 1:
+        return rf"\Field{{{label}}}{{{values[0]}}}"
+    items = "".join(rf"\NumberItem{{{v}}}" if re.match(r"\d+\. ", v) else rf"\Item{{{v}}}" for v in values)
+    return rf"\FieldList{{{label}}}{{{items}}}"
 
 
-def groups(src, first):
-    """主要在完整语句后分段。空行缩为 5pt，长连续块最多保留八行。"""
-    lines = [r"\BeginCode"]
-    chunk = []
-    gap = -1
-    for i, row in enumerate(src.splitlines(), 1):
-        s = row.strip()
+def arrange(code):
+    """印刷时短的单行注释排到下一行代码的右边。每行返回（缩进、代码、注释、前面是否空行）。"""
+    out, blank = [], False
+    lines = code.rstrip().splitlines()
+    for i, line in enumerate(lines):
+        s = line.strip()
         if not s:
-            gap = 1
+            blank = True
             continue
-        if chunk:
-            prev = chunk[-1].strip()
-            boundary = (prev.endswith((";", "}")) and not prev.startswith("//")
-                        and not s.startswith(("{", "}", ")", "]", "else", "#else", "#endif")))
-            if gap == 1 or boundary or (len(chunk) >= 8 and s[0] != "{"):
-                lines += [*chunk, r"\end{Verbatim}", r"\StopChunk"]
-                chunk = []
-        if not chunk:
-            flag = 2 if first == i else gap
-            lines += [rf"\StartChunk{{{flag}}}", r"\begin{Verbatim}"]
-            gap = 0
-        chunk.append(row)
-    return lines + chunk + [r"\end{Verbatim}", r"\StopChunk", r"\EndCode"]
+        indent = len(line) - len(line.lstrip())
+        note = ""
+        if s.startswith("//"):
+            s, note = "", s
+        elif (out and not blank and not out[-1][1] and (len(out) == 1 or out[-1][3] or out[-2][1])
+              and s[0] not in "{}#" and "//" not in s and s != "signed main()" and not s.endswith("\\")):
+            width = sum(NOTE_HAN if unicodedata.east_asian_width(c) in "WF" else NOTE_CHAR
+                        for c in out[-1][2])
+            if (indent + len(s) + 2) * CODE_CHAR + width <= COLUMN:
+                note, blank = out[-1][2], out[-1][3]
+                out.pop()
+        out.append((indent, s, note, blank))
+        blank = False
+    return out
+
+
+def printed(code):
+    """印在纸上的代码，只有注释的位置和空行与源码不同。"""
+    return "".join(" " * n + "  ".join(s for s in (text, note) if s) + "\n"
+                   for n, text, note, _ in arrange(code))
+
+
+def row(indent, text, note):
+    if text in ("{", "}", "};"):
+        return rf"\Brace{{{indent}}}{{{tex(text)}}}"
+    return rf"\Row{{{indent}}}{{{tex(text).replace(' ', chr(92) + ' ')}}}{{{tex(note)}}}"
+
+
+def listing(code, core=None):
+    """逐行排代码。两行之间注明能否换栏，数字越大越不愿意在那里换。core 是本体第一行的序号。"""
+    found = arrange(code)
+    main = next(i for i, r in enumerate(found) if r[1] == "signed main()")
+    lines = []
+    for i, (indent, text, note, blank) in enumerate(found):
+        if i == main:
+            lines.append(r"\MainStart{%d}" % (150 if len(found) - main > 12 else 60))
+        elif i:
+            prev = found[i - 1][1]
+            done = prev.endswith((";", "}")) and not text.startswith(("{", "}", ")", "]", "else", "#else", "#endif"))
+            if i > main:
+                # 短示例整块换栏。长示例只在中间换，两边都至少留四行。
+                free = done and len(found) - main > 12 and main + 4 <= i <= len(found) - 4
+                lines.append(r"\Next{250}" if free else r"\Stay")
+            elif blank:
+                lines.append(r"\Gap" if done else r"\GapStay")
+            else:
+                # 注释要跟着下面的代码，左大括号要跟着上一行。
+                free = prev and text[:1] not in ("{", "}")
+                lines.append(rf"\Next{{{40 + 20 * indent}}}" if done else r"\Next{2000}" if free else r"\Stay")
+        if i == core:
+            lines.append(r"\CoreMark")
+        lines.append(row(indent, text, note))
+    return [*lines, r"\MainEnd"]
+
+
+def balance(blocks, columns):
+    """把（标题、续栏标题、各行）依次放进几栏，尽量等高。标题按两行算，不会单独留在栏底。"""
+    total = sum(2 + len(found) for _, _, found in blocks)
+    height = total / columns
+    out, used, done = [[]], 0, 0
+    for head, again, found in blocks:
+        if used and used + 4 > height and len(out) < columns:
+            out.append([])
+            done, used = done + used, 0
+            height = (total - done) / (columns - len(out) + 1)
+        out[-1].append(head)
+        used += 2
+        for k, line in enumerate(found):
+            if used + .5 > height and len(out) < columns and k + 1 < len(found):
+                out.append([again])
+                done, used = done + used, 2
+                total += 2
+                height = (total - done) / (columns - len(out) + 1)
+            out[-1].append(line)
+            used += 1
+    return out
 
 
 def index(items):
-    """目录每页三栏，按行数装满再换栏，最后一页三栏等高。公共环境印在第一栏末尾。"""
-    fast = {no[:-1]: i for i, no, *_ in items if no.endswith("F")}
-    entries = [(i, no, e) for i, no, e, _ in items if not no.endswith("F")]
-    height = 80
-    room = [height - 24 - len(environment().splitlines()), height, height]
-    # 每行高度为 1，小标题约占 2 行，换栏后还要重印一次小标题。
-    left = len(entries) + 2 * len({e.category for *_, e in entries}) + 4 - sum(room)
-    if left > 0:
-        room += [left // 3 + 3] * 3
-    lines, column, used = [], 0, 0
-
-    def turn():
-        nonlocal column, used
-        if column == 0:
-            lines.extend([r"\IndexEnvironment", r"\begin{Verbatim}", environment().rstrip(),
-                          r"\end{Verbatim}"])
-        column, used = column + 1, 0
-
-    last = ""
-    for i, no, e in entries:
-        fresh = e.category != last
-        if column + 1 < len(room) and used + 1 + 3 * fresh > room[column]:
-            turn()
-            lines.append(r"\IndexPage" if column % 3 == 0 else r"\IndexBreak")
-        if fresh or not used:
-            suffix = "" if fresh else "（续）"
-            lines.append(rf"\IndexCat{{{no.split('.')[0]}}}{{{CATEGORIES[e.category]}{suffix}}}")
-            used += 2
-        lines.append(rf"\IndexRow{{{i}}}{{{no.split('.')[1]}}}{{{tex(e.title)}}}{{{fast.get(no, '')}}}")
-        used, last = used + 1, e.category
-    if column == 0:
-        turn()
-    return lines
-
-
-def printed(items):
-    """印刷顺序。正常版在前，优化版集中放在书末，不打算带优化版时可以少印这部分。"""
-    return sorted(items, key=lambda x: x[1].endswith("F"))
+    """目录占一页四栏，公共环境印在末尾。各栏撑到同样高。"""
+    blocks = []
+    for k, (cat, label) in enumerate(CATEGORIES.items(), 1):
+        found = [rf"\IndexRow{{{i}}}{{{no.split('.')[1]}}}{{{tex(e.title)}}}"
+                 for i, no, e, _ in items if e.category == cat and not is_fast(e)]
+        blocks.append((rf"\IndexCat{{{k:02}}}{{{label}}}", rf"\IndexCat{{{k:02}}}{{{label}（续）}}", found))
+    env = [row(n, text, note) for n, text, note, _ in arrange(environment())]
+    # 公共环境不能拆开，先留出位置，再接在最后一栏后面。
+    columns = balance([*blocks, ("", "", [""] * len(env))], 4)
+    columns[-1] = [s for s in columns[-1] if s] + [r"\IndexEnvironment", *env]
+    return [line for col in columns for line in (r"\ColumnStart", *col, r"\ColumnEnd")]
 
 
 def pick_page(items):
     """目录后面单独一页，按题面说法查模板，分三栏。"""
     table = picks(items)
-    height = -(-sum(len(v) + 2 for v in table.values()) // 3) + 2
-    if height > 80:
+    if sum(len(v) + 2 for v in table.values()) > 230:
         raise ValueError("速查表超过一页，请删减 docs/pick.tsv")
-    lines, used, column = [r"\PickStart"], 0, 0
-    for kind, found in table.items():
-        if column < 2 and used + min(len(found), 3) + 2 > height:
-            lines.append(r"\IndexBreak")
-            used, column = 0, column + 1
-        lines.append(rf"\PickCat{{{tex(kind)}}}")
-        used += 2
-        for words, i, no, _ in found:
-            if column < 2 and used >= height:
-                lines += [r"\IndexBreak", rf"\PickCat{{{tex(kind)}（续）}}"]
-                used, column = 2, column + 1
-            lines.append(rf"\PickRow{{{i}}}{{{no}}}{{{tex(words)}}}")
-            used += 1
-    return [*lines, r"\PickEnd"]
+    blocks = [(rf"\PickCat{{{tex(kind)}}}", rf"\PickCat{{{tex(kind)}（续）}}",
+               [rf"\PickRow{{{i}}}{{{no}}}{{{tex(words)}}}" for words, i, no, _ in found])
+              for kind, found in table.items()]
+    return [r"\PickStart", *(line for col in balance(blocks, 3)
+                             for line in (r"\ColumnStart", *col, r"\ColumnEnd")), r"\PickEnd"]
 
 
-def manual(items, notes, ranks):
+def manual(items, notes):
     deps = parts()
     refer = References(items)
-    faster = {no[:-1]: (i, no) for i, no, *_ in items if no.endswith("F")}
-    fast = sum(no.endswith("F") for _, no, *_ in items)
+    fast = sum(is_fast(e) for _, _, e, _ in items)
     count = f"{len(items) - fast} 种算法，{fast} 份优化版"
     lines = [rf"\IndexStart{{{count}}}{{{len(list(EXAMPLES.glob('*.cpp')))}}}", *index(items),
              r"\IndexEnd", *pick_page(items), r"\renewcommand{\PageEntries}{%"]
-    for i, no, e, _ in printed(items):
+    for i, no, e, _ in items:
         lines.append(rf"\OnPage{{{i}}}{{{no}}}{{{tex(e.title)}}}%")
     lines += ["}", r"\twocolumn", r"\BodySize"]
-    appendix = False
-    for i, no, e, code in printed(items):
+    for i, no, e, code in items:
         cat, offset = no.split(".")
-        if no.endswith("F") and not appendix:
-            appendix = True
-            lines.append(r"\Chapter{F}{优化版}")
-        if offset == "01":
+        if offset == "01" and not is_fast(e):
             lines.append(rf"\Chapter{{{cat}}}{{{CATEGORIES[e.category]}}}")
-        first = 0
+        core, stem = None, rf"\texttt{{{tex(e.stem)}}}"
         if deps.get(e.name):
-            first = code.count("\n", 0, code.rindex(core_body(e.name))) + 1
-            lines.append(rf"\CoreLine={first}")
-        lines.append(rf"\Entry{{{i}}}{{{no}}}{{{tex(e.title)}}}{{{tex(e.stem)}}}{{%")
-        for label, values in fields(e, notes, ranks):
-            text = tex_field(values, lambda v, show: refer(e, v, show))
-            lines.append(rf"\Field{{{label}}}{{{text}}}%")
-        if no in faster:
-            j, other = faster[no]
-            lines.append(rf"\Field{{优化版}}{{\hyperref[item{j}]{{{other}，第 \pageref*{{item{j}}} 页。}}}}%")
-        # 示例整体换栏，避免签名单独留在页底或右花括号落在下一页。
-        body, call = code.rstrip().rsplit("\nsigned main()", 1)
-        lines += ["}", *groups(body.rstrip(), first),
-                  r"\vskip 2pt\vbox\bgroup", r"\begin{Verbatim}", "signed main()" + call,
-                  r"\end{Verbatim}", r"\egroup", rf"\label{{end{i}}}"]
+            core = len(arrange(code[:code.rindex(core_body(e.name))]))
+            stem = rf"\hyperlink{{core{i}}}{{{stem}}}"
+        title = tex(e.title.removesuffix("·优化版"))
+        head = rf"\FastEntry{{{i}}}" if is_fast(e) else rf"\Entry{{{i}}}{{{no}}}"
+        lines.append(rf"{head}{{{title}}}{{{stem}}}")
+        for label, values in fields(e, notes):
+            lines.append(tex_field(label, values, lambda v, show: refer(e, v, show)))
+        lines += [r"\BeginCode", *listing(code, core), rf"\label{{end{i}}}"]
     return "\n".join(lines) + "\n"
 
 
@@ -280,7 +290,7 @@ def links(paths):
     return " · ".join(f"[{p.stem}]({p.relative_to(ROOT).as_posix()})" for p in paths)
 
 
-def markdown(items, notes, ranks):
+def markdown(items, notes):
     refer = References(items)
 
     def text(entry, value):
@@ -308,30 +318,27 @@ def markdown(items, notes, ranks):
         "## 分类索引", "",
     ]
     for cat, label in CATEGORIES.items():
-        rows = [(i, no, e) for i, no, e, _ in items if e.category == cat]
+        rows = [(i, no, e) for i, no, e, _ in items if e.category == cat and not is_fast(e)]
         lines += [f"### {label} · {len(rows)}", "",
                   "　".join(f"[{no} {md(e.title)}](#a{i})" for i, no, e in rows), ""]
-    lines += ["## 按题面查找", "", "先看题目像哪一句，再点进去看“干什么用”确认。", "",
+    lines += ["## 按题面查找", "",
+              "先看题目像哪一句，再点进去看“干什么用”确认。术语看不懂时查[新手指南](docs/beginner.md)。", "",
               "| 大类 | 题面怎么说 → 用哪个模板 |", "|---|---|"]
     for kind, found in picks(items).items():
         cells = "<br>".join(f"{md(words)} → [{no} {md(title)}](#a{i})" for words, i, no, title in found)
         lines.append(f"| {md(kind)} | {cells} |")
-    lines += ["", "## 按难度查找", "",
-              "第一次学就从入门开始，每个条目的“难度”一行写了要先学什么。"
-              "术语看不懂时查[新手指南](docs/beginner.md)。", ""]
-    for level in LEVELS:
-        picked = [(i, e) for i, _, e, _ in items if ranks[e.name][0] == level]
-        lines += [f"**{level}（{len(picked)} 项）**　"
-                  + " · ".join(f"[{md(e.title)}](#a{i})" for i, e in picked), ""]
+    lines.append("")
     for i, no, e, code in items:
-        if no.endswith(".01"):
+        if no.endswith(".01") and not is_fast(e):
             lines += [f'<a id="{e.category}"></a>', "", f"## {CATEGORIES[e.category]}", ""]
         if not suites[e.name]:
             raise ValueError(f"{e.name} 缺少配套测试")
-        lines += [f'<a id="a{i}"></a>', "", f"### {no}　{md(e.title)}", "",
+        heading = (f"#### 优化版：{md(e.title.removesuffix('·优化版'))}" if is_fast(e)
+                   else f"### {no}　{md(e.title)}")
+        lines += [f'<a id="a{i}"></a>', "", heading, "",
                   f"[`{e.name}.hpp`](algo/{e.name}.hpp) · {len(code.splitlines())} 行（含主函数）"
                   " · [公共环境](#公共环境) · [返回索引](#分类索引)", ""]
-        for label, values in fields(e, notes, ranks):
+        for label, values in fields(e, notes):
             if len(values) == 1:
                 lines.append(f"- **{label}**　{text(e, values[0])}")
             else:
@@ -364,8 +371,8 @@ def migration_md(rows):
             raise ValueError(f"原行号有误 {extent}")
         last = end
         link = f"[{extent}]({original}#L{start}-L{end})"
-        out.append(f"| {i} | {link} | {md(title)} | [{Path(target).name}](../{target}) | "
-                   f"{md(note)} | {md(tests)} |")
+        now = "已删除" if target == "删除" else f"[{Path(target).name}](../{target})"
+        out.append(f"| {i} | {link} | {md(title)} | {now} | {md(note)} | {md(tests)} |")
         if i == len(rows) or not rows[i][2].startswith(cat + " / "):
             out.append("")
     return "\n".join(out)
@@ -401,9 +408,8 @@ def inspect_pdf(pdf, items):
     pages = [p for p in text.split("\f") if p.strip()]
     heads = (i for i, p in enumerate(pages) if items[0][1] in p.lstrip().splitlines()[0])
     start = next(heads, 0)
-    # 目录之后还有一页速查表。
-    if start != index(items).count(r"\IndexPage") + 2:
-        raise ValueError("目录页数与预计不符，正文没有从速查表后一页开始")
+    if start != 2:
+        raise ValueError("目录和速查表应各占一页，正文从第 3 页开始")
     for i, page in enumerate(pages[1:], 2):
         header = "".join(page.lstrip().splitlines()[0].split())
         if "回到目录" not in header or not header.endswith(str(i)):
@@ -411,21 +417,23 @@ def inspect_pdf(pdf, items):
     targets = subprocess.check_output(["pdfinfo", "-dests", pdf]).decode()
     anchors = {line.split('"')[1]: line.split('"')[0].split()
                for line in targets.splitlines() if '"' in line}
-    for i, no, *_ in items:
+    for i, no, e, _ in items:
+        if is_fast(e):
+            continue
         pos = anchors.get(f"algo{i}.1")
         if not pos:
             raise ValueError(f"PDF 模板书签缺失 {no}")
         if no.endswith(".01") and anchors.get(f"chapter{no[:2]}.0") != pos:
             raise ValueError(f"PDF 章节书签没有对准首项 {no}")
-    # 144 dpi 下 A4 宽约 1191 像素。公共环境单独印在目录第一栏。
+    # 144 dpi 下 A4 宽约 1191 像素。公共环境印在目录最后一栏。
     first = subprocess.check_output(["pdftotext", "-layout", "-l", "1", "-r", "144",
-                                     "-W", "395", "-H", "1684", pdf, "-"]).decode()
+                                     "-x", "880", "-y", "0", "-W", "311", "-H", "1684", pdf, "-"]).decode()
     if "".join(environment().split()) not in "".join(first.split()):
         raise ValueError("PDF 目录缺少公共环境")
-    # 跳过目录和页眉，逐页按左右栏还原阅读顺序。
+    # 跳过目录和页眉，逐页按左右栏还原阅读顺序。-raw 按排版顺序读，不会把行尾注释读到代码前面。
     columns = []
     for x in (0, 595):
-        cmd = ["pdftotext", "-layout", "-f", str(start + 1), "-r", "144", "-x", str(x),
+        cmd = ["pdftotext", "-raw", "-f", str(start + 1), "-r", "144", "-x", str(x),
                "-y", "69", "-W", "595", "-H", "1572", pdf, "-"]
         columns.append(subprocess.check_output(cmd).decode().split("\f"))
     # PDF 阅读器会重建空白，逐段按正文顺序核对其余字符。
@@ -437,15 +445,16 @@ def inspect_pdf(pdf, items):
     if "#include<bits/stdc++.h>" in body or body.count("signedmain()") != len(items):
         raise ValueError("PDF 正文重复公共环境或模板数与源码不符")
     pos = 0
-    for _, no, entry, code in printed(items):
-        expected = "".join(code.split())
+    for _, no, entry, code in items:
+        expected = "".join(printed(code).split())
         pos = body.find(expected, pos)
         if pos < 0:
             raise ValueError(f"PDF 与源码不符 {no} {entry.name}")
         pos += len(expected)
         call = pos - len(expected) + expected.rindex("signedmain()")
-        if any(call < b < pos for b in cuts):
-            raise ValueError(f"PDF 调用示例跨栏 {no} {entry.name}")
+        short = len(arrange(code[code.rindex("signed main()"):])) <= 12
+        if short and any(call < b < pos for b in cuts):
+            raise ValueError(f"PDF 短示例跨栏 {no} {entry.name}")
     print(f"共 {len(pages)} 页 A4，页眉、书签与 {len(items)} 段印刷代码通过检查")
 
 
@@ -492,13 +501,12 @@ def main():
     entries = catalog()
     items = number(entries)
     notes = explanations(entries)
-    ranks = levels(entries)
     output = {
-        ROOT / (TITLE + ".md"): markdown(items, notes, ranks),
+        ROOT / (TITLE + ".md"): markdown(items, notes),
         DOCS / "migration.md": migration_md(migration(entries)),
         EXAMPLES / "README.md": examples_md(),
     }
-    text = manual(items, notes, ranks)
+    text = manual(items, notes)
     if not args.check:
         render_pdf(args.xelatex, text, items)
     output[DOCS / "manual.sha256"] = fingerprints(text)

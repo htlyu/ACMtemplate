@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_KRUSKAL_TREE_FAST
 #define ACM_TREE_KRUSKAL_TREE_FAST
-namespace fast
-{
 // Kruskal 重构树：把合并过程记成一棵树，查询瓶颈和连通块。
 // 瓶颈指两点间各条路上的最大权值，最小能是多少。
 struct KruskalTree
@@ -145,5 +143,4 @@ struct KruskalTree
     return h.highest_ancestor(u, ok);
   }
 };
-} // namespace fast
 #endif

@@ -13,8 +13,6 @@ template <class T> struct LinearSolution
 
 #ifndef ACM_LINEAR_ALGEBRA_XOR_GAUSS_FAST
 #define ACM_LINEAR_ALGEBRA_XOR_GAUSS_FAST
-namespace fast
-{
 // 异或方程组。每行第 0 位是常数，第 1 到 n 位是系数。
 template <class Row> LinearSolution<bool> xor_gauss(vector<Row> a, int n)
 {
@@ -56,5 +54,4 @@ template <class Row> LinearSolution<bool> xor_gauss(vector<Row> a, int n)
   }
   return {r, move(x)};
 }
-} // namespace fast
 #endif

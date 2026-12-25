@@ -4,7 +4,7 @@
 
 本页写给用过旧模板的人，只讲换到新模板时调用怎么变、手抄时哪些可以不抄。原编号指[研究清单](../research.tsv)第 1 列，和旧手册的代码块编号是两套。后来新增的多项式、几何、数论等模板没有旧编号，这里不列。
 
-有些模板有两份。`<名称>.hpp` 是正常版，用课本写法，默认抄它。`<名称>_fast.hpp` 是优化版，写在 `namespace fast` 里，用法基本一样，调用时加 `fast::`。两份都保留，下面没写“优化版”的地方说的都是正常版。优化版要配套用，例如 `fast::VirtualTree` 收的是 `fast::Hld`。
+有些模板有两份。`<名称>.hpp` 是正常版，用课本写法，默认抄它。`<名称>_fast.hpp` 是优化版，用法基本一样，函数名也一样，同一份程序里只能贴其中一份。两份都保留，下面没写“优化版”的地方说的都是正常版。优化版要配套用，例如 `virtual_tree_fast` 收的是 `hld_fast` 里的 `Hld`。
 
 全库现在默认输入合法，数的绝对值不超过 10⁹，答案在 `long long` 内。代码不再抛异常，也不检查溢出。结果大多是 `int`（已定义成 `long long`），走不到或无解的最小费用返回 `inf`（4·10¹⁸），最大值返回 `-inf`。以前判断 `LLONG_MAX`、`LLONG_MIN`、`graph_inf` 的地方都要跟着改。
 
@@ -37,13 +37,13 @@ make demo NAME="tree/lca_rmq"
 | 030–031 | 调用不变。`add` 和 `query` 返回函数的编号，0 表示这里没有函数。只在一段上有效的函数，不会在这一段以外求值。自己换函数时，任意两个函数的胜负至多交换一次才能用。 |
 | 032–033 | 调用不变。前缀点积不再依赖李超树。可见斜率仍从全零开始，零高度不计。 |
 | 034 | `SegmentBeats(n)` 起初每个位置都是空的，`insert(i,x)` 放入数，并重置这个位置的历史和压低次数。区间和现在是 `int`。`query(l,r)` 的 `sum`、`count`、`mx`、`mn`、`history` 是答案，其他成员是内部标记，不要读。只查一个点的压低次数用 `cap_count(i)`。正常版只抄加、取小、和与历史最大时，可删最小值那一套（`mn`、`second_min`、`low_count`、`lo`）、`caps` 和 `chmax`，不是最大值的数都用 `mid` 标记。 |
-| 040 | 仍需在线插删、排名或随时取值，取 `data_structure/ordered_treap`。`erase(x)` 删最早插入的那个 x，元素个数用 `size()`。初值和全部费用已知、只问每人付款次数时取 `data_structure/purchase_counts`，调用 `purchases(a,c)`，两个输入从 1 起，结果的第 0 格为零。 |
+| 040 | 仍需在线插删、排名或随时取值，取 `data_structure/ordered_treap`。`erase(x)` 删最早插入的那个 x，元素个数用 `size()`。 |
 | 041 | `weighted_sum(l,r,k)` 把区间内第 1、2、3 项依次乘 1ᵏ、2ᵏ、3ᵏ 再求和，k=0 就是区间和。k 不能超过模板参数 K。传了模数时，只有这个结果取模。`position(id)` 对已删编号返回 0。K=0 时另有区间加与翻转。 |
 | 042 | 只做有根 LCA 时抄 `data_structure/dynamic_lca` 的 `DynamicLca`，它只接受 `link(根,父亲)`，x 不是根时返回 false，不改树。通用的 `LinkCutTree` 会先把 x 换成根再接入。模数只能用在求和版。原 `path_sum(x,y)`、`path_xor(x,y)`、`path_min(x,y)` 分别在 `LinkCutTree<>`、`LinkCutXor`、`LinkCutMin` 上写成 `query(x,y)`，都返回 `optional<int>`，断开返回 `nullopt`。`edge_product` 两点不相邻返回空，`subtree_size` 含自身。两者的 `cut_parent(x)` 都保留 x 下方子树，断开时 `lca` 返回 0。`make_root` 没有返回值。 |
 | 046 | 最小极差 `minimum_spanning_width(n,edges)` 接口不变，不连通返回空。它只需普通并查集，单独抄 `data_structure/spanning_width` 不再带出 `RecentForest`。同组的 044 现在写 `RecentForest(n)`，不用传边数。045 的 `RangeComponents(n,edges)` 收 `vector<array<int,2>>`。 |
 | 049、052 | `mo` 的 `get` 收到原询问号，从 0 起，结束时窗口可能非空。正常版的莫队自己排序，优化版才用 `mo_order`。自己调用 `mo_order` 时，`key(i)` 要返回第 i 问的左右端 pair。回滚版按右端递增，把左侧临时点按位置递减加入，然后反向撤销。 |
 | 050 | `mode_frequency(a,q)` 只返回次数。a 从 1 起，q 无占位。它不依赖 `mo` 或 `ranks`。 |
-| 051–053 | 通用带修、回滚和树上莫队仍取 `mo_updates`、`rollback_mo` 和 `tree_mo`。原例题函数单独导出。带修去重取 `data_structure/distinct_with_updates`，`'Q'` 是询问，其他字母都是修改，旧的 `'R'` 照样能用。最远等值下标差取 `data_structure/equal_span`，频次乘值取 `data_structure/max_frequency_product`，路径去重取 `data_structure/path_distinct`。 |
+| 051–053 | 通用带修、回滚和树上莫队仍取 `mo_updates`、`rollback_mo` 和 `tree_mo`。带修去重取 `data_structure/distinct_with_updates`，`'Q'` 是询问，其他字母都是修改，旧的 `'R'` 照样能用。路径去重取 `data_structure/path_distinct`。 |
 | 054–057 | `scan_axes` 使用从 0 开始的事件列表。矩形和、长方体和与四维链输入没有额外占位。`strict_dominance` 的点号和维号从 1 开始，每一维都必须严格较大。只查一对点可照旧写 `s=strict_dominance(a)` 和 `s[i][j]`。默认的行可能较短，位号也会重排。原代码按点号访问 `s[i].w` 时改用 `strict_dominance(a,true)`。 |
 | 056 | `dominance_chain` 仍返回 `optional<int>`，和旧版一样。没有点时返回空。 |
 | 058 | `parallel_kth(a,ops)` 的询问仍是 `{'Q',l,r,k}`，改值仍是 `{'C',位置,新值,0}`。除 `'Q'` 外，任意字母都当作改值。 |
@@ -72,7 +72,7 @@ make demo NAME="tree/lca_rmq"
 | 096、098、099 | `max_flow(s,t,limit)` 只送到 limit 为止，再调用一次可接着送。上下界流的 `flow` 按加边顺序从 1 开始，每次调用都从头重算。`vertex_cut` 里不许删的点费用填 `inf`。没有可行的割时返回空，例如不许删端点而 s、t 直接相连，或某条路上的点都不许删。 |
 | 100、109 | 求完最大流后，`cut_components(f,s,t)` 返回分量数 k 与编号，编号按逆拓扑序，1 号总在 s 侧，k 号总在 t 侧。删边的 `remove_flow_edge` 返回流量减少了多少，并修改网络。直接调用 `disable` 只清容量，边上有流时要先自己退掉。 |
 | 101、102 | 整数最小费用流可只取 `graph/integer_cost_flow`，写 `MinCostFlow<> f(n)`。实数版取 `graph/min_cost_flow`，写 `RealCostFlow f(n)` 或 `MinCostFlow<long double> f(n)`，会带上整数版的代码。实数版默认误差 eps 是 1e-9，可用第二个参数改。原来的 `f.arc[i].cost` 不再存储，边的单价读 `f.cost[id]`，弧的单价读 `f.price(i)`，反向弧自动取负。能走到负环时 `send` 返回空，此时不保证撤销已送出的流量。上下界费用流 `bounded_cost_flow` 只依赖整数版，允许负单价和负环。 |
-| 103、104 | 仍用 `maximum_assignment` 与 `balanced_assignment`。前者收 `vector<vector<int>>`，不能配对的格子填 `-inf`，不再用 `optional`，无法全部配对时返回空。后者需要偶数阶、每格都能选的方阵。同权时不固定具体排列。 |
+| 103、104 | 仍用 `maximum_assignment`。它收 `vector<vector<int>>`，不能配对的格子填 `-inf`，不再用 `optional`，无法全部配对时返回空。同权时不固定具体排列。 |
 | 105、106 | 两个入口不变，均依赖 `graph/profit_cut`。`maximum_closure` 返回最大权和与点集，有多个最优点集时，返回它们共有的点。密度图允许重边和自环。 |
 
 ## 字符串
@@ -86,13 +86,12 @@ make demo NAME="tree/lca_rmq"
 | 116 | `insert(x)` 改为 `add(x)`，`erase(x)` 改为 `add(x,-1)`。每次增减一份，删除不存在的键仍返回 false。最小化最大异或值用 `minimax()`。 |
 | 117 | 空集的根仍是 0，`merge(x,y)` 把 y 并入 x 并清空 y。先前若以 `tr[0]` 读空树，改用 `sum(0)` 或 `count(0,x)`。Bits≤32 时 `sum(p)` 是 32 位的 `unsigned`，左移 32 位之前先转 `u64`。`increment(p)` 会返回异或和变化了哪些位，可以忽略。 |
 | 118 | 调用不变。邻点不超过 16 个的点，`shift` 存的是孩子的异或和，不是加了多少。读取单点一律用 `value(u)`。 |
-| 119 | 把 `subtree_distance_xor(h,a)` 改为 `subtree_distance_xor(h.parent,a)`。有父亲数组时可以省掉全部树剖代码，根的父亲填 0。 |
 | 120 | 追加、计数和最大异或调用不变。第二个构造参数只用来预留内存，不确定最大长度时可以不传。 |
 | 123 | 只求后缀序把 `SuffixArray::doubling(s)` 换成 `suffix_array(s)`。要逆排名、高度和不同子串数取 `string/suffix_info`，仍可构造 `SuffixArray a(s)` 再调 `a.distinct()`。已有排序只要高度时，取 `string/kasai`，调用 `kasai(s,rank,move(sa))` 可直接复用排序空间。仍需原序则传 `sa`。 |
 | 124 | `SuffixLcp(s)` 保留 `lcp` 和 `compare`，逆排名直接读成员 `rank`，类型是 `vector<uint32_t>`，`data` 是原串的副本。旧成员 `suffix` 不再保留。单独调用 `kasai` 时，逆排名写进你传入的 `vector<int>`。若还需要 `sa` 和 `height`，可用 `SuffixArray a(s)` 后对 `a.height` 建 `BlockRmq`，两个不同非空后缀的查询区间为较小排名加一到较大排名。 |
 | 125 | 线性时间排序仍用 `sais(s)`。可以将顺序交给 `kasai` 或 `SuffixArray(s,order)`。 |
 | 127 | `SuffixAutomaton` 与 `SparseSam` 的构造、插入、匹配和计数保留。直接查边写 `sam.go(p,x)`，没有边返回 0。`SuffixAutomaton` 的 x 在 0 到 25 之间，`SparseSam` 的 x 可以是任意整数。只要构造和不同子串数时，可省略 `occurrences` 及 `matches`。 |
-| 128 | `generalized_sam(trie)` 仍以 `pass` 为权。状态编号顺序可能变化，不要用编号大小推断长度或插入顺序。优化版收 `fast::Trie`。 |
+| 128 | `generalized_sam(trie)` 仍以 `pass` 为权。状态编号顺序可能变化，不要用编号大小推断长度或插入顺序。优化版收 `trie_fast` 里的 `Trie`。 |
 | 129 | 两种构造和查询参数都保留。单串 `query` 仍以结束下标加一作为标签。只做文档查询可省去 `longest_prefix`。 |
 | 130 | `palindrome(l,r)` 仍判断从 0 开始的半开区间。旧奇半径 `odd[i]` 改用 `(len[2*i+1]+1)/2`，偶半径 `even[i]` 改用 `len[2*i]/2`。 |
 | 131 | 令 `x=c-'a'`。原转移 `st[p].next[x]` 改为 `go(p,x)`，无边返回 0。原回滚版的 `quick[p][x]` 只有优化版有对应的 `direct(p,x)`。正常版每个状态只存一个 `quick`，没有这张表。要用 `pop()` 撤销，构造时第二个参数传 `true`。 |
@@ -127,7 +126,7 @@ make demo NAME="tree/lca_rmq"
 
 | 原编号 | 迁移方法 |
 |---|---|
-| 166 | `misc/fractional` 导出 `max_ratio`，按值接收整数对数组，不保留原数组时可传 `move(a)`。求 `min_ratio_route` 单独取 `misc/ratio_route`。 |
+| 166 | `misc/fractional` 导出 `max_ratio`，按值接收整数对数组，不保留原数组时可传 `move(a)`。 |
 | 167 | 实数极大化 `argmax_real` 取 `misc/ternary_search`，整数极小化 `argmin_int` 单独取 `misc/argmin_int`。 |
 | 178 | `bitset_closure<N>(g)` 的 N 是点数上界，保留 1 起点、零步可达和第 0 行全零。它用到 GNU libstdc++ 才有的 `_Find_first`、`_Find_next`。每行是 `bitset<N+1>`，占的内存随 N 增长。 |
-| 179 | 位号从 0 起，负移位反向。保留 `window(i)` 的两端补零、`find_next(i)` 严格大于 i、无解等于位宽。读写的位号必须在范围内，两个位集运算时宽度必须相同，代码不再检查，也不抛异常。第 i 位存在 `w[i/64]` 的第 `i%64` 位。 |
+| 179 | 位号从 0 起，负移位反向。保留 `window(i)` 的两端补零、`find_next(i)` 严格大于 i、无解等于位宽。读写的位号必须在范围内，两个 bitset 运算时宽度必须相同，代码不再检查，也不抛异常。第 i 位存在 `w[i/64]` 的第 `i%64` 位。 |

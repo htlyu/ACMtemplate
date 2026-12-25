@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_DOMINANCE_CHAIN_FAST
 #define ACM_DATA_STRUCTURE_DOMINANCE_CHAIN_FAST
-namespace fast
-{
 // 选一串点，四个坐标都不下降，求权值和的最大值。
 // 每个点依次是 x、y、z、t、权值。
 inline optional<int> dominance_chain(vector<array<int, 5>> p)
@@ -118,5 +116,4 @@ inline optional<int> dominance_chain(vector<array<int, 5>> p)
   solve(solve, 0, n, id.data());
   return ranges::max(dp);
 }
-} // namespace fast
 #endif

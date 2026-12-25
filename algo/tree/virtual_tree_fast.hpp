@@ -1,7 +1,5 @@
 #ifndef ACM_TREE_HLD_FAST
 #define ACM_TREE_HLD_FAST
-namespace fast
-{
 // 重链剖分：给点重新编号，把子树和路径变成若干段连续编号。
 struct Hld
 {
@@ -100,13 +98,10 @@ struct Hld
     return path(u, v, [](int, int) {});
   }
 };
-} // namespace fast
 #endif
 
 #ifndef ACM_TREE_VIRTUAL_TREE_FAST
 #define ACM_TREE_VIRTUAL_TREE_FAST
-namespace fast
-{
 // 虚树：只留关键点、它们的 LCA 和根，重新编号成一棵小树。
 struct VirtualTree
 {
@@ -163,5 +158,4 @@ struct VirtualTree
     return p != node.end() && *p == u ? p - node.begin() : 0;
   }
 };
-} // namespace fast
 #endif

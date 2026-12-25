@@ -1,6 +1,5 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/segment_beats.hpp"
-#include "algo/data_structure/winning_cards.hpp"
 void test()
 {
   // 数值贴着正负 10⁹。先整体抬到最高，压低，再整体降回最低。
@@ -38,8 +37,4 @@ void test()
   CHECK(u.sum == (hi - 1) * 63);
   w.insert(2, lo);
   CHECK(w.query(2, 2).history == lo && w.cap_count(2) == 0);
-  // 三张牌分别只限制一项，对所有候选都没有约束。
-  int M = 1000000000;
-  CHECK(winning_cards(M, M, 2, {{M, 0, 0}, {0, M, 0}, {0, 0, 2}}) == M * M * 2);
-  CHECK(winning_cards(10, 10, 10, {{9, 9, 0}, {9, 0, 9}, {0, 9, 9}}) == 28);
 }

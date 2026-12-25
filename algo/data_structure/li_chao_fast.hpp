@@ -1,7 +1,5 @@
 #ifndef ACM_DATA_STRUCTURE_LI_CHAO_FAST
 #define ACM_DATA_STRUCTURE_LI_CHAO_FAST
-namespace fast
-{
 // 默认的函数类型：直线 kx + b。
 struct RealLine
 {
@@ -118,5 +116,4 @@ template <class Line = RealLine> struct LiChao
     return l <= x && x <= r && better(-p, ans, x) ? -p : ans;
   }
 };
-} // namespace fast
 #endif
