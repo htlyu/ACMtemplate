@@ -1,5 +1,10 @@
 .build/
 __pycache__/
+# run.sh 的产物
+*.d
+*.f
+*.my
+*.dSYM/
 *.pyc
 .DS_Store
 /*.aux

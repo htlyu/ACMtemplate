@@ -46,7 +46,9 @@
     \ifMain\rlap{\color{black!7}\vrule width \hsize height #1 depth #2}\fi
     \box\CodeLine\hfil}%
   \global\let\CodeMark\empty}
-\newcommand{\Row}[3]{\CodeBox{6.2pt}{2.6pt}{\hskip #1\CodeUnit #2%
+\newcommand{\RowUp}{6.2pt}
+\newcommand{\RowDown}{2.6pt}
+\newcommand{\Row}[3]{\CodeBox{\RowUp}{\RowDown}{\hskip #1\CodeUnit #2%
   \def\Note{#3}\ifx\Note\empty\else
     \def\Note{#2}\ifx\Note\empty\else\hskip 2\CodeUnit\fi{\NoteSize #3}\fi}}
 % 独占一行的大括号压矮，少占地方。
@@ -114,6 +116,20 @@
 \newcommand{\PickCat}[1]{\ColumnHead{#1\hfil}}
 \newcommand{\PickRow}[3]{\ColumnRow{\hyperref[item#1]{\Fit{\dimexpr\hsize-52pt\relax}{#3}}%
   \hyperref[item#1]{\textbf{#2}\enspace\makebox[16pt][r]{\pageref*{item#1}}}}}
+% 赛场流程，左栏脚本，右栏说明。
+\newcommand{\OnsiteStart}{\newpage\begingroup\hypertarget{onsite}{}\pdfbookmark[0]{赛场流程}{onsite}%
+  \setbox\Cell\vbox{\fontsize{14}{17}\selectfont\bfseries 赛场流程\hfill
+   \normalfont\fontsize{8.3}{10}\selectfont 编译、运行、测样例、查越界、对拍\par\vskip 6pt}%
+  \setlength{\ColumnTall}{\dimexpr\textheight-\ht\Cell-\dp\Cell-2pt\relax}%
+  \setlength{\ColumnWide}{\dimexpr(\textwidth-14pt)/2\relax}%
+  \def\ColumnSize{\BodySize}%
+  \def\CodeSize{\fontsize{8.7}{11}\ttfamily\selectfont}%
+  \def\NoteSize{\fontsize{8}{11}\ttfamily\selectfont\color{black!62}}%
+  \def\RowUp{7.8pt}\def\RowDown{3.4pt}\settowidth{\CodeUnit}{\CodeSize 0}%
+  \box\Cell\nointerlineskip\hbox to \textwidth\bgroup}
+\newcommand{\OnsiteEnd}{\unskip\egroup\par\endgroup}
+\newcommand{\OnsiteText}{\EntryText\fontsize{9.3}{13.2}\selectfont}
+\newcommand{\OnsiteItem}[1]{\hangindent=10pt\hangafter=1\noindent #1\par\vskip 1.5pt}
 \newcommand{\PageEntries}{}
 \newcommand{\PendingChapter}{}
 \newcommand{\OnPage}[3]{%
@@ -164,8 +180,9 @@
 \newif\ifFirstItem
 \newcommand{\ItemStart}{\ifFirstItem\FirstItemfalse\else\par\penalty50\fi\hangindent=7pt\hangafter=1\noindent}
 \newcommand{\FieldList}[2]{\FirstItemtrue\def\ItemLabel{\FieldLabel{#1}}#2\FieldGap}
+\newcommand{\Dot}{\hbox to 7pt{\raisebox{1.7pt}{\rule{2.3pt}{2.3pt}}\hss}}
 \newcommand{\ItemHead}{\ItemStart\ItemLabel\let\ItemLabel\empty}
-\newcommand{\Item}[1]{\ItemHead\hbox to 7pt{\raisebox{1.7pt}{\rule{2.3pt}{2.3pt}}\hss}#1}
+\newcommand{\Item}[1]{\ItemHead\Dot#1}
 \newcommand{\NumberItem}[1]{\ItemHead\hskip 7pt\relax #1}
 \begin{document}
 \settowidth{\CodeUnit}{\CodeSize 0}

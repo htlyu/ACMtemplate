@@ -9,6 +9,7 @@
 - 按正常算法题的数据写代码：输入合法，n 到 10⁶ 左右，数的绝对值不超过 10⁹，答案在 `long long` 内。不写 `throw`、`assert` 和溢出检查，只有乘积真的会超过 `long long` 时才用 `i128`。
 - 说明和注释写给刚学完 C++ 语法的新手。先说这份代码解决什么题，再说怎么调用。用短句，术语第一次出现时就地解释，常用术语收在[新手指南](docs/beginner.md)。限制、返回值和无解约定一条都不能省。
 - 在 `docs/<分类>.tsv` 维护说明和最小调用，在 `docs/notes.tsv` 维护补充推导，在 `docs/pick.tsv` 维护“题面怎么说 → 用哪个模板”的速查表（手册第 2 页，只能占一页）。说明里引用别的模板时写反引号加文件名，编号由工具补。示例要用 `cout` 打印主要答案，不用 `assert`。说明里用字面量 `\n` 分条，函数名放在反引号里。在 `tests/*.cpp` 维护回归与对拍。修改手册调用时也要核对 `tests/sample_checks.tsv` 中的期望输出或结果条件，必要操作放在断言外。旧代码的落点见 `docs/migration.tsv`。
+- 赛场脚本是 `run.sh`，由 `tests/test_run_script.py` 用真实编译器检查。它和 `docs/onsite.tsv` 的说明一起印在手册第 3 页，只能占一页。脚本要手抄，保持短小，输出只用英文。
 - 改动已收录的实现时，核对 `docs/research.tsv` 的原编号、入口和接口变更。对拍、候选重放和计时存档各自独立，见 [实验方法](docs/experiments/method.md)。实验页用 `make research` 更新、`make research-check` 核对。
 - 执行 `make sync`、`make format`、`make docs`、`make check` 和 `make docs-check`。Markdown 和 PDF 由工具生成，排版入口为 `Algorithm-template.tex`。
 - 保留独立 Python 指南和参考资料原文。构建依赖与故障定位见 [编译指南](COMPILE_GUIDE.md)。

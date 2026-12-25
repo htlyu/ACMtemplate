@@ -246,13 +246,60 @@ def pick_page(items):
                              for line in (r"\ColumnStart", *col, r"\ColumnEnd")), r"\PickEnd"]
 
 
+GENERATOR = """// gen.cpp 前面照抄公共环境。参数类型要写 signed，写 int 会被宏换掉，编译不过
+signed main(signed, char** v)
+{
+  mt19937_64 rng(stoll(v[1]));
+  int n = rng() % 5 + 1;
+  cout << n << endl;
+  for (int i = 1; i <= n; ++i) cout << rng() % 9 << ' ';
+}
+"""
+
+
+def script():
+    """赛场脚本逐行排，注释用灰色。返回每行的（缩进、代码、注释、前面是否空行）。"""
+    out, blank = [], False
+    for line in (ROOT / "run.sh").read_text().splitlines():
+        s = line.strip()
+        if s:
+            note = s.startswith("#") and not s.startswith("#!")
+            out.append((len(line) - len(line.lstrip()), "" if note else s, s if note else "", blank))
+        blank = not s
+    return out
+
+
+def onsite_page():
+    """第 3 页：左边是编译运行脚本，右边是赛场上的做法。"""
+    lines = [r"\OnsiteStart", r"\ColumnStart", r"\ColumnHead{编译运行脚本\hfil\normalfont\texttt{run.sh}}\vskip 2pt"]
+    for found in (script(), arrange(GENERATOR)):
+        for i, (indent, text, note, blank) in enumerate(found):
+            lines += [r"\Gap"] * (blank and i > 0) + [row(indent, text, note)]
+        if found[0][1].startswith("#!"):
+            lines.append(r"\ColumnHead{造数据的程序\hfil\normalfont\texttt{gen.cpp}}\vskip 2pt")
+    # 第一节接在左栏脚本下面，其余排在右栏。
+    for k, (title, text) in enumerate(rows(DOCS / "onsite.tsv", 2)):
+        if k == 1:
+            lines += [r"\ColumnEnd", r"\ColumnStart"]
+        lines.append(rf"\ColumnHead{{{title}\hfil}}\vskip 3pt\OnsiteText")
+        for s in re.split(r"(?<!\\)\\n", text):
+            # 命令用等宽字体，两边留空格。
+            pieces = [tex(v.replace(r"\\", "\\")) for v in s.split("`")]
+            pieces[1::2] = [r"\texttt{%s}" % v.replace(" ", r"\ ") for v in pieces[1::2]]
+            if not re.match(r"\d+\. ", s):
+                pieces.insert(0, r"\Dot{}")
+            words = "".join(pieces).replace(r" \texttt", r"\ \texttt").replace("} ", r"}\ ")
+            lines.append(rf"\OnsiteItem{{{words}}}")
+    return [*lines, r"\ColumnEnd", r"\OnsiteEnd"]
+
+
 def manual(items, notes):
     deps = parts()
     refer = References(items)
     fast = sum(is_fast(e) for _, _, e, _ in items)
     count = f"{len(items) - fast} 种算法，{fast} 份优化版"
     lines = [rf"\IndexStart{{{count}}}{{{len(list(EXAMPLES.glob('*.cpp')))}}}", *index(items),
-             r"\IndexEnd", *pick_page(items), r"\renewcommand{\PageEntries}{%"]
+             r"\IndexEnd", *pick_page(items), *onsite_page(), r"\renewcommand{\PageEntries}{%"]
     for i, no, e, _ in items:
         lines.append(rf"\OnPage{{{i}}}{{{no}}}{{{tex(e.title)}}}%")
     lines += ["}", r"\twocolumn", r"\BodySize"]
@@ -408,8 +455,12 @@ def inspect_pdf(pdf, items):
     pages = [p for p in text.split("\f") if p.strip()]
     heads = (i for i, p in enumerate(pages) if items[0][1] in p.lstrip().splitlines()[0])
     start = next(heads, 0)
-    if start != 2:
-        raise ValueError("目录和速查表应各占一页，正文从第 3 页开始")
+    if start != 3:
+        raise ValueError("目录、速查表和赛场流程应各占一页，正文从第 4 页开始")
+    left = subprocess.check_output(["pdftotext", "-raw", "-f", "3", "-l", "3", "-r", "144",
+                                    "-x", "0", "-y", "0", "-W", "595", "-H", "1684", pdf, "-"]).decode()
+    if "".join("".join(r[1:3]) for r in script()).replace(" ", "") not in "".join(left.split()):
+        raise ValueError("PDF 第 3 页的脚本与 run.sh 不符")
     for i, page in enumerate(pages[1:], 2):
         header = "".join(page.lstrip().splitlines()[0].split())
         if "回到目录" not in header or not header.endswith(str(i)):

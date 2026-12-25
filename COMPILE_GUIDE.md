@@ -65,7 +65,7 @@ make check
 make stress TEST=graph_flow ROUNDS=100
 make stress GROUP=graph_vertex_cut SEED=20261224 ROUNDS=1
 make sanitize GROUP=graph_vertex_cut SEED=20261224 SAN_ROUNDS=1
-./run.sh examples/offline_kth.cpp 3s examples/offline_kth/1.in
+./run.sh examples/offline_kth
 ```
 
 失败记录在 `.build/failures/<测试名>.txt`，首行为可从根目录执行的重放命令。随机组会记录组名、种子、主动登记的输入和可用的诊断信息。`CHECK` 失败时还输出通过 `rnd` 生成的随机数。崩溃或超时后可从最后写入的组和种子重放。独立生成器、参考程序及构造校验器的用法见[赛场速查](docs/contest.md#对拍与合作)。

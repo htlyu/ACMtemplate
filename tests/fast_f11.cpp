@@ -1,9 +1,7 @@
 #include "tests/test.hpp"
 #include "algo/misc/argmin_int.hpp"
-#include "algo/misc/fractional.hpp"
 #include "algo/misc/inversions.hpp"
 #include "algo/misc/kth_smallest.hpp"
-#include "algo/misc/merge_intervals.hpp"
 #include "algo/misc/subset_count.hpp"
 #include "algo/misc/ternary_search.hpp"
 #include "algo/tree/boruvka.hpp"
@@ -15,10 +13,8 @@
 namespace fast
 {
 #include "algo/misc/argmin_int_fast.hpp"
-#include "algo/misc/fractional_fast.hpp"
 #include "algo/misc/inversions_fast.hpp"
 #include "algo/misc/kth_smallest_fast.hpp"
-#include "algo/misc/merge_intervals_fast.hpp"
 #include "algo/misc/subset_count_fast.hpp"
 #include "algo/misc/ternary_search_fast.hpp"
 #include "algo/tree/boruvka_fast.hpp"
@@ -97,28 +93,6 @@ void check_array(mt19937_64& rng, int n)
     sort(b.begin() + l, b.begin() + r + 1);
     CHECK(a == b);
   }
-}
-
-void check_ratio(mt19937_64& rng, int n)
-{
-  int k = rnd(rng, 0, 4) ? rnd(rng, 1, n) : n, x = rnd(rng, 0, 1) ? big : 5;
-  int y = rnd(rng, 0, 1) ? big : 3;
-  vector<pair<int, int>> a(n);
-  for (auto& [u, v] : a) u = rnd(rng, -x, x), v = rnd(rng, 1, y);
-  auto p = fast::max_ratio(a, k), q = max_ratio(a, k);
-  CHECK(abs(p - q) <= 1e-12L * max(1.0L, abs(q)));
-}
-
-void check_intervals(mt19937_64& rng, int n)
-{
-  int x = array{10LL, 3 * n + 1, big}[rnd(rng, 0, 2)], type = rnd(rng, 0, 3);
-  int len = rnd(rng, 0, 1) ? 3 : x / max(1LL, n);
-  vector<pair<int, int>> a(n);
-  for (auto& [l, r] : a) l = rnd(rng, -x, x), r = l + rnd(rng, 0, len);
-  if (type == 1) ranges::sort(a);
-  if (type == 2) ranges::sort(a, greater());
-  if (type == 3 && n) a.back() = {-x, x + len};
-  CHECK(fast::merge_intervals(a) == merge_intervals(a));
 }
 
 WeightedGraph weighted(mt19937_64& rng, int n, int l, int r)
@@ -291,7 +265,6 @@ void test()
     CHECK(!fast::count_inversions(none) && !fast::count_inversions(one));
     CHECK(!fast::kth_smallest(one, 1, 0, 0) && !fast::kth_smallest(one, 1, 0, 1));
     CHECK(fast::count_subsets_leq({}, 0) == 1 && fast::count_subsets_leq({0}, -1) == 0);
-    CHECK(fast::merge_intervals({}).empty());
     CHECK(fast::centroid_pairs({}, 5) == 0 &&
           fast::centroid_pairs(WeightedGraph(2), 5) == 0);
     CHECK(fast::boruvka(0, {}) == 0 && fast::boruvka(1, {}) == 0 &&
@@ -343,7 +316,6 @@ void test()
     for (int k = 0; k < 6; ++k) check_array(rng, n), check_pairs(rng, n);
   for (int n : {1000, 4000})
   {
-    check_ratio(rng, n), check_intervals(rng, n);
     check_edges(rng, n), check_hash(rng, n);
   }
   check_array(rng, 100000);
@@ -354,12 +326,6 @@ void test()
          {
            check_array(rng, rnd(rng, 0, 60));
            if (!rnd(rng, 0, 9)) check_array(rng, rnd(rng, 100, 600));
-         });
-  stress("fast_ratio_intervals",
-         [](auto& rng)
-         {
-           check_ratio(rng, rnd(rng, 1, 30));
-           check_intervals(rng, rnd(rng, 0, 30));
          });
   stress("fast_search",
          [](auto& rng)

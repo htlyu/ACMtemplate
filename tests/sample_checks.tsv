@@ -273,10 +273,8 @@ math/square_root_mod	"3 -1"	-
 misc/big_integer	"-700000000000000000000 -14285714285714285714 2 15511210043330985984000000"	-
 misc/dancing_links	"534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n2"	-
 misc/date_weekday	"2 2000 4 10 2"	-
-misc/fractional_fast	"2.2"	-
 misc/inversions_fast	"3"	-
 misc/kth_smallest_fast	"30"	-
-misc/merge_intervals_fast	"1 4\n5 6\n"	-
 misc/simpson	"3.141593"	-
 misc/simulated_annealing	"13"	-
 misc/subset_count_fast	"5"	-

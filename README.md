@@ -4,9 +4,9 @@
 
 SCUTSKY · South China University of Technology
 
-仓库按 10 类收录 284 种算法，其中 100 种另有优化版，共 384 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
+仓库按 10 类收录 284 种算法，其中 98 种另有优化版，共 382 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
 
-不知道用哪个模板时，先查手册的[题面速查表](Algorithm-template.md#按题面查找)，打印版在第 2 页。
+不知道用哪个模板时，先查手册的[题面速查表](Algorithm-template.md#按题面查找)，打印版在第 2 页。上场怎么编译、测样例、查越界和对拍，见打印版第 3 页的赛场流程，脚本是 [run.sh](run.sh)。
 
 有些模板有两份。正常版是课本写法，好懂好改，平时抄它。优化版的文件名多一个 `_fast`，更快或更省内存。两份的函数名、参数和返回值一样，所以同一份程序里只能贴其中一份。例如 `make paste NAME=string/kmp_fast`。手册里优化版紧跟在正常版后面，两份合用一个编号，目录只列一行。
 
@@ -37,7 +37,7 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 | 合用多个算法，自动展开依赖并去重 | `make paste NAME="tree/hld tree/lca_rmq"` |
 | 导出带公共环境和最小调用的可运行程序 | `make demo NAME=string/kmp` |
 | 导出完整例题 | `make submit FILE=examples/offline_kth.cpp` |
-| 本地运行一个样例并检查越界 | `./run.sh examples/offline_kth.cpp 3s examples/offline_kth/1.in` |
+| 查错编译并跑全部样例 | `./run.sh examples/offline_kth` |
 
 [比赛起始文件](template.cpp) 默认单测。需要多测时打开 `cin >> T;`，在 `solve()` 里构造本轮的数据结构。普通整数统一用 `#define int long long`，主函数用 `signed main()`，额外的系统头放在宏之前。按需要选择 `u64`、`i128` 和 `u128`，在可能溢出的运算之前提升类型。
 
@@ -56,16 +56,16 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 | [多项式](Algorithm-template.md#poly) | 20 | 0 | [poly](algo/poly/) | NTT、FFT、求逆、ln、exp、开根、多点求值、插值、线性递推 |
 | [线性代数](Algorithm-template.md#linear_algebra) | 13 | 7 | [linear_algebra](algo/linear_algebra/) | 矩阵、消元、行列式、矩阵树定理、线性基、单纯形 |
 | [计算几何](Algorithm-template.md#geometry) | 14 | 0 | [geometry](algo/geometry/) | 凸包、半平面交、圆、最近点对、三角剖分、三维几何 |
-| [杂项](Algorithm-template.md#misc) | 23 | 7 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
+| [杂项](Algorithm-template.md#misc) | 23 | 5 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
 
 原手册的 229 个代码块逐项对应到[迁移与验证清单](docs/migration.md)，可按旧章节或行号查找合并后的实现、整题及工具。手册的每个条目都链接到相关测试。
 
 ## 验证范围
 
 - `make test` 在空白文件中依次写入公共环境、单份算法和最小主函数。原始头文件和手册片段分别编译运行，另测比赛模板、全库正序包含与逆序导出。[示例校验表](tests/sample_checks.tsv)逐字核对 400 份示例的输出，另外 3 份（计时器、随机数据、调试宏）检查结果条件。例题直接编译单文件版本。
-- [182 个 C++ 测试程序](tests/)含 495 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
+- [182 个 C++ 测试程序](tests/)含 494 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
 - 80 道整题配有 198 组输入输出，12 道使用独立校验器检查构造。还可按题型运行[独立整题对拍](docs/experiments/problems.md)，正式记录合计 98,000 次进程调用。
-- `make print-check` 直接从 PDF 读回公共环境和 384 份代码，分别编译运行，再按依赖组合核对示例。
+- `make print-check` 直接从 PDF 读回公共环境和 382 份代码，分别编译运行，再按依赖组合核对示例。
 - [GitHub Actions](.github/workflows/check.yml) 分开检查竞赛代码、运行安全和文档。完整重放命令与测试范围见[编译指南](COMPILE_GUIDE.md)。
 
 ## 性能与适用范围
