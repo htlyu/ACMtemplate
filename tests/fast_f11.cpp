@@ -1,25 +1,19 @@
 #include "tests/test.hpp"
-#include "algo/misc/argmin_int.hpp"
 #include "algo/misc/inversions.hpp"
 #include "algo/misc/kth_smallest.hpp"
-#include "algo/misc/subset_count.hpp"
 #include "algo/misc/ternary_search.hpp"
 #include "algo/tree/boruvka.hpp"
 #include "algo/tree/centroid_pairs.hpp"
-#include "algo/tree/kruskal_tree.hpp"
 #include "algo/tree/tree_hash.hpp"
 
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/misc/argmin_int_fast.hpp"
 #include "algo/misc/inversions_fast.hpp"
 #include "algo/misc/kth_smallest_fast.hpp"
-#include "algo/misc/subset_count_fast.hpp"
 #include "algo/misc/ternary_search_fast.hpp"
 #include "algo/tree/boruvka_fast.hpp"
 #include "algo/tree/centroid_pairs_fast.hpp"
-#include "algo/tree/kruskal_tree_fast.hpp"
 #include "algo/tree/tree_hash_fast.hpp"
 } // namespace fast
 
@@ -128,59 +122,11 @@ vector<array<int, 3>> edges(mt19937_64& rng, int n, bool permit)
   return e;
 }
 
-// 块对应的原图的点，从小到大。
-vector<int> block(const auto& t, int p)
-{
-  vector<int> a;
-  if (!p) return a;
-  for (int i = t.h.in[p]; i <= t.h.out[p]; ++i)
-    if (t.h.rev[i] <= t.n) a.push_back(t.h.rev[i]);
-  ranges::sort(a);
-  return a;
-}
-
-void check_forest(mt19937_64& rng, const auto& a, const auto& b, vector<int> values)
-{
-  int n = a.n;
-  CHECK(n == b.n && a.h.n == b.h.n && a.h.root == b.h.root && a.vertex == b.vertex);
-  // 编号要连续，父亲的编号段要包住儿子的。
-  for (int u = 1; u <= b.h.n; ++u)
-  {
-    CHECK(b.h.rev[b.h.in[u]] == u);
-    if (u != b.h.root) CHECK(b.h.is_ancestor(b.h.parent[u], u));
-  }
-  for (int q = 0; n && q < 25; ++q)
-  {
-    int u = rnd(rng, 1, n), v = rnd(rng, 1, n), p = a.lca(u, v), r = b.lca(u, v);
-    CHECK(!p == !r && (!p || a.weight[p] == b.weight[r]));
-    int x = values[rnd(rng, 0, ssize(values) - 1)] + rnd(rng, -1, 1);
-    for (bool strict : {false, true})
-    {
-      int p = a.component(u, x, strict), r = b.component(u, x, strict);
-      CHECK(!p == !r && (!p || a.weight[p] == b.weight[r]));
-      CHECK(block(a, p) == block(b, r));
-    }
-  }
-}
-
 void check_edges(mt19937_64& rng, int n)
 {
   auto e = edges(rng, n, rnd(rng, 0, 1));
   if (n <= 12) record_case(n, e);
   CHECK(fast::boruvka(n, e) == boruvka(n, e));
-  bool desc = rnd(rng, 0, 1);
-  vector<int> values{0};
-  for (auto [u, v, w] : e) values.push_back(w);
-  check_forest(rng, KruskalTree(n, e, desc), fast::KruskalTree(n, e, desc), values);
-  // 点权版，邻接表存两个方向。
-  vector<vector<int>> g(n + 1);
-  for (auto [u, v, w] : e) g[u].push_back(v), g[v].push_back(u);
-  values.resize(n + 1);
-  int m = rnd(rng, 0, 1) ? 3 : big;
-  for (int& x : values) x = rnd(rng, -m, m);
-  if (!rnd(rng, 0, 3)) sort(values.begin() + 1, values.end());
-  check_forest(rng, KruskalTree(g, values, desc), fast::KruskalTree(g, values, desc),
-               values);
 }
 
 void check_hash(mt19937_64& rng, int n)
@@ -199,29 +145,6 @@ void check_hash(mt19937_64& rng, int n)
       CHECK(to.emplace(x, y).first->second == y);
       CHECK(back.emplace(y, x).first->second == x);
     }
-}
-
-// 短区间上枚举谷底位置和平底长度，顺便数算了几次 f。
-void check_valleys()
-{
-  for (int n = 1; n <= 40; ++n)
-    for (int x = 0; x < n; ++x)
-      for (int y : {x, x + 1, n - 1})
-      {
-        map<int, int> used;
-        auto f = [&](int i)
-        {
-          CHECK(-7 <= i && i < n - 7 && ++used[i] == 1);
-          i += 7;
-          return i < x ? 100 * (x - i) : max(0LL, i - y);
-        };
-        CHECK(fast::argmin_int(-7, n - 8, f) == x - 7);
-        CHECK(ssize(used) <= 1.45 * log2(n) + 2);
-      }
-  // 区间两端到 1e18，谷底在端点或中间。
-  int m = big * big;
-  for (int x : {-m, -m + 1, -1LL, 0LL, 12345678987654321LL, m - 1, m})
-    CHECK(fast::argmin_int(-m, m, [&](int i) { return abs(i - x); }) == x);
 }
 
 // 实数峰值：峰在端点、峰顶是平的、区间离原点很远、区间只有一点。
@@ -264,27 +187,14 @@ void test()
     vector<int> none, one{7};
     CHECK(!fast::count_inversions(none) && !fast::count_inversions(one));
     CHECK(!fast::kth_smallest(one, 1, 0, 0) && !fast::kth_smallest(one, 1, 0, 1));
-    CHECK(fast::count_subsets_leq({}, 0) == 1 && fast::count_subsets_leq({0}, -1) == 0);
     CHECK(fast::centroid_pairs({}, 5) == 0 &&
           fast::centroid_pairs(WeightedGraph(2), 5) == 0);
     CHECK(fast::boruvka(0, {}) == 0 && fast::boruvka(1, {}) == 0 &&
           !fast::boruvka(2, {}));
     CHECK(fast::TreeHash({}).distinct_subtrees() == vector<int>{0});
     CHECK(fast::TreeHash({{}, {}}).distinct_subtrees() == vector<int>({0, 1}));
-    // 方案数最多的情形：62 个数全相等、全为 0、正负各半。
-    vector<int> a(63, 1);
-    for (int k : {-1, 0, 30, 31, 62})
-      CHECK(fast::count_subsets_leq(a, k) == count_subsets_leq(a, k));
-    a.assign(63, 0);
-    CHECK(fast::count_subsets_leq(a, 0) == 1LL << 62 && !fast::count_subsets_leq(a, -1));
-    for (int i = 1; i <= 62; ++i) a[i] = i % 2 ? big : -big;
-    CHECK(fast::count_subsets_leq(a, 0) == count_subsets_leq(a, 0));
-    // 上界取无穷大或无穷小，全合格或全不合格。
-    a = {0, big, -big, 0, 7, 7, 7};
-    CHECK(fast::count_subsets_leq(a, inf) == 64 && !fast::count_subsets_leq(a, -inf));
   }
   mt19937_64 rng(20261224);
-  check_valleys();
   check_peaks();
   // 抽样只看得到每段正中的数，让这些数特别小或特别大，专骗分界值。
   for (int n : {256, 1000, 2000, 20000})
@@ -300,16 +210,6 @@ void test()
         auto c = a;
         CHECK(fast::kth_smallest(c, 1, n, k) == b[k]);
       }
-    }
-  // 两边元素更多时，子集计数的合并与正常版对拍。
-  for (int m : {5LL, 1000LL, big})
-    for (int k = 0; k < 4; ++k)
-    {
-      vector<int> a(27);
-      for (int& x : a) x = rnd(rng, k % 2 ? -m : 0, m);
-      int s = accumulate(a.begin() + 1, a.end(), 0LL);
-      for (int x : {s / 2, s / 3, s - m})
-        CHECK(fast::count_subsets_leq(a, x) == count_subsets_leq(a, x));
     }
   // 各处换做法的规模：插入排序 48，抽样 128，基数排序 512。
   for (int n : {47, 48, 49, 127, 128, 129, 255, 256, 511, 512, 513, 3000})
@@ -332,29 +232,12 @@ void test()
          {
            int m = rnd(rng, 0, 1) ? 30 : big;
            int l = rnd(rng, -m, m), r = rnd(rng, 0, 1) ? rnd(rng, l, m) : min(m, l + 5);
-           // 谷底是 [x, y]，两侧坡度不同。
-           int x = rnd(rng, -m, m), y = x + rnd(rng, 0, 3), k = rnd(rng, 1, 5);
-           auto f = [&](int i)
-           {
-             CHECK(l <= i && i <= r);
-             return i < x ? k * (x - i) : max(0LL, i - y);
-           };
-           CHECK(fast::argmin_int(l, r, f) == argmin_int(l, r, f));
+           // 峰在 c，两侧坡度不同。
+           int x = rnd(rng, -m, m), k = rnd(rng, 1, 5);
            long double c = x + 0.25L;
            auto g = [&](long double t) { return t < c ? k * (t - c) : c - t; };
            auto a = fast::argmax_real(l, r, g), b = argmax_real(l, r, g);
            CHECK(l <= a && a <= r && abs(a - b) <= 1e-12L * m);
-         });
-  stress("fast_subset",
-         [](auto& rng)
-         {
-           int m = array{3LL, 100LL, big, big * 1000000}[rnd(rng, 0, 3)];
-           int n = rnd(rng, 0, 16), low = rnd(rng, 0, 1) ? -m : 0, sum = 0;
-           vector<int> a(n + 1);
-           for (int i = 1; i <= n; ++i) sum += a[i] = rnd(rng, low, m);
-           record_case(a);
-           for (int k : {-1LL, 0LL, sum, sum - 1, sum / 2, rnd(rng, -m, m), -m * 20})
-             CHECK(fast::count_subsets_leq(a, k) == count_subsets_leq(a, k));
          });
   stress("fast_pairs", [](auto& rng) { check_pairs(rng, rnd(rng, 0, 25)); });
   stress("fast_edges", [](auto& rng) { check_edges(rng, rnd(rng, 0, 14)); });

@@ -7,7 +7,6 @@
 #include "algo/graph/signed_paths.hpp"
 #include "algo/graph/sparse_graph.hpp"
 #include "algo/graph/spfa.hpp"
-#include "algo/graph/topological_sort.hpp"
 
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
@@ -18,8 +17,6 @@ namespace fast
 #include "algo/graph/segment_graph_fast.hpp"
 #include "algo/graph/signed_paths_fast.hpp"
 #include "algo/graph/sparse_graph_fast.hpp"
-#include "algo/graph/spfa_fast.hpp"
-#include "algo/graph/topological_sort_fast.hpp"
 } // namespace fast
 
 // 检查路线合法，返回整棵树的边权和。e[i] 是第 i 条边。
@@ -104,7 +101,6 @@ void test()
            auto want = bellman_ford(n, e, s);
            CHECK(fast::bellman_ford(n, e, s) == want);
            CHECK(spfa(g, s) == want);
-           CHECK(fast::spfa(g, s) == want);
          });
   stress("fast_signed_chain",
          [](auto& rng)
@@ -122,7 +118,7 @@ void test()
            record_case(n, s, e);
            auto want = bellman_ford(n, e, s);
            CHECK(fast::bellman_ford(n, e, s) == want);
-           CHECK(fast::spfa(g, s) == want);
+           CHECK(spfa(g, s) == want);
          });
   stress("fast_difference_constraints",
          [](auto& rng)
@@ -145,40 +141,6 @@ void test()
            record_case(n, base, e);
            CHECK(least_assignment(n, e, base) == fast::least_assignment(n, e, base));
          });
-  stress("fast_topological_sort",
-         [](auto& rng)
-         {
-           int n = rnd(rng, 0, 30), m = n ? rnd(rng, 0, rnd(rng, 0, 1) ? n : 3 * n) : 0;
-           bool wild = !rnd(rng, 0, 3);
-           vector<int> p(n + 1);
-           iota(p.begin(), p.end(), 0LL);
-           if (n) shuffle(p.begin() + 1, p.end(), rng);
-           vector<vector<int>> g(n + 1);
-           for (int i = 0; i < m; ++i)
-           {
-             int u = rnd(rng, 1, n), v = rnd(rng, 1, n);
-             if (!wild && u == v) continue;
-             if (u > v && !(wild && !rnd(rng, 0, 9))) swap(u, v);
-             g[p[u]].push_back(p[v]);
-           }
-           record_case(g);
-           for (int t = 0; t < 4; ++t)
-           {
-             auto a = topological_sort(g, TopologicalOrder(t));
-             auto b = fast::topological_sort(g, fast::TopologicalOrder(t));
-             CHECK(a.has_value() == b.has_value());
-             if (!a) continue;
-             if (t) CHECK(*a == *b);
-             vector<int> pos(n + 1, -1);
-             CHECK(ssize(*b) == n);
-             for (int i = 0; i < n; ++i) pos[(*b)[i]] = i;
-             for (int u = 1; u <= n; ++u)
-             {
-               CHECK(pos[u] >= 0);
-               for (int v : g[u]) CHECK(pos[u] < pos[v]);
-             }
-           }
-         });
   // 点数多一些的图：基数堆的桶会留着空间不还，扫边法会分满 64 块。
   stress("fast_larger",
          [](auto& rng)
@@ -189,7 +151,6 @@ void test()
            int far = rnd(rng, 0, 1) ? n : 10, neg = rnd(rng, 0, 2);
            WeightedGraph g(n + 1), sg(n + 1);
            vector<array<int, 3>> e(1), se, ce;
-           vector<vector<int>> dag(n + 1);
            vector<int> h(n + 1);
            for (int& x : h) x = rnd(rng, 0, top);
            for (int i = 1; i <= m; ++i)
@@ -203,7 +164,6 @@ void test()
              int c = w + h[v] - h[u] - (!neg && !rnd(rng, 0, m / 2) ? top : 0);
              se.push_back({u, v, c});
              sg[u].push_back({v, c});
-             if (u != v) dag[min(u, v)].push_back(max(u, v));
              // 相邻三个编号一组，组内只用 w = 0，可以互相成环。
              if (u > v && u / 3 != v / 3) swap(u, v);
              ce.push_back({u, v, u / 3 == v / 3 ? 0 : w});
@@ -219,12 +179,9 @@ void test()
            {
              auto want = bellman_ford(n, se, t);
              CHECK(want == fast::bellman_ford(n, se, t));
-             CHECK(want == fast::spfa(sg, t));
+             CHECK(want == spfa(sg, t));
            }
            CHECK(least_assignment(n, ce, 1) == fast::least_assignment(n, ce, 1));
-           for (int t = 1; t < 4; ++t)
-             CHECK(topological_sort(dag, TopologicalOrder(t)) ==
-                   fast::topological_sort(dag, fast::TopologicalOrder(t)));
          });
   // 没有点的图。
   CHECK(fast::dijkstra(WeightedGraph(1), 1).order.empty());
@@ -241,8 +198,7 @@ void test()
     }
   }
   CHECK(*fast::bellman_ford(0, {}, 0) == vector<int>{inf});
-  CHECK(*fast::spfa(WeightedGraph(1), 0) == vector<int>{inf});
-  CHECK(fast::topological_sort({}, fast::TopologicalOrder::Early)->empty());
+  CHECK(*spfa(WeightedGraph(1), 0) == vector<int>{inf});
   CHECK(fast::SegmentGraph(0).g.size() == 1);
   CHECK(fast::SparseGraph(0).g.size() == 1);
   // 小规模全部枚举：每个区间恰好盖住 l..r，不多也不少。

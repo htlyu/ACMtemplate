@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/historical_max.hpp"
 #include "algo/data_structure/historical_sum.hpp"
-#include "algo/data_structure/persistent_range_add.hpp"
 #include "algo/data_structure/range_add_tree.hpp"
 #include "algo/data_structure/range_blocks.hpp"
 #include "algo/data_structure/segment_beats.hpp"
@@ -11,7 +10,6 @@ namespace fast
 {
 #include "algo/data_structure/historical_max_fast.hpp"
 #include "algo/data_structure/historical_sum_fast.hpp"
-#include "algo/data_structure/persistent_range_add_fast.hpp"
 #include "algo/data_structure/range_add_tree_fast.hpp"
 #include "algo/data_structure/range_blocks_fast.hpp"
 #include "algo/data_structure/segment_beats_fast.hpp"
@@ -60,7 +58,6 @@ void test()
     fast::HistoricalMax h(a);
     fast::RangeBlocks b(a);
     fast::RangeAddTree t(a);
-    fast::PersistentRangeAdd p(a);
     t.add(1, 0, 5);
     CHECK(t.sum(1, 0) == 0 && t.maximum(1, 0) == -inf && t.max_right(1, 0, 5) == 0);
   }
@@ -203,31 +200,5 @@ void test()
              same(x.query(i, i), y.query(i, i));
              CHECK(x.cap_count(i) == y.cap_count(i));
            }
-         });
-  stress("fast_persistent_range_add",
-         [](auto& rng)
-         {
-           // 不给初值时长度可以到 10⁹，此时加数取小一些。
-           bool huge = !rnd(rng, 0, 3);
-           int n = huge ? rnd(rng, 1, 1000000000) : length(rng);
-           int w = huge ? 1000000 : width(rng), versions = 1;
-           auto a = random_array(rng, huge ? 0 : n, w);
-           bool plain = huge || rnd(rng, 0, 1);
-           record_case(n, plain, a);
-           auto x = plain ? PersistentRangeAdd(n) : PersistentRangeAdd(a);
-           auto y = plain ? fast::PersistentRangeAdd(n) : fast::PersistentRangeAdd(a);
-           for (int q = 0; q < 100; ++q)
-           {
-             auto [l, r] = range(rng, n);
-             int t = rnd(rng, 0, versions - 1), v = rnd(rng, 0, 5) ? rnd(rng, -w, w) : 0;
-             record_case(t, l, r, v);
-             if (rnd(rng, 0, 1))
-             {
-               CHECK(x.add(t, l, r, v) == versions && y.add(t, l, r, v) == versions);
-               ++versions;
-             }
-             else CHECK(x.sum(t, l, r) == y.sum(t, l, r));
-           }
-           for (int t = 0; t < versions; ++t) CHECK(x.sum(t, 1, n) == y.sum(t, 1, n));
          });
 }

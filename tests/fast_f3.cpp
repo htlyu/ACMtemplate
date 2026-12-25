@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/path_distinct.hpp"
 #include "algo/data_structure/tree_mo.hpp"
-#include "algo/tree/cartesian_tree.hpp"
 #include "algo/tree/hld.hpp"
 #include "algo/tree/subtree_modes.hpp"
 #include "algo/tree/virtual_cut.hpp"
@@ -12,7 +11,6 @@ namespace fast
 {
 #include "algo/data_structure/path_distinct_fast.hpp"
 #include "algo/data_structure/tree_mo_fast.hpp"
-#include "algo/tree/cartesian_tree_fast.hpp"
 #include "algo/tree/hld_fast.hpp"
 #include "algo/tree/subtree_modes_fast.hpp"
 #include "algo/tree/virtual_cut_fast.hpp"
@@ -176,20 +174,6 @@ void test_virtual(mt19937_64& rng)
   CHECK(virtual_cut(a, cost, keys) == fast::virtual_cut(b, cost, keys));
 }
 
-void test_cartesian(mt19937_64& rng)
-{
-  int n = rnd(rng, 0, 40), lim = array{0, 3, 1000000000}[rnd(rng, 0, 2)];
-  vector<int> a(n + 1);
-  for (int& x : a) x = rnd(rng, -lim, lim);
-  int kind = rnd(rng, 0, 3);
-  if (kind == 1) sort(a.begin() + 1, a.end());
-  if (kind == 2) sort(a.begin() + 1, a.end(), greater{});
-  record_case(a);
-  CartesianTree s(a);
-  fast::CartesianTree t(a);
-  CHECK(s.root == t.root && s.left == t.left && s.right == t.right);
-}
-
 void test()
 {
   // 没有点的树，和正常版一样都能建。
@@ -200,7 +184,6 @@ void test()
   CHECK(fast::virtual_cut(empty, {}, {}) == 0);
   CHECK(fast::path_distinct(empty, {0}, {}).empty());
   CHECK(fast::subtree_modes(empty, {0}) == subtree_modes(none, {0}));
-  CHECK(fast::CartesianTree(vector<int>{}).root == 0);
   // 两条 10⁹ 的边都要断，总和超过 32 位。
   fast::Hld star({{}, {2, 3}, {1}, {1}});
   CHECK(fast::virtual_cut(star, {0, 0, 1000000000, 1000000000}, {3, 2}) == 2000000000);
@@ -247,5 +230,4 @@ void test()
   stress("fast_tree_mo", test_mo);
   stress("fast_subtree_modes", test_modes);
   stress("fast_virtual", test_virtual);
-  stress("fast_cartesian_tree", test_cartesian);
 }

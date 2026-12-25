@@ -2,8 +2,6 @@
 #include "algo/graph/bipartite_coloring.hpp"
 #include "algo/graph/block_cut_paths.hpp"
 #include "algo/graph/cactus.hpp"
-#include "algo/graph/euler_path.hpp"
-#include "algo/graph/lowlink.hpp"
 #include "algo/graph/min_cycle.hpp"
 #include "algo/graph/triangles.hpp"
 
@@ -13,8 +11,6 @@ namespace fast
 #include "algo/graph/bipartite_coloring_fast.hpp"
 #include "algo/graph/block_cut_paths_fast.hpp"
 #include "algo/graph/cactus_fast.hpp"
-#include "algo/graph/euler_path_fast.hpp"
-#include "algo/graph/lowlink_fast.hpp"
 #include "algo/graph/min_cycle_fast.hpp"
 #include "algo/graph/triangles_fast.hpp"
 } // namespace fast
@@ -68,25 +64,6 @@ void test_bipartite(mt19937_64& rng)
   }
   record_case(n, e);
   CHECK(fast::bipartite_coloring(n, e) == bipartite_coloring(n, e));
-}
-
-void test_lowlink(mt19937_64& rng)
-{
-  int n = size(rng, 0);
-  auto e = graph(rng, n, rnd(rng, 0, 2 * n));
-  record_case(n, e);
-  Lowlink a(n, e);
-  fast::Lowlink b(n, e);
-  CHECK(a.count == b.count && a.component == b.component && a.roots == b.roots);
-  CHECK(a.bridge == b.bridge && a.cut == b.cut && a.orientation == b.orientation);
-  CHECK(a.blocks == b.blocks);
-  for (bool join : {false, true})
-  {
-    auto x = a.block_tree(join), y = b.block_tree(join);
-    for (auto* g : {&x, &y})
-      for (auto& row : *g) ranges::sort(row);
-    CHECK(x == y);
-  }
 }
 
 void test_block_cut(mt19937_64& rng)
@@ -147,48 +124,6 @@ void test_cactus(mt19937_64& rng)
   }
 }
 
-void test_euler(mt19937_64& rng)
-{
-  int n = size(rng, 0), m = n ? rnd(rng, 0, 2 * n) : 0;
-  bool directed = rnd(rng, 0, 1), circuit = rnd(rng, 0, 1);
-  vector<array<int, 2>> e;
-  if (rnd(rng, 0, 3))
-  {
-    // 随机走一趟，保证路径有解。再偶尔改掉一条边。
-    int u = n ? rnd(rng, 1, n) : 0, s = u;
-    for (int i = 1; i <= m; ++i)
-    {
-      int v = i == m && circuit ? s : rnd(rng, 1, n);
-      e.push_back({u, v});
-      if (!directed && rnd(rng, 0, 1)) swap(e.back()[0], e.back()[1]);
-      u = v;
-    }
-    if (m && !rnd(rng, 0, 3)) e[rnd(rng, 0, m - 1)][0] = rnd(rng, 1, n);
-    shuffle(e.begin(), e.end(), rng);
-  }
-  else e = graph(rng, n, m);
-  m = e.size();
-  record_case(n, e, directed, circuit);
-  auto a = euler_path(n, e, directed, circuit);
-  auto b = fast::euler_path(n, e, directed, circuit);
-  CHECK(!a == !b);
-  if (!b) return;
-  // 走法不唯一，直接检查合法性。
-  CHECK(ssize(b->edges) == m && b->vertices.size() == a->vertices.size());
-  if (!m) CHECK(b->vertices == a->vertices);
-  vector<char> used(m + 1);
-  for (int i = 0; i < m; ++i)
-  {
-    int x = b->edges[i], k = abs(x);
-    CHECK(1 <= k && k <= m && !used[k] && (x > 0 || !directed));
-    used[k] = true;
-    auto [u, v] = e[k - 1];
-    if (x < 0) swap(u, v);
-    CHECK(b->vertices[i] == u && b->vertices[i + 1] == v);
-  }
-  if (m && circuit) CHECK(b->vertices[0] == b->vertices[m]);
-}
-
 void test_cycle(mt19937_64& rng)
 {
   int n = rnd(rng, 0, 9) ? rnd(rng, 0, 9) : rnd(rng, 0, 40);
@@ -221,10 +156,8 @@ void test()
   // 3 号点单独一块，走不到。
   CHECK(fast::Cactus(3, {{1, 2, 5}}).distance(1, 3) == inf);
   stress("fast_bipartite_coloring", test_bipartite);
-  stress("fast_lowlink", test_lowlink);
   stress("fast_block_cut_paths", test_block_cut);
   stress("fast_cactus", test_cactus);
-  stress("fast_euler_path", test_euler);
   stress("fast_min_cycle", test_cycle);
   stress("fast_triangles", test_triangles);
 }

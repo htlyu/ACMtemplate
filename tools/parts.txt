@@ -55,17 +55,11 @@ tree/subtree_modes tree/hld
 tree/virtual_cut tree/hld
 tree/virtual_tree tree/hld
 data_structure/box_sum_fast data_structure/scan_axes
-data_structure/distinct_with_updates_fast data_structure/mo_updates_fast
-data_structure/mo_fast data_structure/mo_order_fast
 data_structure/offline_connectivity_fast data_structure/rollback_dsu_fast
 data_structure/offline_rectangle_sum_fast data_structure/radix_sort
 data_structure/path_distinct_fast data_structure/tree_mo_fast data_structure/ranks
 data_structure/rectangle_sum_fast data_structure/scan_axes
-data_structure/rollback_mo_fast data_structure/mo_order_fast
-data_structure/sliding_window_2d_fast data_structure/sliding_window_fast
 data_structure/tree_mo_fast tree/hld_fast data_structure/mo_order_fast
-dp/knapsack_bounded_fast dp/knapsack
-dp/knapsack_group_fast dp/knapsack_relax
 dp/top_k_penalty_fast data_structure/radix_sort
 geometry/angle_sweep geometry/point
 geometry/circle geometry/point
@@ -87,13 +81,10 @@ graph/k_shortest_paths graph/dijkstra
 graph/layered_paths_fast graph/weighted_arc graph/radix_heap
 graph/segment_graph_fast graph/weighted_arc
 graph/sparse_graph_fast graph/weighted_arc
-graph/spfa_fast graph/weighted_arc
 graph/steiner_tree graph/weighted_graph
-linear_algebra/gauss_fast linear_algebra/solution
 linear_algebra/gauss_mod linear_algebra/solution math/exgcd
 linear_algebra/matrix_inverse math/exgcd
 linear_algebra/matrix_tree linear_algebra/determinant
-linear_algebra/xor_gauss_fast linear_algebra/solution
 math/crt_fast math/exgcd_fast
 math/dirichlet_sieve math/sieve
 math/lucas math/exgcd

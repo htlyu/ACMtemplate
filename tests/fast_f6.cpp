@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/frequency_forest.hpp"
 #include "algo/data_structure/li_chao.hpp"
-#include "algo/data_structure/next_greater.hpp"
 #include "algo/data_structure/offline_connectivity.hpp"
 #include "algo/data_structure/range_knapsack.hpp"
 #include "algo/data_structure/rollback_dsu.hpp"
@@ -15,12 +14,9 @@ namespace fast
 {
 #include "algo/data_structure/frequency_forest_fast.hpp"
 #include "algo/data_structure/li_chao_fast.hpp"
-#include "algo/data_structure/next_greater_fast.hpp"
 #include "algo/data_structure/offline_connectivity_fast.hpp"
 #include "algo/data_structure/range_knapsack_fast.hpp"
 #include "algo/data_structure/rollback_dsu_fast.hpp"
-#include "algo/data_structure/sliding_window_2d_fast.hpp"
-#include "algo/data_structure/sliding_window_fast.hpp"
 #include "algo/data_structure/sparse_table_2d_fast.hpp"
 #include "algo/data_structure/sparse_table_fast.hpp"
 } // namespace fast
@@ -28,9 +24,7 @@ namespace fast
 // 滑窗求最小还是最大必须写明，不写 minimum 应当编译不过。
 template <class T>
 concept OmitMinimum = requires(T a, vector<T> b) { window_extreme(a, 1); } ||
-                      requires(T a, vector<T> b) { window_extreme_2d(b, 1, 1); } ||
-                      requires(T a, vector<T> b) { fast::window_extreme(a, 1); } ||
-                      requires(T a, vector<T> b) { fast::window_extreme_2d(b, 1, 1); };
+                      requires(T a, vector<T> b) { window_extreme_2d(b, 1, 1); };
 static_assert(!OmitMinimum<vector<int>>);
 
 // 长为 n+1 的数组，第 0 项占位。值域有时很小，重复值就多。
@@ -238,10 +232,6 @@ void knapsack_limit()
 void edges()
 {
   // 没有数、没有询问、窗口比数组长一格。
-  CHECK(fast::next_greater({}).empty() && fast::next_greater({0}) == vector{0LL});
-  CHECK(fast::dominate_range({}).empty() && fast::dominate_range({0}).size() == 1);
-  CHECK(fast::window_extreme({0}, 1, true) == window_extreme({0}, 1, true));
-  CHECK(fast::window_extreme({0, 7, 8}, 3, true) == window_extreme({0, 7, 8}, 3, true));
   CHECK(fast::range_knapsack({{}}, {}).empty());
   fast::OfflineConnectivity none(3, 0);
   none.run([](int, const auto&) { CHECK(false); });
@@ -348,34 +338,6 @@ void test()
            fast::LiChao<> d(lo, hi, low);
            envelope(rng, c, d, lo, hi, 20, part);
          });
-  stress("fast_next_greater",
-         [](auto& rng)
-         {
-           auto a = values(rng, rnd(rng, 0, 40));
-           record_case(a);
-           CHECK(fast::next_greater(a) == next_greater(a));
-           CHECK(fast::dominate_range(a) == dominate_range(a));
-         });
-  stress("fast_sliding_window",
-         [](auto& rng)
-         {
-           int n = rnd(rng, 1, 40), k = rnd(rng, 1, rnd(rng, 0, 1) ? n : min(n, 4LL));
-           auto a = values(rng, n);
-           record_case(a, k);
-           CHECK(fast::window_extreme(a, k, true) == window_extreme(a, k, true));
-           CHECK(fast::window_extreme(a, k, false) == window_extreme(a, k, false));
-         });
-  stress("fast_sliding_window_2d",
-         [](auto& rng)
-         {
-           int n = rnd(rng, 1, 12), m = rnd(rng, 1, 12);
-           int h = rnd(rng, 1, n), w = rnd(rng, 1, m);
-           bool low = rnd(rng, 0, 1);
-           auto a = grid(rng, n, m);
-           record_case(a, h, w, low);
-           CHECK(fast::window_extreme_2d(a, h, w, low) ==
-                 window_extreme_2d(a, h, w, low));
-         });
   stress("fast_sparse_table",
          [](auto& rng)
          {
@@ -432,12 +394,9 @@ void test()
              int x = rnd(rng, 0, 1) ? rnd(rng, l, r) : rnd(rng, -w, w);
              CHECK(a.query(x) == b.query(x));
            }
-           int n = rnd(rng, 100, 300), k = rnd(rng, 1, n);
-           auto v = values(rng, n);
-           CHECK(fast::window_extreme(v, k, low) == window_extreme(v, k, low));
-           CHECK(fast::next_greater(v) == next_greater(v));
 
            // 体积为 0、装不下的物品都有，询问长短不一。
+           int n = rnd(rng, 100, 300);
            int c = rnd(rng, 1, 60), big = rnd(rng, 0, 1) ? 1000 : 1000000000;
            vector<pair<int, int>> item(n + 1);
            for (auto& [x, y] : item)

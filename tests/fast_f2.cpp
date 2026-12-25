@@ -1,9 +1,6 @@
 #include "tests/test.hpp"
-#include "algo/data_structure/distinct_with_updates.hpp"
-#include "algo/data_structure/mo.hpp"
 #include "algo/data_structure/mo_frequency.hpp"
 #include "algo/data_structure/mo_order.hpp"
-#include "algo/data_structure/mo_updates.hpp"
 #include "algo/data_structure/range_mode.hpp"
 #include "algo/data_structure/ranks.hpp"
 #include "algo/data_structure/rollback_mo.hpp"
@@ -11,13 +8,9 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/data_structure/distinct_with_updates_fast.hpp"
-#include "algo/data_structure/mo_fast.hpp"
 #include "algo/data_structure/mo_frequency_fast.hpp"
 #include "algo/data_structure/mo_order_fast.hpp"
-#include "algo/data_structure/mo_updates_fast.hpp"
 #include "algo/data_structure/range_mode_fast.hpp"
-#include "algo/data_structure/rollback_mo_fast.hpp"
 } // namespace fast
 
 using Queries = vector<pair<int, int>>;
@@ -49,69 +42,8 @@ Queries ranges_of(mt19937_64& rng, int n, int m)
   return q;
 }
 
-// 统计量只看区间里的位置，并检查没有重复加入、也没有删掉不存在的位置。
-vector<int> run_mo(auto run, int n, const Queries& q)
-{
-  vector<char> in(n + 1);
-  int sum = 0;
-  auto add = [&](int i)
-  {
-    CHECK(!in[i]);
-    in[i] = 1, sum += i * i;
-  };
-  auto del = [&](int i)
-  {
-    CHECK(in[i]);
-    in[i] = 0, sum -= i * i;
-  };
-  return run(n, q, add, del, [&](int i) { return sum * 1000 + i; });
-}
-vector<int> run_rollback(auto run, int n, const Queries& q)
-{
-  vector<int> st;
-  auto add = [&](int i, int cur)
-  {
-    st.push_back(i);
-    return cur + i * i;
-  };
-  auto undo = [&](int i)
-  {
-    CHECK(!st.empty() && st.back() == i);
-    st.pop_back();
-  };
-  auto ans = run(n, q, 0LL, add, undo);
-  CHECK(st.empty());
-  return ans;
-}
-vector<int> run_updates(auto run, const vector<int>& a, const vector<array<int, 3>>& ops)
-{
-  // 相等的数对个数，任何时候都不能删出负的个数。
-  map<int, int> cnt;
-  int s = 0;
-  auto add = [&](int v) { s += cnt[v]++; };
-  auto del = [&](int v)
-  {
-    s -= --cnt[v];
-    CHECK(cnt[v] >= 0);
-  };
-  return run(a, ops, add, del, [&] { return s; });
-}
-
 void test()
 {
-  auto mo_old = [](auto&&... x) { return mo(x...); };
-  auto mo_new = [](auto&&... x) { return fast::mo(x...); };
-  auto roll_old = [](auto&&... x) { return rollback_mo(x...); };
-  auto roll_new = [](auto&&... x) { return fast::rollback_mo(x...); };
-  auto upd_old = [](auto&&... x) { return mo_updates(x...); };
-  auto upd_new = [](auto&&... x) { return fast::mo_updates(x...); };
-
-  // 空数组、没有询问。
-  CHECK(run_mo(mo_new, 0, {}).empty() && run_mo(mo_new, 9, {}).empty());
-  CHECK(run_rollback(roll_new, 0, {}).empty() && run_rollback(roll_new, 9, {}).empty());
-  CHECK(run_updates(upd_new, {0}, {}).empty());
-  CHECK(run_updates(upd_new, {0, 1}, {{'R', 1, 5}}).empty());
-  CHECK(fast::distinct_with_updates({0}, {}).empty());
   CHECK(fast::mode_frequency({}, {}).empty() && fast::mode_frequency({0}, {}).empty());
 
   stress("fast_mo_order",
@@ -126,7 +58,7 @@ void test()
              auto [b, head, next] = mo_order(n, m, key, roll);
              auto [c, first, after] = fast::mo_order(n, m, key, roll);
              CHECK(b == c && head.size() == first.size() && after.size() == next.size());
-             // 普通莫队的优化版只按宽为 w 的桶排，同桶内次序不限。
+             // 不要求 roll 时，优化版只按宽为 w 的桶排，同桶内次序不限。
              int w = roll ? 1 : (int)bit_floor(u64(n / (m + 1))) * 2;
              w = max<int>(w, 1);
              vector<char> done(m);
@@ -148,33 +80,6 @@ void test()
                CHECK(x == y);
              }
            }
-         });
-  stress("fast_mo",
-         [&](auto& rng)
-         {
-           int n = rnd(rng, 0, 100);
-           auto q = ranges_of(rng, n, rnd(rng, 0, rnd(rng, 0, 1) ? 5 : 100));
-           auto a = values(rng, n);
-           record_case(a, q);
-           CHECK(run_mo(mo_new, n, q) == run_mo(mo_old, n, q));
-           CHECK(run_rollback(roll_new, n, q) == run_rollback(roll_old, n, q));
-         });
-  stress("fast_mo_updates",
-         [&](auto& rng)
-         {
-           int n = rnd(rng, 1, 60), m = rnd(rng, 0, 100), p = rnd(rng, 0, 4);
-           auto a = values(rng, n), v = values(rng, m);
-           vector<array<int, 3>> ops;
-           for (int i = 1; i <= m; ++i)
-           {
-             int l = rnd(rng, 1, n), r = rnd(rng, l, n);
-             if (rnd(rng, 0, 3) < p) ops.push_back({'Q', l, r});
-             // 修改用什么字母都行。
-             else ops.push_back({"RCM"[i % 3], l, rnd(rng, 0, 1) ? v[i] : a[r]});
-           }
-           record_case(a, ops);
-           CHECK(run_updates(upd_new, a, ops) == run_updates(upd_old, a, ops));
-           CHECK(fast::distinct_with_updates(a, ops) == distinct_with_updates(a, ops));
          });
   stress("fast_mode",
          [&](auto& rng)
@@ -214,16 +119,7 @@ void test()
         vector<int> a(n + 1);
         for (int i = 1; i <= n; ++i) a[i] = rnd(rng, -k, k);
         Queries q(1000);
-        vector<array<int, 3>> ops;
-        for (auto& [l, r] : q)
-        {
-          l = rnd(rng, 1, n), r = rnd(rng, l, n);
-          ops.push_back({'Q', l, r});
-          ops.push_back({'R', rnd(rng, 1, n), rnd(rng, -k, k)});
-        }
-        CHECK(run_mo(mo_new, n, q) == run_mo(mo_old, n, q));
-        CHECK(run_rollback(roll_new, n, q) == run_rollback(roll_old, n, q));
-        CHECK(fast::distinct_with_updates(a, ops) == distinct_with_updates(a, ops));
+        for (auto& [l, r] : q) l = rnd(rng, 1, n), r = rnd(rng, l, n);
         CHECK(fast::mode_frequency(a, q) == mode_frequency(a, q));
         RangeMode x(a);
         fast::RangeMode y(a);
@@ -238,14 +134,12 @@ void test()
         vector<int> a(n + 1, gap);
         for (int i = 1, x = code; i <= n; ++i, x /= 3) a[i] = (x % 3 - 1) * gap;
         Queries q;
-        vector<array<int, 3>> ops;
-        vector<int> times, kinds;
+        vector<int> times;
         fast::RangeMode mode(a);
         for (int l = 1; l <= n; ++l)
           for (int r = l; r <= n; ++r)
           {
             q.emplace_back(l, r);
-            ops.push_back({'Q', l, r});
             map<int, int> cnt;
             int best = 0, who = 0;
             for (int i = l; i <= r; ++i) ++cnt[a[i]];
@@ -253,10 +147,8 @@ void test()
               if (c > best) best = c, who = x;
             CHECK(mode.query(l, r) == who);
             times.push_back(best);
-            kinds.push_back(cnt.size());
           }
         CHECK(fast::mode_frequency(a, q) == times);
-        CHECK(fast::distinct_with_updates(a, ops) == kinds);
       }
   // 最大值减最小值恰在 n 的两侧，正好换离散化的办法。
   for (int n : {2, 3, 30, 200})
@@ -314,16 +206,12 @@ void test()
            fast::RangeMode y(a);
            for (auto [l, r] : q) CHECK(x.query(l, r) == y.query(l, r));
            // 答案不是整数：最多的次数，以及达到它的最小值。
-           auto solve = [&](auto run)
-           {
-             map<int, int> cnt;
-             auto add = [&](int i, pair<int, int> cur)
-             { return max(cur, pair{++cnt[a[i]], -a[i]}); };
-             return run(n, q, pair<int, int>{}, add, [&](int i) { --cnt[a[i]]; });
-           };
-           auto ans = solve(roll_new);
+           map<int, int> cnt;
+           auto add = [&](int i, pair<int, int> cur)
+           { return max(cur, pair{++cnt[a[i]], -a[i]}); };
+           auto ans =
+               rollback_mo(n, q, pair<int, int>{}, add, [&](int i) { --cnt[a[i]]; });
            for (int i = 0; i < ssize(q); ++i)
              CHECK(-ans[i].second == x.query(q[i].first, q[i].second));
-           CHECK(ans == solve(roll_old));
          });
 }

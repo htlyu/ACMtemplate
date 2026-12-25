@@ -4,7 +4,7 @@
 
 SCUTSKY · South China University of Technology
 
-仓库按 10 类收录 284 种算法，其中 98 种另有优化版，共 382 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
+仓库按 10 类收录 284 种算法，其中 72 种另有优化版，共 356 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
 
 不知道用哪个模板时，先查手册的[题面速查表](Algorithm-template.md#按题面查找)，打印版在第 2 页。上场怎么编译、测样例、查越界和对拍，见打印版第 3 页的赛场流程，脚本是 [run.sh](run.sh)。
 
@@ -47,25 +47,25 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 
 | 手册 | 算法 | 优化版 | 源码 | 常用内容 |
 |---|---:|---:|---|---|
-| [数据结构](Algorithm-template.md#data_structure) | 71 | 35 | [data_structure](algo/data_structure/) | RMQ、树状数组、线段树、可持久化结构、平衡树、动态树、莫队、数点 |
-| [树](Algorithm-template.md#tree) | 17 | 9 | [tree](algo/tree/) | 重链剖分、LCA、直径、最小生成树、点分治、虚树、树上差分 |
-| [图论](Algorithm-template.md#graph) | 58 | 15 | [graph](algo/graph/) | 最短路、连通性、2-SAT、支配树、匹配、网络流、上下界 |
-| [字符串](Algorithm-template.md#string) | 31 | 12 | [string](algo/string/) | KMP、Trie、AC 自动机、后缀数组、SAM、回文树、Lyndon |
-| [动态规划](Algorithm-template.md#dp) | 20 | 10 | [dp](algo/dp/) | 背包、数位、区间、状压、换根、斜率优化、决策单调性 |
-| [数论](Algorithm-template.md#math) | 17 | 5 | [math](algo/math/) | 筛法、莫比乌斯、杜教筛、组合数、CRT、BSGS、原根、分解质因数 |
+| [数据结构](Algorithm-template.md#data_structure) | 71 | 26 | [data_structure](algo/data_structure/) | RMQ、树状数组、线段树、可持久化结构、平衡树、动态树、莫队、数点 |
+| [树](Algorithm-template.md#tree) | 17 | 7 | [tree](algo/tree/) | 重链剖分、LCA、直径、最小生成树、点分治、虚树、树上差分 |
+| [图论](Algorithm-template.md#graph) | 58 | 11 | [graph](algo/graph/) | 最短路、连通性、2-SAT、支配树、匹配、网络流、上下界 |
+| [字符串](Algorithm-template.md#string) | 31 | 10 | [string](algo/string/) | KMP、Trie、AC 自动机、后缀数组、SAM、回文树、Lyndon |
+| [动态规划](Algorithm-template.md#dp) | 20 | 6 | [dp](algo/dp/) | 背包、数位、区间、状压、换根、斜率优化、决策单调性 |
+| [数论](Algorithm-template.md#math) | 17 | 4 | [math](algo/math/) | 筛法、莫比乌斯、杜教筛、组合数、CRT、BSGS、原根、分解质因数 |
 | [多项式](Algorithm-template.md#poly) | 20 | 0 | [poly](algo/poly/) | NTT、FFT、求逆、ln、exp、开根、多点求值、插值、线性递推 |
-| [线性代数](Algorithm-template.md#linear_algebra) | 13 | 7 | [linear_algebra](algo/linear_algebra/) | 矩阵、消元、行列式、矩阵树定理、线性基、单纯形 |
+| [线性代数](Algorithm-template.md#linear_algebra) | 13 | 5 | [linear_algebra](algo/linear_algebra/) | 矩阵、消元、行列式、矩阵树定理、线性基、单纯形 |
 | [计算几何](Algorithm-template.md#geometry) | 14 | 0 | [geometry](algo/geometry/) | 凸包、半平面交、圆、最近点对、三角剖分、三维几何 |
-| [杂项](Algorithm-template.md#misc) | 23 | 5 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
+| [杂项](Algorithm-template.md#misc) | 23 | 3 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
 
 原手册的 229 个代码块逐项对应到[迁移与验证清单](docs/migration.md)，可按旧章节或行号查找合并后的实现、整题及工具。手册的每个条目都链接到相关测试。
 
 ## 验证范围
 
 - `make test` 在空白文件中依次写入公共环境、单份算法和最小主函数。原始头文件和手册片段分别编译运行，另测比赛模板、全库正序包含与逆序导出。[示例校验表](tests/sample_checks.tsv)逐字核对 400 份示例的输出，另外 3 份（计时器、随机数据、调试宏）检查结果条件。例题直接编译单文件版本。
-- [182 个 C++ 测试程序](tests/)含 494 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
+- [181 个 C++ 测试程序](tests/)含 475 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
 - 80 道整题配有 198 组输入输出，12 道使用独立校验器检查构造。还可按题型运行[独立整题对拍](docs/experiments/problems.md)，正式记录合计 98,000 次进程调用。
-- `make print-check` 直接从 PDF 读回公共环境和 382 份代码，分别编译运行，再按依赖组合核对示例。
+- `make print-check` 直接从 PDF 读回公共环境和 356 份代码，分别编译运行，再按依赖组合核对示例。
 - [GitHub Actions](.github/workflows/check.yml) 分开检查竞赛代码、运行安全和文档。完整重放命令与测试范围见[编译指南](COMPILE_GUIDE.md)。
 
 ## 性能与适用范围

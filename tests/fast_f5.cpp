@@ -1,6 +1,5 @@
 #include "tests/test.hpp"
 #include "algo/data_structure/link_cut_tree.hpp"
-#include "algo/data_structure/ordered_treap.hpp"
 #include "algo/data_structure/sequence_treap.hpp"
 #include "algo/data_structure/splay_sequence.hpp"
 
@@ -8,7 +7,6 @@
 namespace fast
 {
 #include "algo/data_structure/link_cut_tree_fast.hpp"
-#include "algo/data_structure/ordered_treap_fast.hpp"
 #include "algo/data_structure/sequence_treap_fast.hpp"
 #include "algo/data_structure/splay_sequence_fast.hpp"
 } // namespace fast
@@ -113,17 +111,6 @@ void test()
     CHECK(s.values() == t.values());
   }
   {
-    // 按从小到大插入，再全部减、只减一部分。
-    int n = 50000;
-    OrderedTreap s(1);
-    fast::OrderedTreap t(2);
-    for (int i = 1; i <= n; ++i) CHECK(s.insert(i) == t.insert(i));
-    for (int c : vector<int>{0, 1, n / 2, n, 7, 3, 1000, 1, 1})
-      s.subtract_ge(c), t.subtract_ge(c);
-    CHECK(s.subtraction_counts() == t.subtraction_counts());
-    for (int i = 1; i <= n; i += 7) CHECK(s.kth(i) == t.kth(i) && s.rank(i) == t.rank(i));
-  }
-  {
     // 整段加 2×10⁵ 次才下传，加的总量乘点数超过 long long。
     constexpr int n = 200000, M = 1000000000, mod = 1000000007;
     fast::SequenceTreap<> t(vector<int>(n + 1), mod, 5);
@@ -169,41 +156,6 @@ void test()
     CHECK(t.lca(1, n / 2) == n / 2 && t.path_size(1, n) == n);
     mt19937_64 rng(3);
     forest(rng, s, t, n, 1000, 0);
-  }
-  {
-    // 大规模有序集合：反复减半会大量交错合并。删空后再减、再插。
-    mt19937_64 rng(11);
-    OrderedTreap s(3);
-    fast::OrderedTreap t(4);
-    for (int turn = 0; turn < 3; ++turn)
-    {
-      int n = turn ? 3000 : 20000;
-      for (int i = 0; i < n; ++i)
-      {
-        int x = (int)(rng() % 1200000001) - 200000000;
-        CHECK(s.insert(x) == t.insert(x));
-      }
-      for (int c = 1000000000; c; c /= 2)
-      {
-        s.subtract_ge(c), t.subtract_ge(c);
-        for (int q = 0; q < 20; ++q)
-        {
-          int k = rng() % n + 1, x = rng() % (2 * c);
-          CHECK(s.kth(k) == t.kth(k) && s.rank(x) == t.rank(x));
-          CHECK(s.predecessor(x) == t.predecessor(x));
-          CHECK(s.successor(x) == t.successor(x));
-        }
-      }
-      CHECK(s.subtraction_counts() == t.subtraction_counts());
-      while (s.size())
-      {
-        int x = *s.kth(rng() % s.size() + 1);
-        CHECK(s.erase(x) && t.erase(x));
-      }
-      CHECK(!t.size() && !t.kth(1) && !t.successor(-5) && !t.predecessor(5));
-      for (int c : {0, 1, 5}) s.subtract_ge(c), t.subtract_ge(c);
-    }
-    CHECK(s.subtraction_counts() == t.subtraction_counts());
   }
   {
     // 从空序列开始一直插到两万项，混合全部操作，最后删空再插。
@@ -308,43 +260,6 @@ void test()
              if (q % 13 == 0) CHECK(s.values() == t.values());
            }
            CHECK(s.values() == t.values());
-         });
-
-  stress("fast_ordered_treap",
-         [](auto& rng)
-         {
-           int V = array{3, 30, 1000, 1000000000}[rnd(rng, 0, 3)];
-           // 有时全是非负数，有时正负都有。
-           int L = rnd(rng, 0, 1) ? 0 : -V;
-           OrderedTreap s(rng());
-           fast::OrderedTreap t(rng());
-           CHECK(!t.kth(1) && !t.erase(0) && t.rank(0) == 1);
-           for (int q = 0; q < 100; ++q)
-           {
-             int op = rnd(rng, 0, 6), x = rnd(rng, L, V);
-             record_case(op, x);
-             if (op <= 2) CHECK(s.insert(x) == t.insert(x));
-             if (op == 3) CHECK(s.erase(x) == t.erase(x));
-             if (op == 4 && s.size())
-             {
-               x = *s.kth(rnd(rng, 1, s.size()));
-               CHECK(s.erase(x) && t.erase(x));
-             }
-             if (op == 5)
-             {
-               int c = rnd(rng, 0, rnd(rng, 0, 1) ? V : V / 10 + 1);
-               record_case(c);
-               s.subtract_ge(c), t.subtract_ge(c);
-             }
-             CHECK(s.size() == t.size() && s.rank(x) == t.rank(x));
-             CHECK(s.predecessor(x) == t.predecessor(x));
-             CHECK(s.successor(x) == t.successor(x));
-             int k = rnd(rng, -1, s.size() + 2);
-             CHECK(s.kth(k) == t.kth(k));
-             if (q % 20 == 0) CHECK(s.subtraction_counts() == t.subtraction_counts());
-           }
-           CHECK(s.subtraction_counts() == t.subtraction_counts());
-           for (int k = 1; k <= s.size(); ++k) CHECK(s.kth(k) == t.kth(k));
          });
 
   stress("fast_sequence_treap",

@@ -1,28 +1,20 @@
 #include "tests/test.hpp"
 #include "algo/dp/dynamic_independent_set.hpp"
-#include "algo/dp/knapsack_bounded.hpp"
-#include "algo/dp/knapsack_group.hpp"
 #include "algo/dp/lower_hull.hpp"
 #include "algo/dp/monotone_dp.hpp"
 #include "algo/dp/partition_cost.hpp"
-#include "algo/dp/reroot_distances.hpp"
 #include "algo/dp/top_k_penalty.hpp"
 #include "algo/dp/tree_knapsack.hpp"
-#include "algo/dp/unicyclic.hpp"
 
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
 #include "algo/dp/dynamic_independent_set_fast.hpp"
-#include "algo/dp/knapsack_bounded_fast.hpp"
-#include "algo/dp/knapsack_group_fast.hpp"
 #include "algo/dp/lower_hull_fast.hpp"
 #include "algo/dp/monotone_dp_fast.hpp"
 #include "algo/dp/partition_cost_fast.hpp"
-#include "algo/dp/reroot_distances_fast.hpp"
 #include "algo/dp/top_k_penalty_fast.hpp"
 #include "algo/dp/tree_knapsack_fast.hpp"
-#include "algo/dp/unicyclic_fast.hpp"
 } // namespace fast
 
 const int H = 1e9;
@@ -68,9 +60,7 @@ void test()
   // 空树、空输入。
   vector<vector<int>> empty(1);
   CHECK(fast::DynamicIndependentSet(empty, {0}).best() == 0);
-  CHECK(fast::reroot_distances(empty) == reroot_distances(empty));
   CHECK(fast::tree_knapsack(empty, {0}, 3) == tree_knapsack(empty, {0}, 3));
-  CHECK(fast::Unicyclic(empty).independent_set({0}) == 0);
   check_top({});
   CHECK(fast::min_partition_cost({5}) == 0);
   // 禁止的组填 inf，无解时返回 inf。
@@ -96,46 +86,7 @@ void test()
            }
          });
 
-  stress("fast_knapsack",
-         [](auto& rng)
-         {
-           int c = rnd(rng, 0, 120);
-           vector<int> a(c + 1, rnd(rng, 0, 1) ? -inf : 0);
-           a[0] = 0;
-           auto b = a;
-           for (int t = 0; t < 12; ++t)
-           {
-             int v = rnd(rng, 1, rnd(rng, 0, 1) ? 5 : c + 2);
-             int w = value(rng), s = rnd(rng, 0, rnd(rng, 0, 1) ? 4 : c + 2);
-             record_case(c, v, w, s);
-             knapsack_bounded(a, v, w, s), fast::knapsack_bounded(b, v, w, s);
-             CHECK(a == b);
-             vector<pair<int, int>> items(rnd(rng, 0, 4));
-             for (auto& [x, y] : items) x = rnd(rng, 0, c + 2), y = value(rng);
-             record_case(items);
-             knapsack_group(a, items), fast::knapsack_group(b, items);
-             CHECK(a == b);
-           }
-         });
-  // 分组背包按 1024 分块，容量取在块边界两侧。
   mt19937_64 rng(7);
-  for (int n : {1, 1023, 1024, 1025, 2047, 2048, 2049, 5000})
-    for (int fill : {0LL, -inf})
-    {
-      vector<int> a(n, fill);
-      a[0] = 0;
-      auto b = a;
-      for (int t = 0; t < 6; ++t)
-      {
-        vector<pair<int, int>> items(6);
-        for (auto& [x, y] : items) x = rnd(rng, 0, t & 1 ? n : 9), y = value(rng);
-        knapsack_group(a, items), fast::knapsack_group(b, items);
-        CHECK(a == b);
-        int v = rnd(rng, 1, 40), w = value(rng), s = rnd(rng, 0, 60);
-        knapsack_bounded(a, v, w, s), fast::knapsack_bounded(b, v, w, s);
-        CHECK(a == b);
-      }
-    }
 
   stress("fast_lower_hull",
          [](auto& rng)
@@ -214,8 +165,6 @@ void test()
            auto w = values(rng, n + 1);
            int root = rnd(rng, 1, n), k = rnd(rng, 0, rnd(rng, 0, 1) ? 4 : n + 2);
            record_case(g, w, k, root);
-           CHECK(fast::reroot_distances(g) == reroot_distances(g));
-           CHECK(fast::reroot_distances(g, w) == reroot_distances(g, w));
            CHECK(fast::tree_knapsack(g, w, k) == tree_knapsack(g, w, k));
            CHECK(fast::tree_knapsack(g, w, k, root) == tree_knapsack(g, w, k, root));
          });
@@ -245,29 +194,6 @@ void test()
     for (auto& [x, y] : a) x = rnd(rng, -H, H), y = rnd(rng, -H, H);
     check_top(a);
   }
-
-  stress("fast_unicyclic",
-         [](auto& rng)
-         {
-           int n = rnd(rng, 1, 40), far = rnd(rng, 0, 1) ? 3 : n;
-           vector<vector<int>> g(n + 1);
-           // 每个点随机连一条边，每个连通块恰有一个环，含自环和重边。
-           for (int i = 1; i <= n; ++i)
-           {
-             int j = (i + rnd(rng, 0, far)) % n + 1;
-             g[i].push_back(j), g[j].push_back(i);
-           }
-           record_case(g);
-           Unicyclic a(g);
-           fast::Unicyclic b(g);
-           CHECK(a.parent == b.parent && a.component == b.component);
-           CHECK(a.order == b.order && a.cycles == b.cycles);
-           for (int t = 0; t < 4; ++t)
-           {
-             auto w = values(rng, n + 1);
-             CHECK(a.independent_set(w) == b.independent_set(w));
-           }
-         });
 
   // 以下是较大的固定规模，随机小数据碰不到。
   // 树：深链、完全二叉树、随机树，改权值能传很多层。
@@ -301,25 +227,10 @@ void test()
     // 连着改两次同样的值，再全部改成负数，答案应为 0。
     for (int u = 1; u <= n; ++u) b.set(u, -u), b.set(u, -u);
     CHECK(b.best() == 0);
-    CHECK(fast::reroot_distances(g, w) == reroot_distances(g, w));
     for (int k : {0, 1, 2, 3, 57, 300})
       for (int root : {1LL, n / 2, n})
         CHECK(fast::tree_knapsack(g, w, k, root) == tree_knapsack(g, w, k, root));
   }
-
-  // 件数上限在“装得下的件数”两侧，以及 0、1 和十亿。
-  for (int c : {0, 1, 7, 12, 60, 61})
-    for (int v = 1; v <= c + 2; ++v)
-      for (int s : {0LL, 1LL, 2LL, c / v - 1, c / v, c / v + 1, H})
-        for (int w : {-H, -1LL, 0LL, H})
-        {
-          if (s < 0) continue;
-          vector<int> a(c + 1);
-          for (int& x : a) x = rnd(rng, 0, 2) ? rnd(rng, -3, 3) * H : -inf;
-          auto b = a;
-          knapsack_bounded(a, v, w, s), fast::knapsack_bounded(b, v, w, s);
-          CHECK(a == b);
-        }
 
   // 决策单调性：层数随 n 变，取 2 的幂两侧。cost 次数应为 O(n)。
   for (int n : {0, 1, 2, 3, 4, 5, 255, 256, 257, 1023, 1024, 1025, 3000})
@@ -384,26 +295,6 @@ void test()
       c[i]--;
       CHECK(fast::min_partition_cost(c) == min_partition_cost(c));
       c[i]++;
-    }
-  }
-
-  // 基环树：一个大环、大环挂长链、两点环和自环。
-  for (int len : {1, 2, 3, 1500, 3000})
-  {
-    int n = 3000;
-    vector<vector<int>> g(n + 1);
-    auto edge = [&](int a, int b) { g[a].push_back(b), g[b].push_back(a); };
-    for (int i = 1; i <= len; ++i) edge(i, i % len + 1);
-    for (int i = len + 1; i <= n; ++i) edge(i, len == 3 ? rnd(rng, 1, i - 1) : i - 1);
-    Unicyclic a(g);
-    fast::Unicyclic b(g);
-    CHECK(a.parent == b.parent && a.component == b.component);
-    CHECK(a.order == b.order && a.cycles == b.cycles);
-    for (int t = 0; t < 5; ++t)
-    {
-      vector<int> w(n + 1);
-      for (int& x : w) x = rnd(rng, t ? -H : -9, t == 1 ? -1 : H);
-      CHECK(a.independent_set(w) == b.independent_set(w));
     }
   }
 }
