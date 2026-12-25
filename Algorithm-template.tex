@@ -36,14 +36,15 @@
 \newlength{\CodeUnit}
 \newif\ifMain
 \newcommand{\CodeMark}{}
+\newcommand{\RowFill}{black!7}
 \newcommand{\CodeBox}[3]{%
   \nointerlineskip
-  \setbox\CodeLine\hbox{\CodeSize\vrule width 0pt height #1 depth #2\relax #3}%
+  \setbox\CodeLine\hbox{{\CodeSize\vrule width 0pt height #1 depth #2\relax #3}}%
   \ifdim\wd\CodeLine>\hsize
     \setbox\CodeLine\hbox{\resizebox*{\hsize}{\totalheight}{\usebox{\CodeLine}}}\fi
   \ht\CodeLine=#1\dp\CodeLine=#2\relax
   \hbox to \hsize{\CodeMark
-    \ifMain\rlap{\color{black!7}\vrule width \hsize height #1 depth #2}\fi
+    \ifMain\rlap{\color{\RowFill}\vrule width \hsize height #1 depth #2}\fi
     \box\CodeLine\hfil}%
   \global\let\CodeMark\empty}
 \newcommand{\RowUp}{6.2pt}
@@ -127,6 +128,11 @@
   \def\NoteSize{\fontsize{8}{11}\ttfamily\selectfont\color{black!62}}%
   \def\RowUp{7.8pt}\def\RowDown{3.4pt}\settowidth{\CodeUnit}{\CodeSize 0}%
   \box\Cell\nointerlineskip\hbox to \textwidth\bgroup}
+% 可以不抄的一段，蓝字浅蓝底。
+\newcommand{\OptionalStart}{\begingroup\Maintrue\def\RowFill{blue!9}%
+  \def\CodeSize{\fontsize{8.7}{11}\ttfamily\selectfont\color{blue!65!black}}%
+  \def\NoteSize{\fontsize{8}{11}\ttfamily\bfseries\selectfont\color{blue!65!black}}}
+\newcommand{\OptionalEnd}{\endgroup}
 \newcommand{\OnsiteEnd}{\unskip\egroup\par\endgroup}
 \newcommand{\OnsiteText}{\EntryText\fontsize{9.3}{13.2}\selectfont}
 \newcommand{\OnsiteItem}[1]{\hangindent=10pt\hangafter=1\noindent #1\par\vskip 1.5pt}

@@ -19,7 +19,7 @@ class RunScriptTests(unittest.TestCase):
         shutil.copy(ROOT / "run.sh", self.folder / "run.sh")
 
     def code(self, name, body):
-        (self.folder / f"{name}.cpp").write_text(HEAD + "signed main(signed argc, char** argv)\n{\n" + body + "\n}\n")
+        (self.folder / f"{name}.cpp").write_text(HEAD + "signed main()\n{\n" + body + "\n}\n")
 
     def run_script(self, *args):
         proc = subprocess.run(["./run.sh", *args], cwd=self.folder, capture_output=True,
@@ -72,7 +72,7 @@ class RunScriptTests(unittest.TestCase):
         self.assertIn("EXIT 124", self.run_script("a", "f")[1])
 
     def test_stress(self):
-        self.code("gen", "mt19937_64 rng(stoll(argv[1]));\ncout << rng() % 20 << endl;")
+        self.code("gen", "int seed;\ncin >> seed;\nmt19937_64 rng(seed);\ncout << rng() % 20 << endl;")
         self.code("slow", "int n;\ncin >> n;\ncout << n / 2 << endl;")
         self.code("a", "int n;\ncin >> n;\ncout << (n == 7 ? 0 : n / 2) << endl;")
         code, text = self.run_script("a", "s")

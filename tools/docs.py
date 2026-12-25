@@ -246,10 +246,12 @@ def pick_page(items):
                              for line in (r"\ColumnStart", *col, r"\ColumnEnd")), r"\PickEnd"]
 
 
-GENERATOR = """// gen.cpp 前面照抄公共环境。参数类型要写 signed，写 int 会被宏换掉，编译不过
-signed main(signed, char** v)
+GENERATOR = """// 前面照抄公共环境。脚本每次输入一个不同的种子
+signed main()
 {
-  mt19937_64 rng(stoll(v[1]));
+  int seed;
+  cin >> seed;
+  mt19937_64 rng(seed);
   int n = rng() % 5 + 1;
   cout << n << endl;
   for (int i = 1; i <= n; ++i) cout << rng() % 9 << ' ';
@@ -273,8 +275,17 @@ def onsite_page():
     """第 3 页：左边是编译运行脚本，右边是赛场上的做法。"""
     lines = [r"\OnsiteStart", r"\ColumnStart", r"\ColumnHead{编译运行脚本\hfil\normalfont\texttt{run.sh}}\vskip 2pt"]
     for found in (script(), arrange(GENERATOR)):
+        optional = False
         for i, (indent, text, note, blank) in enumerate(found):
-            lines += [r"\Gap"] * (blank and i > 0) + [row(indent, text, note)]
+            # 注释写着“可以不抄”的那一段到空行为止，换颜色印。
+            if blank and optional:
+                lines.append(r"\OptionalEnd")
+                optional = False
+            lines += [r"\Gap"] * (blank and i > 0)
+            if "可以不抄" in note:
+                lines.append(r"\OptionalStart")
+                optional = True
+            lines.append(row(indent, text, note))
         if found[0][1].startswith("#!"):
             lines.append(r"\ColumnHead{造数据的程序\hfil\normalfont\texttt{gen.cpp}}\vskip 2pt")
     # 第一节接在左栏脚本下面，其余排在右栏。

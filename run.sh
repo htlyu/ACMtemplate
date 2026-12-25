@@ -26,7 +26,7 @@ p=$1
 if [ "$2" = s ]; then
   b $p d "$D"; b gen f "$F"; b slow f "$F"
   for i in {1..1000}; do
-    ./gen.f $i > s.in && ./slow.f < s.in > s.ans || exit 1
+    ./gen.f <<< $i > s.in && ./slow.f < s.in > s.ans || exit 1
     timeout 10 ./$p.d < s.in > s.my &&
       diff -bB s.my s.ans && continue
     # 出错的数据存成样例，改完直接 ./run.sh a 重测
