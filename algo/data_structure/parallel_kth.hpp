@@ -1,84 +1,104 @@
 #ifndef ACM_DATA_STRUCTURE_PARALLEL_KTH
 #define ACM_DATA_STRUCTURE_PARALLEL_KTH
-inline vector<int> parallel_kth(const vector<int>& a, const vector<array<int, 4>>& ops) {
-    struct E {
-        int32_t x, j;
-        int y;
-    };
-    // 各位置的写入在槽区连续。c 暂存右端点，f 暂存当前活跃槽。
-    vector<int> ans;
-    vector<int32_t> c(a.size());
-    for (auto [o, x, y, k] : ops)
-        if (o == 'C') ++c[x];
-    for (int i = 1; i < ssize(a); ++i) c[i] += c[i - 1] + 1;
-    int n = c.empty() ? 0 : c.back();
-    c.resize(n + 1);
-    vector<int32_t> f(n + 1);
-    vector<E> e;
-    e.reserve(2 * n + ops.size() + 1 - a.size());
-    e.resize(n);
-    for (int i = 1; i < ssize(a); ++i) e[f[i] = c[i - 1]] = {1, -1, a[i]};
-    for (auto [o, x, y, k] : ops) {
-        if (o == 'Q')
-            e.push_back({c[x - 1], int32_t(ans.size()), c[y]}), ans.push_back(k);
-        else {
-            e.push_back({f[x] + 1, -1, -1});
-            e[++f[x]] = {0, -1, y};
-            e.push_back({f[x] + 1, -1, 1});
-        }
-    }
+// 整体二分：离线回答区间第 k 小，允许中途改单个位置的值。
+inline vector<int> parallel_kth(vector<int> a, const vector<array<int, 4>>& ops)
+{
+  // ops 每项是 o、x、y、k。询问时 o 为 Q，x、y 是两端，求第 k 小。
+  // 修改时 x 是位置，y 是新值，k 没用。先把它们翻译成下面的事件。
+  // id 为 0：在位置 l 放入（k 为 1）或拿走（k 为 -1）数 r。
+  // id 大于 0：第 id 个询问，问第 l 到 r 项的第 k 小。
+  // 四项都不超过几百万，用 32 位存，省内存。
+  struct E
+  {
+    int32_t id, l, r, k;
+  };
+  int n = ssize(a) - 1, m = 0;
+  // v 是所有出现过的数，排序去重。事件里的数都换成它在 v 中的下标。
+  vector<int> v(a.begin() + 1, a.end());
+  for (auto [o, x, y, k] : ops)
+    if (o != 'Q') v.push_back(y);
+  ranges::sort(v);
+  v.erase(unique(v.begin(), v.end()), v.end());
+  // rk(x) 查出 x 是 v 中的第几个（从 0 数）。
+  auto rk = [&](int x) { return ranges::lower_bound(v, x) - v.begin(); };
 
-    vector<E> b(e.size());
-    auto go = [&](auto&& self, int l, int r, int n, auto& e, auto& b) -> void {
-        while (l + n < r && e[r - 1].j < 0) --r;
-        if (l + n == r) return;
-        // 先消去不同值。高频候选放到边界，其余按均值下取整。
-        int cand = 0, d = 0;
-        i128 total = 0;
-        for (int i = l; i < l + n; ++i) {
-            int y = e[i].y;
-            total += y;
-            if (!d) cand = y;
-            d += cand == y ? 1 : -1;
-        }
-        if (d == n) {
-            for (int i = l + n; i < r; ++i)
-                if (e[i].j >= 0) ans[e[i].j] = cand;
-            return;
-        }
-        int m = 4 * d >= n ? cand - (i128(cand) * n > total)
-                           : (total - (total < 0 ? n - 1 : 0)) / n,
-            p = l, q = r;
-        for (int i = l; i < l + n; ++i) {
-            bool left = e[i].y <= m;
-            b[left ? p++ : --q] = e[i];
-            int k = c[i - l + 1] = p - l;
-            if (left) f[k] = f[k - 1] + e[i].x;
-        }
-        // c 映射到左边，x-c[x] 映射到右边。首次左修改时才把前缀和转为树状数组。
-        bool changed = false;
-        for (int i = l + n; i < r; ++i) {
-            auto [x, j, y] = e[i];
-            bool left;
-            if (j >= 0) {
-                int z = 0;
-                for (int k = c[y]; k; k = changed ? k & (k - 1) : 0) z += f[k];
-                for (int k = c[x]; k; k = changed ? k & (k - 1) : 0) z -= f[k];
-                if (!(left = ans[j] <= z)) ans[j] -= z;
-                y = left ? c[y] : y - c[y];
-            } else if ((left = c[x] > c[x - 1])) {
-                if (!exchange(changed, true))
-                    for (int k = c[n]; k; --k) f[k] -= f[k & (k - 1)];
-                for (int k = c[x]; k <= c[n]; k += k & -k) f[k] += y;
-            }
-            b[left ? p++ : --q] = {left ? c[x] : x - c[x], j, y};
-        }
-        // 槽和事件一起反转，两边都是先槽、后按时间排列的事件。
-        reverse(b.begin() + p, b.begin() + r);
-        self(self, l, p, c[n], b, e);
-        self(self, p, r, n - c[n], b, e);
-    };
-    go(go, 0, ssize(e), n, e, b);
-    return ans;
+  vector<E> e;
+  e.reserve(n + 2 * ops.size());
+  for (int i = 1; i <= n; ++i)
+  {
+    a[i] = rk(a[i]);
+    e.emplace_back(0, i, a[i], 1);
+  }
+  // 换题改这里：把每种操作翻译成放入、拿走、询问三种事件。
+  for (auto [o, x, y, k] : ops)
+  {
+    if (o == 'Q') e.emplace_back(++m, x, y, k);
+    else
+    {
+      // 改值就是先拿走旧数，再放入新数。
+      e.emplace_back(0, x, a[x], -1);
+      a[x] = rk(y);
+      e.emplace_back(0, x, a[x], 1);
+    }
+  }
+
+  // bit 是按位置建的树状数组，数某一段里有几个不超过 mid 的数。
+  // 用 32 位存，更快一点。
+  vector<int32_t> bit(n + 1);
+  auto add = [&](int i, int x)
+  {
+    for (; i <= n; i += i & -i) bit[i] += x;
+  };
+  auto sum = [&](int i)
+  {
+    int s = 0;
+    for (; i; i &= i - 1) s += bit[i];
+    return s;
+  };
+  vector<int> ans(m);
+  // b 是草稿，分两边时暂存去右边的事件。
+  vector<E> b(e.size());
+  // 处理 e 的 [s, t)：这些数和这些询问的答案都在 v[l] 到 v[r] 之间。
+  auto solve = [&](auto&& self, int s, int t, int l, int r) -> void
+  {
+    // 最后一个询问之后的放入、拿走没有用，去掉。没有询问就结束。
+    while (s < t && !e[t - 1].id) --t;
+    if (s == t) return;
+    if (l == r)
+    {
+      for (int i = s; i < t; ++i)
+        if (e[i].id) ans[e[i].id - 1] = v[l];
+      return;
+    }
+    int mid = (l + r) / 2, p = s, q = 0;
+    // 按时间顺序扫。去左边的原地往前放，去右边的先存进 b。
+    for (int i = s; i < t; ++i)
+    {
+      E x = e[i];
+      bool left;
+      if (x.id)
+      {
+        // 范围内有 c 个数在左边。够 k 个就去左边，不够就减掉 c 去右边。
+        int c = sum(x.r) - sum(x.l - 1);
+        left = x.k <= c;
+        if (!left) x.k -= c;
+      }
+      else
+      {
+        left = x.r <= mid;
+        if (left) add(x.l, x.k);
+      }
+      if (left) e[p++] = x;
+      else b[q++] = x;
+    }
+    // 把树状数组还原成全 0，只撤销加过的，不能整个清空。
+    for (int i = s; i < p; ++i)
+      if (!e[i].id) add(e[i].l, -e[i].k);
+    copy(b.begin(), b.begin() + q, e.begin() + p);
+    self(self, s, p, l, mid);
+    self(self, p, t, mid + 1, r);
+  };
+  solve(solve, 0, ssize(e), 0, ssize(v) - 1);
+  return ans;
 }
 #endif

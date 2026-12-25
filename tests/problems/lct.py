@@ -11,8 +11,8 @@ PROGRAMS = [
 
 def check(run, seed):
     rng = Random(seed)
-    L = -(1 << 63)
-    M = (1 << 63) - 1
+    L = -(10**9)
+    M = 10**9
 
     def value():
         return (

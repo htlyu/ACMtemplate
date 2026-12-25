@@ -156,7 +156,7 @@ class Builder:
         native = '#include "contest.hpp"\n'
         native += "".join(f'#include "algo/{e.name}.hpp"\n' for e in entries)
         snippets = "\n".join(sample_block(e, checks) for e in entries)
-        driver = "\nsigned main() {\n" + snippets + "\n}\n"
+        driver = "\nsigned main()\n{\n" + snippets + "\n}\n"
         self.generated("native", native + driver, native=True)
         self.generated("combined", env + snippet([e.name for e in reversed(entries)]) + driver)
         template = ROOT / "template.cpp"

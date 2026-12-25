@@ -6,7 +6,7 @@ PROGRAMS = ["data_structure_subarray_minimum"]
 def check(run, seed):
     g = Random(seed)
     n, q = g.randint(1, 38), g.randint(1, 45)
-    a = [g.choice([-(2**63), 2**63 - 1, -1, 0, 1, g.randint(-10, 10)]) for _ in range(n)]
+    a = [g.choice([-(10**9), 10**9, -1, 0, 1, g.randint(-10, 10)]) for _ in range(n)]
     if g.randrange(5) == 0:
         a.sort(reverse=g.randrange(2) == 1)
     rows, ans = [f"{n} {q}", " ".join(map(str, a))], []

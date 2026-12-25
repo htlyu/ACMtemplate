@@ -1,0 +1,91 @@
+#ifndef ACM_TREE_TREE_HASH_FAST
+#define ACM_TREE_TREE_HASH_FAST
+namespace fast
+{
+// 树哈希：同形的有根树得到同一个数。
+// 还能算出每个点当根时，子树共有几种形状。
+struct TreeHash
+{
+  // 以 1 为根时的父亲，以及从 1 开始的 BFS 顺序。
+  vector<int> parent, order;
+  // sub[u] 是以 1 为根时 u 子树的哈希，all[u] 是以 u 为根的整树哈希。
+  vector<u64> sub, all;
+  // 把数打乱。seed 取自时间，防止别人针对性地造碰撞。
+  static u64 mix(u64 x)
+  {
+    static const u64 seed = chrono::steady_clock::now().time_since_epoch().count();
+    x += seed;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+  }
+  explicit TreeHash(const vector<vector<int>>& g)
+      : parent(g.size()), sub(g.size(), 1), all(g.size())
+  {
+    if (g.size() <= 1) return;
+    order.reserve(g.size() - 1);
+    order.push_back(1);
+    for (int i = 0; i < ssize(order); ++i)
+    {
+      int u = order[i];
+      for (int v : g[u])
+        if (v != parent[u]) parent[v] = u, order.push_back(v);
+    }
+    // 倒序保证先算孩子。all[u] 先借来存 u 对父亲的贡献。
+    for (int u : views::reverse(order))
+      if (parent[u])
+      {
+        all[u] = mix(sub[u]);
+        sub[parent[u]] += all[u];
+      }
+    // 从上往下换根：父亲的整树去掉 u 这一支，剩下的当作 u 的新孩子。
+    for (int u : order)
+    {
+      int p = parent[u];
+      all[u] = sub[u] + (p ? mix(all[p] - all[u]) : 0);
+    }
+  }
+  // 返回数组的第 u 项：以 u 为根时，所有子树共有几种形状。
+  vector<int> distinct_subtrees() const
+  {
+    int n = order.size();
+    if (!n) return {0};
+    // a[u] 先存子树大小，处理完 u 后改存差分：u 子树内的根都加这个数。
+    vector<int> a(n + 1, 1);
+    a[0] = 0;
+    int mask = bit_ceil(2ULL * n) - 1;
+    // 哈希表，每种形状记一个代表点 v，这个形状就是 v 的子树。
+    vector<int> id(mask + 1);
+    for (int u : views::reverse(order))
+    {
+      int p = parent[u];
+      if (!p) continue;
+      a[p] += a[u];
+      // 边 u-p 把树切成两半，点少的叫小侧。up 表示小侧在 p 这边。
+      bool up = a[u] > n / 2;
+      u64 h = up ? all[p] - mix(sub[u]) : sub[u];
+      // 在表里找同形的小侧，位置被占就往后挪一格。
+      int j = h & mask;
+      while (id[j] && sub[id[j]] != h) j = (j + 1) & mask;
+      int& v = id[j];
+      a[u] = 0;
+      // 形状重复：根落在小侧里时，答案多 1。
+      // 小侧是 u 子树就给它加 1，否则全树加 1、u 子树减 1。
+      // a[1] 不修正是 n：整棵树算一种，每条边算一种。重复要减 1，
+      // 但小侧在 p 这边时，刚好和全树加 1 抵消，不用改。
+      // p 侧的不用进表：同形的都在 u 子树里，倒序时已处理完。
+      if (v)
+      {
+        a[v] = 1;
+        a[u] = up ? -1 : 1;
+        a[1] -= !up;
+      }
+      else if (!up) v = u;
+    }
+    // 从根往下累加差分，得到每个根的答案。
+    for (int u : order) a[u] += a[parent[u]];
+    return a;
+  }
+};
+} // namespace fast
+#endif

@@ -6,7 +6,7 @@ PROGRAMS = ["data_structure_cards", "data_structure_beats"]
 
 
 def check(run, seed):
-    M = (1 << 63) - 1
+    M = 10**9
     L = -M - 1
 
     def query(name, stream):

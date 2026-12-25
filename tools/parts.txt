@@ -1,27 +1,21 @@
 # 算法片段或整题，随后列出需要内嵌的实现。顺序由左至右，自行递归去重。
-data_structure/box_sum data_structure/scan_axes
 data_structure/distinct_with_updates data_structure/mo_updates
 data_structure/equal_span data_structure/rollback_mo data_structure/ranks
 data_structure/li_chao_segments data_structure/li_chao
 data_structure/max_frequency_product data_structure/rollback_mo data_structure/ranks
-data_structure/mo data_structure/mo_order
 data_structure/offline_connectivity data_structure/rollback_dsu
-data_structure/offline_rectangle_sum data_structure/radix_sort
 data_structure/path_distinct data_structure/tree_mo data_structure/ranks
 data_structure/persistent_kth data_structure/ranks
 data_structure/range_components data_structure/recent_forest
-data_structure/rectangle_sum data_structure/scan_axes
-data_structure/rollback_mo data_structure/mo_order
 data_structure/scan_axes data_structure/radix_sort
 data_structure/sliding_window_2d data_structure/sliding_window
 data_structure/spanning_width data_structure/dsu
 data_structure/strict_dominance data_structure/radix_sort
-data_structure/tree_mo tree/hld data_structure/mo_order
+data_structure/tree_mo tree/hld
 dp/equal_pairs data_structure/ranks
 dp/knapsack dp/knapsack_relax
 dp/knapsack_bounded dp/knapsack
 dp/knapsack_group dp/knapsack_relax
-dp/top_k_penalty data_structure/radix_sort
 graph/antichain graph/scc_ids
 graph/bipartite_cover graph/matching
 graph/bounded_cost_flow graph/integer_cost_flow
@@ -31,22 +25,21 @@ graph/closure graph/profit_cut
 graph/cut_components graph/dinic graph/scc_ids
 graph/dag_cover graph/matching
 graph/densest_subgraph graph/profit_cut
-graph/dijkstra graph/weighted_arc graph/radix_heap
+graph/dijkstra graph/weighted_arc
 graph/distances graph/weighted_arc
 graph/flow_rollback graph/dinic
 graph/floyd graph/min_plus_row
 graph/floyd_power graph/floyd graph/min_plus
-graph/layered_paths graph/weighted_arc graph/radix_heap
+graph/layered_paths graph/weighted_arc
 graph/min_cost_flow graph/integer_cost_flow
 graph/min_cut graph/cut_components
 graph/min_plus graph/min_plus_row
 graph/range_sat graph/two_sat
-graph/replacement_paths graph/weighted_arc graph/radix_heap
+graph/replacement_paths graph/radix_heap
 graph/scc graph/scc_ids
 graph/segment_graph graph/weighted_arc
-graph/signed_paths graph/checked_distances
 graph/sparse_graph graph/weighted_arc
-graph/spfa graph/weighted_arc graph/checked_distances
+graph/spfa graph/weighted_arc
 graph/two_sat graph/scc_ids
 graph/vertex_cut graph/dinic
 graph/weighted_graph graph/weighted_arc
@@ -68,17 +61,90 @@ tree/subtree_modes tree/hld
 tree/virtual_colors tree/virtual_tree
 tree/virtual_cut tree/hld
 tree/virtual_tree tree/hld
+data_structure/box_sum_fast data_structure/scan_axes
+data_structure/distinct_with_updates_fast data_structure/mo_updates_fast
+data_structure/equal_span_fast data_structure/rollback_mo_fast data_structure/ranks
+data_structure/mo_fast data_structure/mo_order_fast
+data_structure/offline_connectivity_fast data_structure/rollback_dsu_fast
+data_structure/offline_rectangle_sum_fast data_structure/radix_sort
+data_structure/path_distinct_fast data_structure/tree_mo_fast data_structure/ranks
+data_structure/rectangle_sum_fast data_structure/scan_axes
+data_structure/rollback_mo_fast data_structure/mo_order_fast
+data_structure/sliding_window_2d_fast data_structure/sliding_window_fast
+data_structure/tree_mo_fast tree/hld_fast data_structure/mo_order_fast
+dp/knapsack_bounded_fast dp/knapsack
+dp/knapsack_group_fast dp/knapsack_relax
+dp/profile_dp data_structure/hash_table
+dp/top_k_penalty_fast data_structure/radix_sort
+geometry/angle_sweep geometry/point
+geometry/circle geometry/point
+geometry/circle_union geometry/point geometry/circle
+geometry/closest_pair geometry/point
+geometry/convex_hull geometry/point
+geometry/delaunay geometry/point
+geometry/geometry3d geometry/point
+geometry/half_plane geometry/point
+geometry/min_circle geometry/point
+geometry/minkowski_sum geometry/point geometry/convex_hull
+geometry/polygon geometry/point
+geometry/rotating_calipers geometry/point geometry/convex_hull
+geometry/segment_intersection geometry/point
+graph/cactus_fast tree/lca_rmq
+graph/dijkstra_fast graph/weighted_arc graph/radix_heap
+graph/gomory_hu graph/dinic
+graph/k_shortest_paths graph/dijkstra
+graph/layered_paths_fast graph/weighted_arc graph/radix_heap
+graph/segment_graph_fast graph/weighted_arc
+graph/sparse_graph_fast graph/weighted_arc
+graph/spfa_fast graph/weighted_arc
+graph/steiner_tree graph/weighted_graph
+linear_algebra/gauss_fast linear_algebra/solution
+linear_algebra/gauss_mod linear_algebra/solution math/exgcd
+linear_algebra/matrix_inverse math/exgcd
+linear_algebra/matrix_tree linear_algebra/determinant
+linear_algebra/xor_gauss_fast linear_algebra/solution
+math/crt_fast math/exgcd_fast
+math/dirichlet_sieve math/sieve
+math/lucas math/exgcd
+math/primitive_root math/pollard_rho
+math/sieve_fast math/divisors_fast
+poly/ntt poly/mod_poly
+poly/berlekamp_massey poly/mod_poly
+poly/convolution_any poly/ntt poly/fft
+poly/counting_series poly/ntt poly/poly_inverse poly/poly_log poly/poly_exp poly/taylor_shift math/binomial
+poly/fast_interpolation poly/ntt poly/poly_inverse poly/multipoint_evaluation
+poly/lagrange poly/mod_poly
+poly/linear_recurrence poly/ntt poly/poly_inverse
+poly/multipoint_evaluation poly/ntt poly/poly_inverse
+poly/online_convolution poly/ntt
+poly/poly_divide poly/ntt poly/poly_inverse
+poly/poly_exp poly/ntt poly/poly_inverse
+poly/poly_inverse poly/ntt
+poly/poly_log poly/ntt poly/poly_inverse
+poly/poly_power poly/ntt poly/poly_inverse poly/poly_log poly/poly_exp
+poly/poly_sqrt poly/ntt poly/poly_inverse
+poly/taylor_shift poly/ntt
+string/generalized_sam_fast string/suffix_automaton_fast string/trie_fast
+string/kmp_fast string/prefix_function_fast
+string/runs string/sais string/kasai data_structure/block_rmq
+tree/centroid_pairs_fast graph/weighted_arc
+tree/subtree_modes_fast tree/hld_fast
+tree/tree_difference tree/lca_rmq
+tree/virtual_colors_fast tree/virtual_tree_fast
+tree/virtual_cut_fast tree/hld_fast
+tree/virtual_tree_fast tree/hld_fast
+tree/kruskal data_structure/dsu
 examples/data_structure_affine.cpp data_structure/link_cut_tree
 examples/data_structure_assign.cpp data_structure/binary_assign_tree
-examples/data_structure_beats.cpp data_structure/segment_beats misc/int128
-examples/data_structure_cards.cpp data_structure/winning_cards misc/int128
+examples/data_structure_beats.cpp data_structure/segment_beats
+examples/data_structure_cards.cpp data_structure/winning_cards
 examples/data_structure_color_paths.cpp data_structure/color_path_counts
 examples/data_structure_dictionary.cpp data_structure/relation_dsu
-examples/data_structure_dot.cpp data_structure/prefix_dot_product misc/int128
+examples/data_structure_dot.cpp data_structure/prefix_dot_product
 examples/data_structure_edge_product.cpp data_structure/link_cut_tree
 examples/data_structure_food_chain.cpp data_structure/relation_dsu
 examples/data_structure_historical_max.cpp data_structure/historical_max
-examples/data_structure_history.cpp data_structure/persistent_range_add misc/int128
+examples/data_structure_history.cpp data_structure/persistent_range_add
 examples/data_structure_jump.cpp data_structure/jump_forest
 examples/data_structure_lca.cpp data_structure/dynamic_lca
 examples/data_structure_lct_xor.cpp data_structure/link_cut_tree
@@ -89,26 +155,26 @@ examples/data_structure_queue.cpp data_structure/queue_dsu
 examples/data_structure_range_components.cpp data_structure/range_components
 examples/data_structure_reverse.cpp data_structure/splay_sequence
 examples/data_structure_sequence.cpp data_structure/sequence_treap
-examples/data_structure_subarray_minimum.cpp data_structure/subarray_minimum_sums misc/int128
+examples/data_structure_subarray_minimum.cpp data_structure/subarray_minimum_sums
 examples/data_structure_subtract.cpp data_structure/purchase_counts
-examples/data_structure_suffix_cover.cpp data_structure/suffix_cover_sums misc/int128
+examples/data_structure_suffix_cover.cpp data_structure/suffix_cover_sums
 examples/data_structure_unique.cpp data_structure/unique_subarrays
-examples/data_structure_width.cpp data_structure/spanning_width misc/int128
+examples/data_structure_width.cpp data_structure/spanning_width
 examples/data_structure_xor.cpp data_structure/xor_dsu
-examples/dp_choose.cpp dp/top_k_penalty misc/int128
+examples/dp_choose.cpp dp/top_k_penalty
 examples/dp_dice.cpp dp/dice_path
 examples/dp_flips.cpp dp/min_flips
-examples/dp_layout.cpp dp/lower_hull misc/int128
+examples/dp_layout.cpp dp/lower_hull
 examples/dp_pairs.cpp dp/equal_pairs
 examples/dp_party.cpp dp/dynamic_independent_set
-examples/dp_reroot.cpp dp/reroot_distances misc/int128
-examples/dp_schedule.cpp dp/lower_hull misc/int128
+examples/dp_reroot.cpp dp/reroot_distances
+examples/dp_schedule.cpp dp/lower_hull
 examples/graph_antichain.cpp graph/antichain
-examples/graph_assignment.cpp graph/assignment misc/int128
-examples/graph_balanced.cpp graph/balanced_assignment misc/int128
+examples/graph_assignment.cpp graph/assignment
+examples/graph_balanced.cpp graph/balanced_assignment
 examples/graph_block_paths.cpp graph/block_cut_paths
-examples/graph_cactus.cpp graph/cactus misc/int128
-examples/graph_candies.cpp graph/difference_constraints misc/int128
+examples/graph_cactus.cpp graph/cactus
+examples/graph_candies.cpp graph/difference_constraints
 examples/graph_circulation.cpp graph/bounded_flow
 examples/graph_colored_matching.cpp graph/two_sat
 examples/graph_coprime_cards.cpp graph/two_sat math/sieve
@@ -122,20 +188,19 @@ examples/graph_necklace.cpp graph/euler_path
 examples/graph_negate.cpp graph/floyd_power
 examples/graph_neighbors.cpp graph/euler_path
 examples/graph_replacement.cpp graph/replacement_paths
-examples/graph_residues.cpp graph/residue_paths misc/int128
+examples/graph_residues.cpp graph/residue_paths
 examples/graph_segment_paths.cpp graph/segment_graph graph/distances
-examples/graph_shortest_tree.cpp graph/weighted_graph graph/dijkstra misc/int128
+examples/graph_shortest_tree.cpp graph/weighted_graph graph/dijkstra
 examples/graph_spaced_cover.cpp graph/two_sat
 examples/linear_algebra_range.cpp linear_algebra/range_xor
 examples/linear_algebra_walk.cpp linear_algebra/xor_walk
-examples/math_diophantine.cpp math/positive_solutions misc/int128
-examples/misc_construct.cpp
+examples/math_diophantine.cpp math/positive_solutions
 examples/misc_fractional.cpp misc/ratio_route
 examples/misc_ordered.cpp misc/ordered_bag
 examples/misc_subset.cpp misc/subset_count
 examples/offline_colors.cpp data_structure/distinct_with_updates
 examples/offline_kth.cpp data_structure/parallel_kth
-examples/offline_product.cpp data_structure/max_frequency_product misc/int128
+examples/offline_product.cpp data_structure/max_frequency_product
 examples/offline_tree_colors.cpp data_structure/path_distinct
 examples/string_bitset.cpp string/bitset_matcher
 examples/string_borders.cpp misc/int128 string/border_series
@@ -151,15 +216,16 @@ examples/string_positions.cpp string/sam_endpos
 examples/string_prefix.cpp string/kmp_automaton
 examples/string_score.cpp string/palindrome_score
 examples/string_shortest.cpp string/bitset_matcher
-examples/string_subtree.cpp misc/int128 string/subtree_distance_xor
+examples/string_subtree.cpp string/subtree_distance_xor
 examples/string_xor.cpp string/xor_trie
 examples/tree_best_root.cpp tree/tree_hash
 examples/tree_colors.cpp tree/virtual_colors
-examples/tree_cut.cpp misc/int128 tree/virtual_cut
+examples/tree_cut.cpp tree/virtual_cut
 examples/tree_extra_leaf.cpp tree/tree_hash
 examples/tree_hld.cpp data_structure/range_add_tree tree/hld
 examples/tree_journey.cpp graph/distances tree/kruskal_tree
-examples/tree_mst.cpp misc/int128 tree/boruvka
+examples/tree_mst.cpp tree/boruvka
 examples/tree_pairs.cpp tree/centroid_pairs graph/weighted_graph
 examples/tree_qtree.cpp data_structure/range_add_tree tree/hld
 examples/tree_werewolf.cpp data_structure/fenwick tree/kruskal_tree
+examples/misc_construct.cpp

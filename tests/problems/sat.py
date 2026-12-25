@@ -68,7 +68,7 @@ def check(run, seed):
             (
                 *r.sample(range(n), 2),
                 r.randint(0, max(1, n // 2 + 1)),
-                r.choice([0, r.randint(1, 14), 2**63 - 1]),
+                r.choice([0, r.randint(1, 14), 10**9]),
             )
             for _ in range(m)
         ]

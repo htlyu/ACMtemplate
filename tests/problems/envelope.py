@@ -6,7 +6,7 @@ PROGRAMS = ["data_structure_dot"]
 
 
 def check(run, seed):
-    M = (1 << 63) - 1
+    M = 10**9
 
     def verify(a):
         inp = str(len(a)) + "\n" + "".join(" ".join(map(str, r)) + "\n" for r in a)

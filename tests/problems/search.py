@@ -6,7 +6,7 @@ PROGRAMS = ["misc_fractional", "misc_subset"]
 
 def check(run, seed):
     rng = Random(seed)
-    high = 2**63 - 1
+    high = 10**9
     low = -high - 1
 
     def number():

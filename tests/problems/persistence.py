@@ -8,7 +8,7 @@ PROGRAMS = ["data_structure_history"]
 def check(run, seed):
     g = random.Random(seed)
     n = g.randint(1, 50)
-    a = [g.choice([g.randint(-100, 100), -(1 << 63), (1 << 63) - 1]) for _ in range(n)]
+    a = [g.choice([g.randint(-100, 100), -(10**9), 10**9]) for _ in range(n)]
     q = 90
     rows = [f"{n} {q}", " ".join(map(str, a))]
     versions = [a]

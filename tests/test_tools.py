@@ -22,7 +22,12 @@ class TemplateTests(unittest.TestCase):
         outputs, checks = sample_checks(entries)
         for e in entries:
             with self.subTest(template=e.name):
-                if "cout" in e.usage or ".write(" in e.usage:
+                calls = "".join(s for s in e.usage.split("\\n") if not s.strip().startswith("//"))
+                # 计时器和随机数据每次输出不同，只查结果条件。
+                varies = e.name in ("misc/timer", "misc/random_data")
+                if varies:
+                    self.assertIn(e.name, checks)
+                elif "cout" in calls or ".write(" in calls:
                     self.assertIn(e.name, outputs)
                 if e.name in checks:
                     self.assertIn(checks[e.name], sample_block(e, checks))
@@ -63,16 +68,17 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(with_demo(name + ".hpp"), with_demo(name))
 
     def test_handbook_environment(self):
-        from docs import explanations, manual, markdown, number
+        from docs import explanations, levels, manual, markdown, number
 
         entries = catalog()
-        items, notes = number(entries), explanations(entries)
-        for book in (manual(items, notes), markdown(items, notes)):
+        items, notes, ranks = number(entries), explanations(entries), levels(entries)
+        for book in (manual(items, notes, ranks), markdown(items, notes, ranks)):
             self.assertEqual(book.count(environment().rstrip()), 1)
-            self.assertEqual(book.count("\nsigned main() {"), len(entries))
+            self.assertEqual(book.count("\nsigned main()\n{"), len(entries))
             for line in environment().splitlines():
                 if line:
-                    self.assertEqual(book.count(line), 1, line)
+                    # 说明文字可以提到环境，独占一行的代码只能有一份。
+                    self.assertEqual(book.splitlines().count(line), 1, line)
 
     def test_failure_replay(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch("check.BUILD", Path(folder)):
@@ -101,12 +107,12 @@ class TemplateTests(unittest.TestCase):
         code = snippet(names, full=True)
         self.assertEqual(code, environment() + fragment + "\n" +
                          (ROOT / "template.cpp").read_text().removeprefix(environment()))
-        for item in ("struct Hld {", "#define int long long", "signed main()", "void solve()"):
+        for item in ("struct Hld\n{", "#define int long long", "signed main()", "void solve()"):
             self.assertEqual(code.count(item), 1)
         self.assertNotIn("#pragma once", code)
         self.assertNotIn("#ifndef ACM_", code)
-        self.assertLess(code.index("struct Hld {"), code.index("struct LcaRmq"))
-        self.assertTrue(snippet(["graph/dinic"]).startswith("struct Dinic {"))
+        self.assertLess(code.index("struct Hld\n{"), code.index("struct LcaRmq"))
+        self.assertEqual(snippet(["graph/dinic"]).count("struct Dinic\n{"), 1)
 
     def test_pbds_headers(self):
         names = ["misc/pbds", "misc/ordered_bag"]

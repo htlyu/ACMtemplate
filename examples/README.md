@@ -39,11 +39,11 @@ g++ -std=gnu++20 -O2 graph_antichain.cpp -o /tmp/antichain
 | [dp_choose](dp_choose.cpp) | 读 n 组 (a,b)，依次输出选 1..n 项时 sum(a) - max(b) 的最大值。 | [2](dp_choose/) | 对照输出 |
 | [dp_dice](dp_dice.cpp) | 双六棋。读终点 n、最大步长 m 和 n+1 位棋盘，输出字典序最小的最短走法或 -1。 | [4](dp_dice/) | [校验器](dp_dice/checker.py) |
 | [dp_flips](dp_flips.cpp) | 读 n、k 和 k 个按时间排列的可翻面闭区间，两面各煎 n 单位时间。输出 Full 与最少翻面数。无法均分时间时输出 Hungry。 | [3](dp_flips/) | 对照输出 |
-| [dp_layout](dp_layout.cpp) | 读 n、目标长度 L 与 n 个非负长度，把序列分成若干非空连续段。最小化每段长度和与 L 的差的平方之和，输出最小代价。各前缀最优值及真前缀的最优值加前缀长度平方需在 i128 内。 | [5](dp_layout/) | 对照输出 |
+| [dp_layout](dp_layout.cpp) | 读 n、目标长度 L 与 n 个非负长度，把序列分成若干非空连续段。最小化每段长度和与 L 的差的平方之和，输出最小代价。保证答案和计算过程都在 long long 内。 | [5](dp_layout/) | 对照输出 |
 | [dp_pairs](dp_pairs.cpp) | 读 n、k 和数组，分为 k 个非空连续段，输出段内相等元素对总数的最小值。 | [3](dp_pairs/) | 对照输出 |
 | [dp_party](dp_party.cpp) | 动态树上最大权独立集。读 n、q、初始点权和 n-1 条无向边。随后 q 次将点 u 的权值改为 w，每次修改后输出最优值，允许空集。初始和各次最优值需在有符号 64 位内。 | [3](dp_party/) | 对照输出 |
 | [dp_reroot](dp_reroot.cpp) | 读 n、点权和 n-1 条无向边。任选根，输出各点到根的距离加权和的最大值。 | [2](dp_reroot/) | 对照输出 |
-| [dp_schedule](dp_schedule.cpp) | 读 n、启动时间 s 与 n 对 (耗时, 非负费用系数)。按顺序分批完成任务。每批的完成时刻乘以本批费用系数之和，求最小总费用。时间、启动时间允许有符号。各前缀 DP 值需在 i128 内。 | [5](dp_schedule/) | 对照输出 |
+| [dp_schedule](dp_schedule.cpp) | 读 n、启动时间 s 与 n 对 (耗时, 非负费用系数)。按顺序分批完成任务。每批的完成时刻乘以本批费用系数之和，求最小总费用。时间、启动时间允许有符号。保证答案和计算过程都在 long long 内。 | [5](dp_schedule/) | 对照输出 |
 | [graph_antichain](graph_antichain.cpp) | 读 n m 和 m 条 DAG 有向边。输出最大反链大小和两行长度 n 的 01 串，分别表示一组最优方案和所有最优方案的并集。 | [3](graph_antichain/) | [校验器](graph_antichain/checker.py) |
 | [graph_assignment](graph_assignment.cpp) | 最大权完美匹配。读两侧点数 n、边数 m 和 m 条边 (左点,右点,权)。重边取最重。无解输出 Impossible，否则输出总权及右侧每个点匹配的左点。 | [3](graph_assignment/) | [校验器](graph_assignment/checker.py) |
 | [graph_balanced](graph_balanced.cpp) | 读偶数 n 与两张 n 阶权值表。每张表恰好选用 n/2 行，输出最大完美匹配权。 | [2](graph_balanced/) | 对照输出 |
@@ -57,7 +57,7 @@ g++ -std=gnu++20 -O2 graph_antichain.cpp -o /tmp/antichain
 | [graph_euler](graph_euler.cpp) | 欧拉回路。读类型（1 无向，2 有向）、n、m 和 m 对端点。无解输出 NO，否则输出 YES 和依次经过的边号，负数表示逆向经过无向边。 | [5](graph_euler/) | [校验器](graph_euler/checker.py) |
 | [graph_grid_game](graph_grid_game.cpp) | 读 n m 和由 .、# 组成的棋盘。先手放子，之后轮流走向相邻且没到过的空格。无法行动者输。输出 WIN 和所有必胜放子坐标，否则输出 LOSE。 | [3](graph_grid_game/) | 对照输出 |
 | [graph_group_sat](graph_group_sat.cpp) | 读 n m k 和 m 对点，每对至少选一个。再读 k 组点（数量及编号），每组至多选一个。存在方案输出 TAK，否则输出 NIE。 | [3](graph_group_sat/) | 对照输出 |
-| [graph_lis](graph_lis.cpp) | SDOI2014 LIS。读 T，多测每组给 n 及三列序列 a、正删除代价 b、优先级 c。求使严格 LIS 长度下降的最小代价，等价时优先删除 c 较小的项。输出代价、删除数量和升序下标。要求各组代价总和小于 LLONG_MAX。 | [2](graph_lis/) | [校验器](graph_lis/checker.py) |
+| [graph_lis](graph_lis.cpp) | SDOI2014 LIS。读 T，多测每组给 n 及三列序列 a、正删除代价 b、优先级 c。求使严格 LIS 长度下降的最小代价，等价时优先删除 c 较小的项。输出代价、删除数量和升序下标。要求各组代价总和小于 inf。 | [2](graph_lis/) | [校验器](graph_lis/checker.py) |
 | [graph_minimum_ones](graph_minimum_ones.cpp) | 读 n m 和 m 个限制 (l,r,k)，要求区间 [l,r] 至少有 k 个 1。输出满足所有限制且 1 最少的长度 n 二进制序列，无解输出 -1。 | [3](graph_minimum_ones/) | [校验器](graph_minimum_ones/checker.py) |
 | [graph_necklace](graph_necklace.cpp) | CF1361C。读 n 对 20 位非负整数，每对已有连线，再两两配对成环。最大化所有新连线两端相同的低位数 k。输出 k 及依次经过的 2n 个珍珠编号。 | [3](graph_necklace/) | [校验器](graph_necklace/checker.py) |
 | [graph_negate](graph_negate.cpp) | 读 n m k 和 m 条非负有向边，允许至多 k 次把一次过边费用取反。输出 1 到 n 的最低费用，不可达输出 IMPOSSIBLE。 | [4](graph_negate/) | 对照输出 |
@@ -68,7 +68,7 @@ g++ -std=gnu++20 -O2 graph_antichain.cpp -o /tmp/antichain
 | [graph_shortest_tree](graph_shortest_tree.cpp) | CF545E。读 n m、m 条无向非负边和源点 s，输出最短路径树最小边权和及边号。不连通时只覆盖源点可达的点。两条反向弧必须保留同一输入编号。 | [3](graph_shortest_tree/) | [校验器](graph_shortest_tree/checker.py) |
 | [graph_spaced_cover](graph_spaced_cover.cpp) | 读 n m 和 m 条无向边，最大化一个点覆盖内的最小编号差。只选一个点时差为 n。 | [4](graph_spaced_cover/) | 对照输出 |
 | [linear_algebra_range](linear_algebra_range.cpp) | 读 n、q、非负数组和 q 个闭区间。每个区间任选若干元素，输出最大异或和。 | [2](linear_algebra_range/) | 对照输出 |
-| [linear_algebra_walk](linear_algebra_walk.cpp) | 读 n、m 与 m 条无向带权边 (u,v,w)。输出 1 到 n 可重复走边的最大异或和，不可达输出 -1。 | [3](linear_algebra_walk/) | 对照输出 |
+| [linear_algebra_walk](linear_algebra_walk.cpp) | 读 n、m 与 m 条无向带权边 (u,v,w)，0 ≤ w &lt; 2⁶³。输出 1 到 n可重复走边的最大异或和，不可达输出 -1。 | [3](linear_algebra_walk/) | 对照输出 |
 | [math_diophantine](math_diophantine.cpp) | 读 T 组 a,b,c，求 ax+by=c，a、b 为正。无整数解输出 -1。有正整数解时输出数量与 x、y 的最小值和最大值，否则输出 x、y 各自的最小正值。 | [2](math_diophantine/) | 对照输出 |
 | [misc_construct](misc_construct.cpp) | 读 n、m，构造和为 m 的 n 个正整数。无解输出 -1。 | [4](misc_construct/) | [校验器](misc_construct/checker.py) |
 | [misc_fractional](misc_fractional.cpp) | 读 n、L 以及各站的位置与正收益 (x,b)。从 0 站开始，只能走向编号更大的站。每趟路费为 sqrt(abs(x[i]-x[j]-L))，输出总路费与收益之比最小的到达路线。 | [5](misc_fractional/) | [校验器](misc_fractional/checker.py) |

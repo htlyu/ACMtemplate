@@ -4,73 +4,90 @@ using namespace std;
 
 #define int long long
 
-struct KmpAutomaton {
-    // 第 i 行保存状态 i-1 的转移，0 号行全空。每次复制三层三叉表的一条路径。
-    struct Row {
-        array<int32_t, 3> a{}, b{}, c{};
-        int32_t back = 0;
-    };
-    deque<Row> go{{}};
+// 可撤销的 KMP 自动机。状态 i 表示已经对上 s 的前 i 个字符。
+// 某个串的 fail：相同的开头与结尾最长多长，不算整个串。
+struct KmpAutomaton
+{
+  string s;
+  // nxt[i][x] 是状态 i 读入第 x 个字母后到的状态，存 32 位省内存。
+  // fail[i] 是 s 的前 i 个字符的 fail。
+  vector<array<int32_t, 26>> nxt{{}};
+  vector<int> fail{0};
 
-    explicit KmpAutomaton(string_view s = {}) {
-        for (char c : s) append(c);
-    }
+  // 这里的 s 是参数，append 会把字符加进同名的成员。
+  explicit KmpAutomaton(string_view s = {})
+  {
+    nxt.reserve(s.size() + 1);
+    fail.reserve(s.size() + 1);
+    for (char c : s) append(c);
+  }
 
-    int step(int i, int x) const {
-        int u = i + 1 < ssize(go) ? i + 1 : go.back().back;
-        u = go[u].a[x / 9];
-        u = go[u].b[x / 3 % 3];
-        return go[u].c[x % 3];
-    }
+  // 换题改这里：字符集。范围不是 26 时，上面的 26 也要改。
+  static int id(char c) { return c - 'a'; }
 
-    int append(char c) {
-        assert('a' <= c && c <= 'z');
-        int x = c - 'a', n = go.size();
-        if (n > INT32_MAX) throw length_error("KmpAutomaton");
-        auto a = go[go.back().back].a;
-        auto b = go[exchange(a[x / 9], n)].b;
-        auto y = go[exchange(b[x / 3 % 3], n)].c;
-        int p = exchange(y[x % 3], n);
-        go.push_back({a, b, y, static_cast<int32_t>(p + 1)});
-        return p;
-    }
+  // 从状态 i 读入第 x 个字母，返回新状态。
+  int go(int i, int x) const { return nxt[i][x]; }
 
-    void pop() {
-        if (go.size() > 1) go.pop_back();
-    }
+  // 末尾加一个字符，返回新串的 fail。
+  int append(char c)
+  {
+    // 这一格的旧值是对不上时去的状态，正好是新串的 fail。
+    int n = s.size(), x = id(c), f = nxt[n][x];
+    nxt[n][x] = n + 1;
+    // 新状态后面还没有字符，读入什么都算对不上，照抄 fail 那一行。
+    nxt.push_back(nxt[f]);
+    fail.push_back(f);
+    s.push_back(c);
+    return f;
+  }
 
-    vector<int> query(string_view t) const {
-        // 只在临时后缀上沿本次结果回退，其余失配交给原表。
-        int n = ssize(go) - 1, j = n;
-        vector<int> p(t.size());
-        for (int i = 0; i < ssize(t); ++i) {
-            char c = t[i];
-            assert('a' <= c && c <= 'z');
-            while (j > n && t[j - n] != c) j = p[j - n - 1];
-            if (i && j >= n && t[j - n] == c)
-                ++j;
-            else
-                j = step(j, c - 'a');
-            p[i] = j;
-        }
-        return p;
+  // 删掉末尾字符，把 append 改过的那一格还原。空串时什么都不做。
+  void pop()
+  {
+    if (s.empty()) return;
+    int f = fail.back(), x = id(s.back());
+    s.pop_back();
+    nxt.pop_back();
+    fail.pop_back();
+    nxt.back()[x] = f;
+  }
+
+  // 假设把 t 接在末尾，返回这些新位置的 fail，不改动原表。
+  vector<int> query(string_view t) const
+  {
+    // n 是原串长度，j 是当前对上的长度，p 只存 t 这部分的答案。
+    int n = s.size(), j = n;
+    vector<int> p(t.size());
+    for (int i = 0; i < ssize(t); ++i)
+    {
+      // 对上的长度超过 n 时，下一个要比的字符在 t 里，用 p 回退。
+      while (j > n && t[j - n] != t[i]) j = p[j - n - 1];
+      // 能接上 t 里的字符就加一，否则查原表。
+      // i 为 0 时不能比，因为 t[0] 就是正在加的字符自己。
+      if (i && j >= n && t[j - n] == t[i]) ++j;
+      else j = nxt[j][id(t[i])];
+      p[i] = j;
     }
+    return p;
+  }
 };
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
 
-    string s;
-    int q;
-    cin >> s >> q;
-    KmpAutomaton automaton(s);
-    while (q--) {
-        string t;
-        cin >> t;
-        auto pi = automaton.query(t);
-        for (int i = 0; i < ssize(pi); ++i) cout << (i ? " " : "") << pi[i];
-        cout << '\n';
-    }
+  string s;
+  int q;
+  cin >> s >> q;
+  KmpAutomaton automaton(s);
+  while (q--)
+  {
+    string t;
+    cin >> t;
+    auto pi = automaton.query(t);
+    for (int i = 0; i < ssize(pi); ++i) cout << (i ? " " : "") << pi[i];
+    cout << '\n';
+  }
 }

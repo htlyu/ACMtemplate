@@ -6,14 +6,17 @@ import subprocess
 
 from check import Builder, sample_checks
 from compare import lock
-from docs import ROOT, TITLE, catalog, number
+from docs import ROOT, TITLE, catalog, number, printed
 from paste import environment, order, parts, sync
 
 
 def recover(pdf, expected):
     raw = subprocess.check_output(["pdftotext", "-raw", pdf, "-"]).decode()
     # Poppler 会折叠缩进和对齐空格。带引号的行保留字面量内的全部空白。
+    # 整行注释里的全角标点旁会多出空格，注释不影响编译，去掉空格再比。
     def key(line):
+        if line.startswith("//"):
+            return line.replace(" ", "")
         return line if '"' in line or "'" in line else re.sub(" +", " ", line)
 
     rows = [s.strip() for s in raw.splitlines()
@@ -27,7 +30,8 @@ def recover(pdf, expected):
         for i in range(at, end):
             if lines[i] == wanted[0] and lines[i:i + len(wanted)] == wanted:
                 at = i + len(wanted)
-                out[name] = "\n".join(rows[i:at]) + "\n"
+                out[name] = "\n".join(lines[k] if rows[k].startswith("//") else rows[k]
+                                      for k in range(i, at)) + "\n"
                 break
         else:
             raise ValueError(f"印刷代码与模板的行或次序不符 {name}")
@@ -38,14 +42,14 @@ def combine(blocks, checks):
     # 后置条件可借用同册的其他函数。先核对依赖前缀，再将本体各保留一份。
     deps, cores, calls = parts(), {}, []
     for name in order(list(checks), deps):
-        code, usage = blocks[name].rsplit("signed main() {\n", 1)
+        code, usage = blocks[name].rsplit("signed main()\n{\n", 1)
         prefix = "".join(cores[k] for k in order([name], deps)[:-1])
         if not code.startswith(prefix) or not usage.endswith("}\n"):
             raise ValueError(f"无法分离印刷依赖与调用 {name}")
         cores[name] = code[len(prefix):]
         if name in checks:
             calls.append(f"[] {{\n{usage[:-2]}assert(({checks[name]}));\n}}();\n")
-    return "".join(cores.values()) + "signed main() {\n" + "".join(calls) + "}\n"
+    return "".join(cores.values()) + "signed main()\n{\n" + "".join(calls) + "}\n"
 
 
 def main():
@@ -58,7 +62,7 @@ def main():
     sync()
     entries = catalog()
     expected = {"env": environment()}
-    expected.update((e.name, code) for _, _, e, code in number(entries))
+    expected.update((e.name, code) for _, _, e, code in printed(number(entries)))
     blocks = recover(ROOT / (TITLE + ".pdf"), expected)
     env = blocks.pop("env")
     count = sum(s.count("\n") for s in blocks.values())

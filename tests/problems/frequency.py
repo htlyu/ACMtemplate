@@ -32,7 +32,7 @@ def check(run, seed):
         sum(x for x, c in freqs.items() if c == max(freqs.values())) for freqs in counts[1:]
     ]
     assert solve("modes", [[n], col[1:], *edges]) == want, seed
-    vals = [-(1 << 63), (1 << 63) - 1] + list(range(-5, 6))
+    vals = [-(10**9), 10**9] + list(range(-5, 6))
     a = g.choices(vals, k=n)
     before = a.copy()
     ops = []

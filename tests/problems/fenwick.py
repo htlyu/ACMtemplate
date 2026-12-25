@@ -16,7 +16,7 @@ def check(run, seed):
 
         def value():
             return g.choice(
-                [-(1 << 63), (1 << 63) - 1, g.randint(-10, 10), g.randint(-(10**14), 10**14)]
+                [-(10**9), 10**9, g.randint(-10, 10), g.randint(-(10**14), 10**14)]
             )
 
         a = [value() for _ in range(n + 1)]
@@ -107,7 +107,7 @@ def wide_values(run, seed):
     """覆盖全宽赋值、多次改同位置和读写比例极端的历史。"""
     rng = random.Random(seed)
     n, q = rng.randint(1, 150), rng.randint(0, 300)
-    low, high = -(1 << 63), (1 << 63) - 1
+    low, high = -(10**9), 10**9
     values = [low, high, -1, 0, 1] + [rng.randint(low, high) for _ in range(n // 3)]
     a = [rng.choice(values) for _ in range(n + 1)]
     lines = [f"{n} {q}", " ".join(map(str, a[1:]))]

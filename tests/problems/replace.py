@@ -6,7 +6,8 @@ PROGRAMS = ["graph_replacement", "graph_segment_paths"]
 
 
 def check(run, seed):
-    M = (1 << 63) - 1
+    # M 是最大边权，INF 表示走不到。
+    M, INF = 10**9, 10**18
 
     def verify(stem, src, ans):
         run(stem, src, " ".join(map(str, ans)))
@@ -15,7 +16,7 @@ def check(run, seed):
         return "".join(" ".join(map(str, row)) + "\n" for row in rows)
 
     def sssp(n, s, edges, both=False):
-        d = [M] * (n + 1)
+        d = [INF] * (n + 1)
         d[s] = 0
         for _ in range(1, n):
             prev = d[:]
@@ -23,7 +24,7 @@ def check(run, seed):
                 d[v] = min(d[v], prev[u] + w)
                 if both:
                     d[u] = min(d[u], prev[v] + w)
-        return [x if x < M else -1 for x in d]
+        return [x if x < INF else -1 for x in d]
 
     def segment(r):
         n = r.randint(1, 20)

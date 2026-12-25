@@ -1,29 +1,21 @@
 #ifndef ACM_DP_KNAPSACK_RELAX
 #define ACM_DP_KNAPSACK_RELAX
-inline void knapsack_relax(int& best, int prev, auto value) {
-    int x;
-    if (prev == LLONG_MIN) return;
-    if (!__builtin_add_overflow(prev, value, &x))
-        best = max(best, x);
-    else if (value > 0)
-        throw overflow_error("knapsack value");
+// 用 prev + value 更新 best。prev 为 -inf 表示这个状态走不到，跳过。
+inline void knapsack_relax(int& best, int prev, int value)
+{
+  // 换题改这里：旧状态怎样更新新状态。
+  if (prev != -inf) best = max(best, prev + value);
 }
 #endif
 
 #ifndef ACM_DP_KNAPSACK_GROUP
 #define ACM_DP_KNAPSACK_GROUP
-inline void knapsack_group(vector<int>& dp, const vector<pair<int, int>>& items) {
-    // 只保留一块旧值，容量从大到小处理，零体积也不会重复选。
-    constexpr int B = 1024;
-    int a[B];
-    for (int r = ssize(dp); r > 0; r -= B) {
-        int l = max(0LL, r - B);
-        copy_n(dp.data() + l, r - l, a);
-        for (auto [v, w] : items) {
-            assert(v >= 0);
-            for (int j = max(v, l); j < r; j++) knapsack_relax(a[j - l], dp[j - v], w);
-        }
-        copy_n(a, r - l, dp.data() + l);
-    }
+// 分组背包：items 是一组 (体积, 价值)，最多取其中一件。
+inline void knapsack_group(vector<int>& dp, const vector<pair<int, int>>& items)
+{
+  // old 是没取过本组的旧答案。只从 old 转移，一组就不会取到两件。
+  auto old = dp;
+  for (auto [v, w] : items)
+    for (int j = v; j < ssize(dp); j++) knapsack_relax(dp[j], old[j - v], w);
 }
 #endif

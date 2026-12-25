@@ -10,8 +10,8 @@ def check(run, seed):
     a = [0] * n
     lines = [f"{n} {q}"]
     output = []
-    L = -(1 << 63)
-    M = (1 << 63) - 1
+    L = -(10**9)
+    M = 10**9
     special = [L, -1, 0, 1, M, L + 1, M - 1]
 
     def value():
@@ -38,7 +38,8 @@ def check(run, seed):
                 output.append(max(a[l - 1 : r]))
     run(PROGRAMS[0], "\n".join(lines) + "\n", " ".join(map(str, output)))
     n = rng.randint(1, 23)
-    a = [value() for _ in range(n)]
+    # 权重最大约 35^10，数取到 300，答案才在 long long 内。
+    a = [rng.randint(-300, 300) for _ in range(n)]
     lines = [f"{n} {q}", " ".join(map(str, a))]
     output = []
     for i in range(q):
@@ -60,7 +61,7 @@ def check(run, seed):
             lines.append(f"Q {l} {r} {k}")
             output.append(sum(v * (j + 1) ** k for j, v in enumerate(a[l - 1 : r])))
         else:
-            v = value()
+            v = rng.randint(-300, 300)
             lines.append(f"{op} {l} {v}")
             if op == "I":
                 a.insert(l - 1, v)

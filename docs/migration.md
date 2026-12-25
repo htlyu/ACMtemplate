@@ -1,6 +1,6 @@
 # 原手册迁移与验证清单
 
-基线为 [原版 LaTeX](https://github.com/htlyu/ACMtemplate/blob/12064840ee111aa7cc34c33a207725d6ca19c047/Algorithm-template.tex) 中顺序排列的 229 个 C++ 代码块。行号不含代码环境的起止行。相同实现可对应多个旧块。每行给出主要落点及这部分的验证方法。
+基线为 [原版 LaTeX](https://github.com/htlyu/ACMtemplate/blob/12064840ee111aa7cc34c33a207725d6ca19c047/Algorithm-template.tex) 中顺序排列的 229 个 C++ 代码块。行号不含代码环境的起止行。相同实现可对应多个旧块。每行给出主要落点及这部分的验证方法。“迁移说明”记录的是当时的写法。之后正常版改成了课本写法，那些加速手段多半移到了同名的 `_fast` 优化版。
 
 在本地可用 `git show 12064840ee11:Algorithm-template.tex` 查看原文。旧例题见[整题索引](../examples/README.md)，测试文件位于 [tests](../tests/)。覆盖说明描述已执行的检查，随机对拍不能证明对一切输入都正确。
 

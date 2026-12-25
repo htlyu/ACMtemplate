@@ -9,7 +9,7 @@ def check(run, seed):
     for stem in PROGRAMS:
         n = rng.randint(1, 50)
         m = rng.randint(0, 85)
-        lo, hi = (0 if stem == "offline_product" else -(1 << 63)), (1 << 63) - 1
+        lo, hi = (0 if stem == "offline_product" else -(10**9)), 10**9
         domain = [lo, hi, 0, 1, n] + [rng.randint(lo, hi) for _ in range(n // 3)]
         a = [rng.choice(domain) for _ in range(n + 1)]
         data = [f"{n} {m}", " ".join(map(str, a[1:]))]

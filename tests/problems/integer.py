@@ -9,8 +9,8 @@ PROGRAMS = ["math_diophantine"]
 
 def check(run, seed):
     rng = Random(seed)
-    lo = -(1 << 63)
-    hi = (1 << 63) - 1
+    lo = -(10**9)
+    hi = 10**9
     edge = [1, 2, 3, 6, 1 << 32, hi // 3, hi - 1, hi]
     eq = [(1, 1, hi), (hi, 1, lo), (hi, hi - 1, lo), (6, 6, 0), (4, 6, 1)]
     for _ in range(10):

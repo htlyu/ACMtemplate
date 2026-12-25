@@ -7,233 +7,289 @@ using namespace std;
 #define int long long
 using u64 = unsigned long long;
 using i128 = __int128_t;
-using u128 = __uint128_t;
+const int inf = 4e18;
 
-// K=0 另支持区间加与翻转。编号按插入先后，删除后位置为零。
-template <int K = 0> struct SequenceTreap {
-    static_assert(0 <= K && K <= 10);
-    struct Node {
-        array<int32_t, 2> c{};
-        int32_t fa = 0, n = 0;
-        int v = 0, mx = LLONG_MIN;
-        bool rev = false;
-        u64 key;
-        array<u128, K + 1> s{};
-    };
-    vector<Node> tr{{}};
-    int root = 0, mod;
-    mt19937_64 rng;
-    uint8_t C[K + 1][K + 1]{};
-    explicit SequenceTreap(
-        const vector<int>& a = {}, int mod = 0,
-        u64 seed = chrono::steady_clock::now().time_since_epoch().count())
-        : mod(mod), rng(seed) {
-        assert(mod >= 0);
-        for (int i = 0; i <= K; ++i)
-            for (int j = 0; j <= i; ++j) C[i][j] = j ? C[i - 1][j - 1] + C[i - 1][j] : 1;
-        tr.reserve(a.size() * 2);
-        // 父亲链就是当前右脊。弹出时两个孩子均已就绪。
-        int p = 0;
-        for (int i = 1; i < ssize(a); ++i) {
-            make(a[i]);
-            while (p && tr[p].key < tr[i].key) {
-                tr[i].c[0] = pull(p);
-                p = tr[p].fa;
-            }
-            tr[p].c[1] = i;
-            tr[i].fa = p;
-            p = i;
-        }
-        for (; p; p = tr[p].fa) root = pull(p);
-    }
-    int size() const { return tr[root].n; }
-    int make(int v) {
-        if (tr.size() > INT32_MAX) throw length_error("SequenceTreap");
-        auto& t = tr.emplace_back();
-        t.v = v;
-        t.key = rng();
-        return tr.size() - 1;
-    }
-    // 右段局部下标 j 变为 d+j。把根并入右段下标 0，以秦九韶法平移。
-    u128 shift(int p, int k, int d, u128 v = 0) const {
-        auto& s = tr[p].s;
-        if (!d && k) return s[k];
-        u128 z = s[0] + v;
-        if constexpr (K)
-            for (int i = 1; i <= k; ++i) z = norm(z) * d + C[k][i] * s[i];
-        return z;
-    }
-    u128 val(i128 x) const { return K && mod && x < 0 ? x % mod + mod : x; }
-    // 位置至多 31 位，组合数至多 252。保留不足 96 位的余量仍能安全做下一次乘加。
-    u128 norm(u128 x) const { return K && mod && (x >> 96) ? x % mod : x; }
-    int pull(int x, int i = 0, u128 v = 0) {
-        auto& t = tr[x];
-        auto& [l, r] = t.c;
-        auto &a = tr[l], &b = tr[r];
-        a.fa = b.fa = x;
-        t.n = 1LL + a.n + b.n;
-        t.mx = max({a.mx, b.mx, t.v});
-        // 右树为空时，直接把根当成左树末尾添上的一个点。
-        if (!i && !r) i = t.n, v = val(t.v), t.s = a.s;
-        if (i)
-            for (auto& w : t.s) w = norm(w + v), v = norm(v * i);
-        else {
-            u128 w = val(t.v);
-            for (int k = 0; k <= K; ++k) t.s[k] = norm(a.s[k] + shift(r, k, a.n + 1, w));
-        }
-        return x;
-    }
-    void apply(int p, u64 v) {
-        if (!p) return;
-        auto& t = tr[p];
-        int old = t.mx;
-        t.mx += v;
-        t.s[0] += ((i128)t.mx - old) * t.n;
-    }
-    void push(int p) {
-        if constexpr (!K) {
-            auto& t = tr[p];
-            auto& [l, r] = t.c;
-            // 根值仍在加法前，当前最大值与旧最大值之差即待传量。
-            u64 d = (u64)t.mx - max({tr[l].mx, tr[r].mx, t.v});
-            if (d) {
-                t.v += d;
-                apply(l, d);
-                apply(r, d);
-            }
-            if (t.rev) {
-                swap(l, r);
-                for (int v : t.c) tr[v].rev ^= 1;
-                t.rev = false;
-            }
-        }
-    }
-    array<int32_t, 2> split(int32_t p, int k) {
-        if (!k) return {0, p};
-        if (k == tr[p].n) return {p, 0};
-        push(p);
-        auto& c = tr[p].c;
-        int m = tr[c[0]].n + 1, d = k >= m;
-        auto a = split(c[d], k - d * m);
-        c[d] = exchange(a[!d], p);
-        pull(p);
-        return a;
-    }
-    int merge(int a, int b) {
-        if (!a || !b) return a | b;
-        int d = tr[a].key > tr[b].key, p = d ? a : b;
-        push(p);
-        auto& v = tr[p].c[d];
-        v = d ? merge(v, b) : merge(a, v);
-        return pull(p);
-    }
-    int position(int p) const {
-        if (!tr[p].n) return 0;
-        int k = tr[tr[p].c[0]].n + 1;
-        for (;;) {
-            if (tr[p].rev) k = tr[p].n + 1LL - k;
-            if (p == root) return k;
-            int f = tr[p].fa;
-            if (tr[f].c[1] == p) k += tr[tr[f].c[0]].n + 1;
-            p = f;
-        }
-    }
-    template <char op> i128 walk(int l, int r, int v = 0) {
-        assert(1 <= l && l <= r && r <= size() + (op == 'I'));
-        int x = op == 'I' ? make(v) : 0;
-        i128 ans = op == 'M' ? LLONG_MIN : x;
-        // 右儿子中的 l 可为负，完整子树的位置偏移正好是 1-l。
-        auto go = [&](auto&& f, int p, int l, int r) -> int {
-            auto& t = tr[p];
-            if (op == 'I' && (!p || t.key < tr[x].key)) {
-                tr[x].c = split(p, l - 1);
-                return pull(x);
-            }
-            if (l <= 1 && t.n <= r) {
-                if (op == 'A') return apply(p, v), p;
-                if (op == 'M') return ans = max<i128>(ans, t.mx), p;
-                if (op == 'S') return ans = norm(ans + shift(p, v, 1 - l)), p;
-            }
-            push(p);
-            auto& [a, b] = t.c;
-            int i = tr[a].n + 1;
-            if (l <= i && i <= r) {
-                if (op == 'D') return t.n = 0, merge(a, b);
-                if (op == 'C') ans = val((i128)v - exchange(t.v, v));
-                if (op == 'A') t.v += v;
-                if (op == 'M') ans = max<i128>(ans, t.v);
-                if (op == 'S') ans = norm(ans + shift(0, v, i - l + 1, val(t.v)));
-            }
-            if (l < i + (op == 'I')) a = f(f, a, l, r);
-            if (i < r) b = f(f, b, l - i, r - i);
-            return op == 'M' || op == 'S' ? p : pull(p, op == 'C' ? l : 0, ans);
-        };
-        root = go(go, root, l, r);
-        return op == 'S' && mod ? (ans % mod + mod) % mod : ans;
-    }
-    int insert(int i, int v) { return walk<'I'>(i, i, v); }
-    void erase(int i) { walk<'D'>(i, i); }
-    void set(int i, int v) { walk<'C'>(i, i, v); }
-    void add(int l, int r, int v)
-        requires(K == 0)
+// 用随机平衡的二叉树存序列，中序遍历（左、根、右）就是序列顺序。
+// K 是求和时位置权重的最高次数，区间加和翻转只有 K=0 能用。
+template <int K = 0> struct SequenceTreap
+{
+  // ls、rs 是左右孩子，fa 是父亲，siz 是子树点数，删掉的点 siz 为 0。
+  // pri 是随机优先级，大的在上。val 是本项的值，mx 是子树最大值。
+  // add、rev 是懒标记：本点已改好，两个孩子还欠着加 add、欠着翻转。
+  // s[k] 是子树内 值×位置ᵏ 的和，位置在子树内从 1 数。
+  struct Node
+  {
+    int ls, rs, fa, siz, pri, val, mx, add, rev;
+    array<int, K + 1> s;
+  };
+  // 编号 0 是空点，最大值为负无穷。
+  vector<Node> tr{{.mx = -inf}};
+  int root = 0, mod;
+  mt19937_64 rng;
+  // C[i][j] 是组合数，从 i 个里选 j 个的方案数。
+  int C[K + 1][K + 1]{};
+  explicit SequenceTreap(
+      const vector<int>& a = {}, int mod = 0,
+      u64 seed = chrono::steady_clock::now().time_since_epoch().count())
+      : mod(mod), rng(seed)
+  {
+    for (int i = 0; i <= K; ++i)
     {
-        walk<'A'>(l, r, v);
+      C[i][0] = 1;
+      for (int j = 1; j <= i; ++j) C[i][j] = C[i - 1][j - 1] + C[i - 1][j];
     }
-    void reverse(int l, int r)
-        requires(K == 0)
+    tr.reserve(a.size() + 1);
+    // 线性建树。栈里是最右边的一条链，优先级从栈底到栈顶变小。
+    vector<int> stk;
+    for (int i = 1; i < ssize(a); ++i)
     {
-        assert(1 <= l && l <= r && r <= size());
-        auto [a, b] = split(root, l - 1);
-        auto [p, c] = split(b, r - l + 1);
-        tr[p].rev ^= 1;
-        root = merge(merge(a, p), c);
+      make(a[i]);
+      // 优先级比新点小的都弹出，最后弹出的成为新点的左孩子。
+      while (!stk.empty() && tr[stk.back()].pri < tr[i].pri)
+      {
+        tr[i].ls = stk.back();
+        pull(stk.back());
+        stk.pop_back();
+      }
+      if (!stk.empty()) tr[stk.back()].rs = i;
+      stk.push_back(i);
     }
-    int maximum(int l, int r) { return walk<'M'>(l, r); }
-    int at(int i) { return maximum(i, i); }
-    i128 weighted_sum(int l, int r, int k = 0) {
-        assert(0 <= k && k <= K);
-        return walk<'S'>(l, r, k);
+    if (!stk.empty()) root = stk[0];
+    for (; !stk.empty(); stk.pop_back()) pull(stk.back());
+  }
+  int size() const { return tr[root].siz; }
+  // mod 为 0 表示不取模。x 为负时结果也可能是负的，返回答案前再补正。
+  int norm(int x) const { return mod ? x % mod : x; }
+  // 新建一个点，返回编号。
+  int make(int v)
+  {
+    tr.push_back({.pri = (int)rng(), .val = v});
+    pull(tr.size() - 1);
+    return tr.size() - 1;
+  }
+  // 子树 p 整体后移 d 位，即位置 j 变成 d+j，求新的 k 次和。
+  // v 是紧挨在 p 前面那一项的值，它的位置是 d，会一起算进去。
+  // 用二项式定理展开 (d+j)ᵏ：每轮先把已有的乘 d，再加下一项。
+  int shift(int p, int d, int k, int v = 0) const
+  {
+    int ans = norm(tr[p].s[0] + v);
+    for (int i = 1; i <= k; ++i) ans = norm(ans * d + C[k][i] * tr[p].s[i]);
+    return ans;
+  }
+  // 换题改这里：用两个孩子重算 p 存的东西。
+  void pull(int p)
+  {
+    int l = tr[p].ls, r = tr[p].rs;
+    tr[l].fa = tr[r].fa = p;
+    tr[p].siz = tr[l].siz + tr[r].siz + 1;
+    tr[p].mx = max({tr[l].mx, tr[r].mx, tr[p].val});
+    for (int k = 0; k <= K; ++k)
+      tr[p].s[k] = norm(tr[l].s[k] + shift(r, tr[l].siz + 1, k, tr[p].val));
+  }
+  // 换题改这里：整棵子树 p 加 v，rev 为 1 时再翻转，孩子先欠着。
+  void apply(int p, int v, int rev)
+  {
+    if (!p) return;
+    tr[p].val += v;
+    tr[p].mx += v;
+    // v 可能攒了很多次加法，先取模再乘，免得溢出。
+    tr[p].s[0] = norm(tr[p].s[0] + norm(v) * tr[p].siz);
+    tr[p].add += v;
+    if (rev)
+    {
+      swap(tr[p].ls, tr[p].rs);
+      tr[p].rev ^= 1;
     }
+  }
+  // 把欠着的标记交给两个孩子，往下走之前调用。
+  void push(int p)
+  {
+    if (!tr[p].add && !tr[p].rev) return;
+    apply(tr[p].ls, tr[p].add, tr[p].rev);
+    apply(tr[p].rs, tr[p].add, tr[p].rev);
+    tr[p].add = tr[p].rev = 0;
+  }
+  // 把子树 p 拆成两棵：前 k 项归 a，其余归 b。
+  void split(int p, int k, int& a, int& b)
+  {
+    // 有一边一项都没有，就不用往下拆：k 为 0 全归 b，否则全归 a。
+    if (!k || k == tr[p].siz)
+    {
+      a = k ? p : 0;
+      b = k ? 0 : p;
+      return;
+    }
+    push(p);
+    int m = tr[tr[p].ls].siz + 1;
+    if (m <= k)
+    {
+      a = p;
+      split(tr[p].rs, k - m, tr[p].rs, b);
+    }
+    else
+    {
+      b = p;
+      split(tr[p].ls, k, a, tr[p].ls);
+    }
+    pull(p);
+  }
+  // 把 b 整段接到 a 后面，优先级大的当根，返回新根。
+  int merge(int a, int b)
+  {
+    if (!a || !b) return a ? a : b;
+    int p = tr[a].pri > tr[b].pri ? a : b;
+    push(p);
+    if (p == a) tr[p].rs = merge(tr[p].rs, b);
+    else tr[p].ls = merge(a, tr[p].ls);
+    pull(p);
+    return p;
+  }
+  // 编号为 p 的项现在排第几，已删除返回 0。
+  int position(int p) const
+  {
+    if (!tr[p].siz) return 0;
+    // k 是它在子树 p 里排第几，一路往上走到根。
+    int k = tr[tr[p].ls].siz + 1;
+    while (p != root)
+    {
+      int f = tr[p].fa;
+      // 父亲欠着翻转，第 k 个就变成倒数第 k 个。
+      if (tr[f].rev) k = tr[p].siz + 1 - k;
+      // p 是右孩子，前面还有父亲和父亲的左子树。
+      if (tr[f].rs == p) k += tr[tr[f].ls].siz + 1;
+      p = f;
+    }
+    return k;
+  }
+  // 以下位置都从 1 开始。insert 让新项排在第 i，返回它的编号。
+  int insert(int i, int v)
+  {
+    int p = make(v), a, b;
+    split(root, i - 1, a, b);
+    root = merge(merge(a, p), b);
+    return p;
+  }
+  // 删除第 i 项：拆成三段，不接中间那段。
+  void erase(int i)
+  {
+    int a, b, c;
+    split(root, i - 1, a, b);
+    split(b, 1, b, c);
+    tr[b].siz = 0;
+    root = merge(a, c);
+  }
+  // 区间修改：拆成三段，给中间的 b 打标记，再按原顺序接回。
+  void update(int l, int r, int v, int rev)
+  {
+    int a, b, c;
+    split(root, l - 1, a, b);
+    split(b, r - l + 1, b, c);
+    apply(b, v, rev);
+    root = merge(merge(a, b), c);
+  }
+  // 末尾的 requires 表示 K 等于 0 时才有这个函数。
+  void add(int l, int r, int v)
+    requires(K == 0)
+  {
+    update(l, r, v, 0);
+  }
+  void reverse(int l, int r)
+    requires(K == 0)
+  {
+    update(l, r, 0, 1);
+  }
+  // 把子树 p 的第 i 项改成 v，沿路重算。
+  void set(int p, int i, int v)
+  {
+    push(p);
+    int m = tr[tr[p].ls].siz + 1;
+    if (i == m) tr[p].val = v;
+    else if (i < m) set(tr[p].ls, i, v);
+    else set(tr[p].rs, i - m, v);
+    pull(p);
+  }
+  void set(int i, int v) { set(root, i, v); }
+  // 查询和线段树一样：整棵子树在区间里就直接用，否则分到两边。
+  // l、r 是子树 p 内的位置，走进右子树时减去 m，可以变成负数。
+  int maximum(int p, int l, int r)
+  {
+    if (!p || r < 1 || tr[p].siz < l) return -inf;
+    if (l <= 1 && tr[p].siz <= r) return tr[p].mx;
+    push(p);
+    int m = tr[tr[p].ls].siz + 1;
+    int ans = max(maximum(tr[p].ls, l, r), maximum(tr[p].rs, l - m, r - m));
+    if (l <= m && m <= r) ans = max(ans, tr[p].val);
+    return ans;
+  }
+  int maximum(int l, int r) { return maximum(root, l, r); }
+  int at(int i) { return maximum(i, i); }
+  // 子树 p 的第 j 项在询问里排第 j-l+1，所以整棵子树后移 1-l 位。
+  int weighted_sum(int p, int l, int r, int k)
+  {
+    if (!p || r < 1 || tr[p].siz < l) return 0;
+    if (l <= 1 && tr[p].siz <= r) return shift(p, 1 - l, k);
+    push(p);
+    int m = tr[tr[p].ls].siz + 1;
+    int ans = weighted_sum(tr[p].ls, l, r, k) + weighted_sum(tr[p].rs, l - m, r - m, k);
+    // 0 是空点，只算当前根这一项，它排第 m-l+1。
+    if (l <= m && m <= r) ans += shift(0, m - l + 1, k, tr[p].val);
+    return norm(ans);
+  }
+  // 区间内第 1、2、3 项依次乘 1ᵏ、2ᵏ、3ᵏ，再求和。
+  int weighted_sum(int l, int r, int k = 0)
+  {
+    int ans = weighted_sum(root, l, r, k);
+    return mod && ans < 0 ? ans + mod : ans;
+  }
 };
 
-inline string to_decimal(i128 x) {
-    char s[40], *p = s + 40;
-    constexpr int b = 1'000'000'000'000'000'000LL;
-    // 每份余数加上 b 得 19 位。只留下后 18 位，最高的 1 由下一份覆盖。
-    while (x != int64_t(x)) {
-        to_chars(p - 19, p, b + abs(int64_t(x % b)));
-        p -= 18, x /= b;
-    }
-    char a[20];
-    return {copy_backward(a, to_chars(a, a + 20, int64_t(x)).ptr, p), s + 40};
+// 把 128 位整数变成十进制字符串，负数也可以。
+inline string to_decimal(i128 x)
+{
+  const int b = 1e18;
+  // 从 s 的末尾往前填，s[p] 是已填部分的第一个字符。
+  char s[60];
+  int p = 60;
+  // long long 还装不下，就切下最低 18 位。余数可能是负数，取绝对值。
+  // 加 b 能保住前导零，开头多出来的 1 落在 s[p-1]，不会用到。
+  while (x != (int)x)
+  {
+    to_chars(s + p - 19, s + p, b + abs((int)(x % b)));
+    x /= b;
+    p -= 18;
+  }
+  // 最高段连同负号写在 s 的开头，再把填好的部分搬来接在后面。
+  char* end = to_chars(s, s + 20, (int)x).ptr;
+  return string(s, copy(s + p, s + 60, end));
 }
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
 
-    int n, q;
-    cin >> n >> q;
-    vector<int> a(n + 1);
-    for (int i = 1; i <= n; ++i) cin >> a[i];
-    SequenceTreap<10> tree(a);
-    while (q--) {
-        char op;
-        int p, v, k;
-        cin >> op >> p;
-        if (op == 'D')
-            tree.erase(p);
-        else {
-            cin >> v;
-            if (op == 'I')
-                tree.insert(p, v);
-            else if (op == 'R')
-                tree.set(p, v);
-            else {
-                cin >> k;
-                cout << to_decimal(tree.weighted_sum(p, v, k)) << '\n';
-            }
-        }
+  int n, q;
+  cin >> n >> q;
+  vector<int> a(n + 1);
+  for (int i = 1; i <= n; ++i) cin >> a[i];
+  SequenceTreap<10> tree(a);
+  while (q--)
+  {
+    char op;
+    int p, v, k;
+    cin >> op >> p;
+    if (op == 'D') tree.erase(p);
+    else
+    {
+      cin >> v;
+      if (op == 'I') tree.insert(p, v);
+      else if (op == 'R') tree.set(p, v);
+      else
+      {
+        cin >> k;
+        cout << to_decimal(tree.weighted_sum(p, v, k)) << '\n';
+      }
     }
+  }
 }

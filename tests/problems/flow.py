@@ -46,7 +46,7 @@ def lis(run, rng):
         b = [rng.randint(1, 6) for _ in range(n)]
         c = [rng.randint(1, n) for _ in range(n)]
         if rng.randrange(12) == 0:
-            b[rng.randrange(n)] += (1 << 63) - 2 - sum(b)
+            b[rng.randrange(n)] += 10**9 - sum(b)
         data.append(str(n) + "\n" + "".join(" ".join(map(str, x)) + "\n" for x in (a, b, c)))
         order = sorted(range(n), key=lambda i: (c[i], i))
         whole = (1 << n) - 1

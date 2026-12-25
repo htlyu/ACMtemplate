@@ -1,61 +1,55 @@
-#ifndef ACM_DATA_STRUCTURE_RADIX_SORT
-#define ACM_DATA_STRUCTURE_RADIX_SORT
-inline void radix_sort(vector<pair<int, int>>& a, vector<pair<int, int>>& b) {
-    u64 diff = 0;
-    for (auto [x, i] : a) diff |= x ^ a.front().first;
-    b.resize(a.size());
-    for (int h = 0; diff; h += 11, diff >>= 11) {
-        if (!(diff & 2047)) continue;
-        int c[2048]{};
-        auto key = [&](int x) { return ((x ^ (1ULL << 63)) >> h) & 2047; };
-        for (auto [x, i] : a) ++c[key(x)];
-        partial_sum(c, c + 2048, c);
-        for (auto p : views::reverse(a)) b[--c[key(p.first)]] = p;
-        a.swap(b);
-    }
-}
-#endif
-
-#ifndef ACM_DATA_STRUCTURE_SCAN_AXES
-#define ACM_DATA_STRUCTURE_SCAN_AXES
-inline void scan_axes(const auto& p, const auto& q, initializer_list<int> dims,
-                      auto visit) {
-    int n = ssize(p), m = ssize(q);
-    vector<pair<int, int>> a(n + 2 * m), b;
-    // 负编号为下界，点排在上下界之间。稳定排序即闭区间。
-    for (int d : dims) {
-        for (int i = 0; i < n; i++) a[i + m] = {p[i][d], i};
-        for (int i = 0; i < m; i++)
-            a[i] = {q[i][d], i - m}, a[n + m + i] = {q[i][d + q[i].size() / 2], n + i};
-        radix_sort(a, b);
-        for (auto [x, i] : a) visit(d, i, i >= 0 && i < n);
-    }
-}
-#endif
-
 #ifndef ACM_DATA_STRUCTURE_RECTANGLE_SUM
 #define ACM_DATA_STRUCTURE_RECTANGLE_SUM
-inline vector<i128> rectangle_sum(const vector<array<int, 3>>& p,
-                                  const vector<array<int, 4>>& q) {
-    int n = p.size(), m = q.size();
-    if (!n || !m) return vector<i128>(m);
-    vector<int32_t> rank(n + 2 * m);
-    vector<i128> bit(n + 1), ans(m);
-    // 两个查询端点之间的一段点共用一个横坐标槽。
-    int h = 0;
-    bool prev = false;
-    scan_axes(p, q, {0, 1}, [&](int d, int k, bool point) {
-        if (!d)
-            rank[k + m] = (h += point && !prev), prev = point;
-        else if (point) {
-            for (int i = rank[k + m]; i <= h; i += i & -i) bit[i] += p[k][2];
-        } else {
-            int j = k < 0 ? k + m : k - n, l = rank[j], r = rank[n + m + j];
-            if (k < 0) swap(l, r);
-            for (; r; r -= r & -r) ans[j] += bit[r];
-            for (; l; l -= l & -l) ans[j] -= bit[l];
-        }
-    });
-    return ans;
+// 离线求多个矩形内的点权和，边界上的点也算。p 要排序，所以复制一份。
+inline vector<int> rectangle_sum(vector<array<int, 3>> p, const vector<array<int, 4>>& q)
+{
+  // 一次小询问：横坐标不超过 x、纵坐标排名在 l+1 到 r 的点权和。
+  // 结果乘 sign（1 或 -1）后加进第 id 个答案。
+  struct Query
+  {
+    int x, l, r, id, sign;
+  };
+  int n = p.size(), m = q.size();
+  // 纵坐标离散化：点按 y 排序，ys 记下全部 y，再把点的 y 换成排名。
+  ranges::sort(p, {}, [](auto& t) { return t[1]; });
+  vector<int> ys(n);
+  for (int i = 0; i < n; i++)
+  {
+    ys[i] = p[i][1];
+    p[i][1] = i + 1;
+  }
+  // 每个矩形拆成两次小询问：x2 及以左的减去 x1-1 及以左的。
+  vector<Query> a;
+  a.reserve(2 * m);
+  for (int i = 0; i < m; i++)
+  {
+    auto [x1, y1, x2, y2] = q[i];
+    int l = ranges::lower_bound(ys, y1) - ys.begin();
+    int r = ranges::upper_bound(ys, y2) - ys.begin();
+    a.push_back({x1 - 1, l, r, i, -1});
+    a.push_back({x2, l, r, i, 1});
+  }
+  ranges::sort(p);
+  ranges::sort(a, {}, &Query::x);
+  // 按纵坐标排名建树状数组。换题改这里：add 是加点，sum 是前缀和。
+  vector<int> bit(n + 1), ans(m);
+  auto add = [&](int i, int v)
+  {
+    for (; i <= n; i += i & -i) bit[i] += v;
+  };
+  auto sum = [&](int i)
+  {
+    int s = 0;
+    for (; i; i -= i & -i) s += bit[i];
+    return s;
+  };
+  // 从左到右扫描。先加入横坐标不超过 x 的点，再回答询问。
+  int j = 0;
+  for (auto [x, l, r, id, sign] : a)
+  {
+    for (; j < n && p[j][0] <= x; j++) add(p[j][1], p[j][2]);
+    ans[id] += sign * (sum(r) - sum(l));
+  }
+  return ans;
 }
 #endif

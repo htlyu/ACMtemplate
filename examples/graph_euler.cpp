@@ -5,62 +5,105 @@ using namespace std;
 
 #define int long long
 
-struct EulerPath {
-    vector<int> vertices, edges; // 负边号表示逆向走无向边
+// 一笔画：每条边恰好走一次，求走法。
+struct EulerPath
+{
+  // 依次经过的点和边。边号为负表示从输入的终点走向起点。
+  vector<int> vertices, edges;
 };
 inline optional<EulerPath> euler_path(int n, const vector<array<int, 2>>& edges,
-                                      bool directed = false, bool circuit = false) {
-    int m = ssize(edges);
-    if (!m) return EulerPath{vector<int>(n > 0, 1), {}};
-    EulerPath a{vector<int>(m + 1), vector<int>(m)};
-    vector<int> head(n + 1), d(n + 1), rev(directed ? 0 : m + 1);
-    auto next = [&](int e) -> int& { return e > 0 ? a.vertices[e] : rev[-e]; };
-    for (int i = 1; i <= m; ++i) {
-        auto [u, v] = edges[i - 1];
-        next(i) = exchange(head[u], i);
-        if (!directed) next(-i) = exchange(head[v], -i);
-        ++d[u];
-        --d[v];
+                                      bool directed = false, bool circuit = false)
+{
+  int m = ssize(edges);
+  // 没有边：只经过点 1。连点也没有时，两个表都是空的。
+  if (!m) return EulerPath{vector<int>(n > 0, 1), {}};
+  // 第 i 条边正着走是弧 2*i，反着走是弧 2*i+1。
+  // next 是同一起点的下一条弧。用 32 位存，省内存也更快。
+  struct Arc
+  {
+    int32_t to, next;
+  };
+  vector<Arc> arc(2 * m + 2);
+  // head[u] 是 u 的第一条还没试过的弧，0 表示没有。
+  // deg：无向图是度数，有向图是出边数减入边数。
+  vector<int> head(n + 1), deg(n + 1);
+  auto add = [&](int i, int u, int v)
+  {
+    arc[i].to = v;
+    arc[i].next = head[u];
+    head[u] = i;
+  };
+  // 换题改这里：后加的弧先走，要字典序最小就改加弧的顺序。
+  for (int i = 1; i <= m; ++i)
+  {
+    auto [u, v] = edges[i - 1];
+    add(2 * i, u, v);
+    if (!directed) add(2 * i + 1, v, u);
+    ++deg[u];
+    deg[v] += directed ? -1 : 1;
+  }
+  // 检查度数，选起点 s。odd 是 deg 为奇数的点的个数。
+  int s = edges[0][0], odd = 0;
+  for (int u = 1; u <= n; ++u)
+  {
+    if (directed && abs(deg[u]) > 1) return nullopt;
+    if (deg[u] % 2 == 0) continue;
+    ++odd;
+    if (!directed || deg[u] == 1) s = u;
+  }
+  // 换题改这里：题目指定起点时，在下一行之后检查并改 s。
+  if (odd > (circuit ? 0 : 2)) return nullopt;
+  // stk 存一路走来的弧。弧 0 是假的，当作走进起点的那条。
+  arc[0].to = s;
+  vector<int32_t> stk{0};
+  vector<char> used(m + 1);
+  EulerPath a;
+  stk.reserve(m + 1);
+  a.vertices.reserve(m + 1);
+  a.edges.reserve(m);
+  while (!stk.empty())
+  {
+    int i = stk.back(), u = arc[i].to, j = head[u];
+    if (j)
+    {
+      // 试下一条弧，这条边没走过就走过去。
+      head[u] = arc[j].next;
+      if (used[j / 2]) continue;
+      used[j / 2] = true;
+      stk.push_back(j);
     }
-    int u = edges[0][0], odd = 0;
-    for (int v = 1; v <= n; ++v) {
-        int k = directed ? max(0LL, d[v]) : d[v] & 1;
-        if (k) u = v;
-        if ((odd += k) > (circuit ? 0 : 2 - directed)) return nullopt;
+    else
+    {
+      // 没路可走，退回一步，记下这个点和走进它的边。
+      stk.pop_back();
+      a.vertices.push_back(u);
+      if (i) a.edges.push_back(i % 2 ? -(i / 2) : i / 2);
     }
-    // 边表前端暂作栈，后端放成品。点表暂作正向后继表。
-    int k = 0, r = m;
-    while (k || head[u]) {
-        if (int e = head[u]) {
-            head[u] = exchange(next(e), m + 1);
-            if (!directed && next(-e) == m + 1) continue;
-            a.edges[k++] = e;
-            u = edges[abs(e) - 1][e > 0];
-        } else {
-            e = a.edges[--r] = a.edges[--k];
-            u = edges[abs(e) - 1][e < 0];
-        }
-    }
-    if (r) return nullopt;
-    a.vertices[0] = u;
-    for (int e : a.edges) a.vertices[++r] = edges[abs(e) - 1][e > 0];
-    return a;
+  }
+  // 有的边从起点走不到。
+  if (ssize(a.edges) < m) return nullopt;
+  // 退回时是从终点往起点记的，翻转过来。
+  reverse(a.vertices.begin(), a.vertices.end());
+  reverse(a.edges.begin(), a.edges.end());
+  return a;
 }
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int type, n, m;
-    cin >> type >> n >> m;
-    vector<array<int, 2>> edges(m);
-    for (auto& [u, v] : edges) cin >> u >> v;
-    auto path = euler_path(n, edges, type == 2, true);
-    if (!path) return cout << "NO\n", 0;
-    cout << "YES\n";
-    for (int i = 0; i < m; ++i) {
-        if (i) cout << ' ';
-        cout << path->edges[i];
-    }
-    cout << '\n';
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int type, n, m;
+  cin >> type >> n >> m;
+  vector<array<int, 2>> edges(m);
+  for (auto& [u, v] : edges) cin >> u >> v;
+  auto path = euler_path(n, edges, type == 2, true);
+  if (!path) return cout << "NO\n", 0;
+  cout << "YES\n";
+  for (int i = 0; i < m; ++i)
+  {
+    if (i) cout << ' ';
+    cout << path->edges[i];
+  }
+  cout << '\n';
 }

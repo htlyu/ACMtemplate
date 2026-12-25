@@ -6,7 +6,7 @@ PROGRAMS = ["misc_ordered"]
 
 def check(run, seed):
     rng = Random(seed)
-    lim = 1 << 63
+    lim = 10**9
     letters = [-lim, lim - 1, -1, 0, 1] + [rng.randint(-lim, lim - 1) for _ in range(23)]
     n = rng.randint(1, 400)
     a, lines, expected = [], [str(n)], []

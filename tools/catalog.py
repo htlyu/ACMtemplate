@@ -13,10 +13,12 @@ CATEGORIES = {
     "string": "字符串",
     "dp": "动态规划",
     "math": "数论",
+    "poly": "多项式",
     "linear_algebra": "线性代数",
+    "geometry": "计算几何",
     "misc": "杂项",
 }
-BLOCKS = dict(zip(CATEGORIES, (71, 20, 47, 31, 17, 6, 8, 29), strict=True))
+BLOCKS = dict(zip(CATEGORIES, (71, 20, 47, 31, 17, 6, 0, 8, 0, 29), strict=True))
 
 
 def rows(path: Path, size: int):
@@ -101,4 +103,4 @@ def migration(entries: list[Entry]):
 
 def demo(entry: Entry) -> str:
     """TSV 中的字面量反斜杠 n 用作代码换行。"""
-    return "signed main() {\n    " + entry.usage.replace("\\n", "\n    ") + "\n}\n"
+    return "signed main()\n{\n  " + entry.usage.replace("\\n", "\n  ") + "\n}\n"

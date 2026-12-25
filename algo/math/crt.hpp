@@ -1,48 +1,47 @@
 #ifndef ACM_MATH_EXGCD
 #define ACM_MATH_EXGCD
-struct Bezout {
-    i128 gcd, x, y;
+// 满足 a * x + b * y = gcd 的一组结果。
+struct Bezout
+{
+  int gcd, x, y;
 };
-inline Bezout exgcd(int a, int b) {
-    int x = 1, y = 0, u = 0, v = 1;
-    while (b) {
-        if (b == 1 || b == -1) return {1, b * u, b * v};
-        int q = a / b;
-        a = exchange(b, a % b);
-        x = exchange(u, x - q * u);
-        y = exchange(v, y - q * v);
-    }
-    if (a < 0) return {-i128(a), -x, -y};
-    return {a, x, y};
+// 扩展欧几里得：求最大公因数，同时求出 x、y。
+inline Bezout exgcd(int a, int b)
+{
+  // b 为 0 时最大公因数就是 a。a 是负数就取反，让 gcd 不为负。
+  if (!b) return a < 0 ? Bezout{-a, -1, 0} : Bezout{a, 1, 0};
+  // 下一层：b * x + (a % b) * y = d。a % b 就是 a - a / b * b。
+  auto [d, x, y] = exgcd(b, a % b);
+  return {d, y, x - a / b * y};
 }
 #endif
 
 #ifndef ACM_MATH_CRT
 #define ACM_MATH_CRT
-struct Congruence {
-    int residue, modulus;
+// 答案是所有除以 modulus 余 residue 的数。
+struct Congruence
+{
+  int residue, modulus;
 };
-inline optional<Congruence> crt(const vector<pair<int, int>>& equations) {
-    int x = 0, m = 1;
-    for (auto [n, a] : equations) {
-        if (n <= 0) throw invalid_argument("non-positive modulus");
-        a %= n;
-        if (a < 0) a += n;
-        if (n > m) swap(a, x), swap(m, n);
-        if (m % n == 0) {
-            if (x % n != a) return nullopt;
-            continue;
-        }
-        auto [d, u, v] = exgcd(m, n);
-        int t = a - x, g = d;
-        if (t % g) return nullopt;
-        n /= g;
-        if (i128(m) * n > LLONG_MAX) throw overflow_error("CRT period");
-        int k = (t / g) * u % n;
-        if (k < 0) k += n;
-        x += m * k;
-        m *= n;
-    }
-    return Congruence{x, m};
+// 合并多条条件，每项是（模数，余数）。条件矛盾时返回空。
+inline optional<Congruence> crt(const vector<pair<int, int>>& equations)
+{
+  // 前面的条件合并后等价于：答案除以 m 余 x。
+  int x = 0, m = 1;
+  for (auto [n, a] : equations)
+  {
+    // 设答案是 x + m * k，要让它除以 n 余 a。
+    // a - x 不是最大公因数 g 的倍数就无解。
+    auto [g, u, v] = exgcd(m, n);
+    if ((a - x) % g) return nullopt;
+    n /= g;
+    // x 能到 1e18，u 能到 n 那么大，相乘会超过 long long，用 i128。
+    int k = (i128)((a - x) / g) * u % n;
+    // 取最小的非负 k，这样新的 x 一定小于新的周期。
+    if (k < 0) k += n;
+    x += m * k;
+    m *= n;
+  }
+  return Congruence{x, m};
 }
 #endif

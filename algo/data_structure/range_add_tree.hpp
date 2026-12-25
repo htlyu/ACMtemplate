@@ -1,84 +1,122 @@
 #ifndef ACM_DATA_STRUCTURE_RANGE_ADD_TREE
 #define ACM_DATA_STRUCTURE_RANGE_ADD_TREE
-struct RangeAddTree {
-    struct Node {
-        u128 loss;
-        u64 g[2];
-    };
-    int n;
-    i128 mx = 0;
-    // 每个切分点 m 只出现一次，恰好对应一个内点。
-    vector<Node> tr;
-    explicit RangeAddTree(const vector<int>& a) : n(max<int>(0, ssize(a) - 1)), tr(n) {
-        i128 sum = 0;
-        auto build = [&](auto&& f, int l, int r) -> int {
-            if (l == r) return sum += a[l], a[l];
-            auto before = sum;
-            int m = (l + r) >> 1, x = f(f, l, m), y = f(f, m + 1, r), z = max(x, y);
-            tr[m] = {u128(z) * (r - l + 1) - (sum - before), u64(z) - x, u64(z) - y};
-            return z;
-        };
-        if (n) mx = build(build, 1, n);
+// 懒标记线段树：区间加、单点赋值，查区间和、最大值，树上二分。
+struct RangeAddTree
+{
+  // 一段的和、最大值。add 是整段已加、但还没告诉孩子的数。
+  struct Node
+  {
+    int sum = 0, mx = -inf, add = 0;
+  };
+  int n;
+  // 节点 p 的孩子是 2p 和 2p + 1，根是 1。
+  vector<Node> tr;
+
+  // 换题改这里：左右两段的答案怎么拼成一段。
+  static Node merge(const Node& a, const Node& b)
+  {
+    return {a.sum + b.sum, max(a.mx, b.mx), 0};
+  }
+  // 换题改这里：长度为 len 的一段，每项都加 v，答案和标记怎么变。
+  void apply(int p, int len, int v)
+  {
+    tr[p].sum += v * len;
+    tr[p].mx += v;
+    tr[p].add += v;
+  }
+  void pull(int p) { tr[p] = merge(tr[2 * p], tr[2 * p + 1]); }
+  // 往孩子走之前，先把欠着的标记交给两个孩子。
+  void push(int p, int L, int R)
+  {
+    if (!tr[p].add) return;
+    int m = (L + R) / 2;
+    apply(2 * p, m - L + 1, tr[p].add);
+    apply(2 * p + 1, R - m, tr[p].add);
+    tr[p].add = 0;
+  }
+
+  // 下面的递归函数里，节点 p 管 [L,R]，要处理的是 [l,r]。
+  void build(int p, int L, int R, const vector<int>& a)
+  {
+    if (L == R)
+    {
+      tr[p] = {a[L], a[L], 0};
+      return;
     }
-    // loss=区间长乘区间最大值减去区间和。整段加无需改写节点。
-    template <bool point = false> void add(int a, int b, int d) {
-        if (a > b) return;
-        u128 v = d;
-        auto go = [&](auto&& f, int l, int r, i128 z) -> i128 {
-            if (a <= l && r <= b) {
-                // 点赋值在叶子取到旧值后转成差，回溯时仍是加法。
-                if (point) v -= z;
-                return z + v;
-            }
-            int m = (l + r) >> 1;
-            auto& u = tr[m];
-            i128 x = z - u.g[0], y = z - u.g[1];
-            if (a <= m) x = f(f, l, m, x);
-            if (m < b) y = f(f, m + 1, r, y);
-            i128 h = max(x, y);
-            u.loss +=
-                (u128(h) - z) * (r - l + 1) - v * (point ? 1 : min(r, b) - max(l, a) + 1);
-            u.g[0] = h - x;
-            u.g[1] = h - y;
-            return h;
-        };
-        mx = go(go, 1, n, mx);
+    int m = (L + R) / 2;
+    build(2 * p, L, m, a);
+    build(2 * p + 1, m + 1, R, a);
+    pull(p);
+  }
+  void add(int p, int L, int R, int l, int r, int v)
+  {
+    if (l <= L && R <= r) return apply(p, R - L + 1, v);
+    push(p, L, R);
+    int m = (L + R) / 2;
+    if (l <= m) add(2 * p, L, m, l, r, v);
+    if (m < r) add(2 * p + 1, m + 1, R, l, r, v);
+    pull(p);
+  }
+  void set(int p, int L, int R, int i, int v)
+  {
+    if (L == R)
+    {
+      tr[p] = {v, v, 0};
+      return;
     }
-    void set(int i, int v) { add<true>(i, i, v); }
-    int walk(int a, int b, auto accept) const {
-        if (a > b) return a - 1;
-        auto go = [&](auto&& f, int l, int r, i128 z) -> bool {
-            while (l < r) {
-                int m = (l + r) >> 1;
-                auto& u = tr[m];
-                if (a <= l && r <= b && accept(u128(z) * (r - l + 1) - u.loss, z))
-                    return true;
-                if (b <= m)
-                    r = m, z -= u.g[0];
-                else {
-                    if (a <= m && !f(f, l, m, z - u.g[0])) return false;
-                    l = m + 1;
-                    z -= u.g[1];
-                }
-            }
-            return accept(z, z) || (b = l - 1, false);
-        };
-        go(go, 1, n, mx);
-        return b;
+    push(p, L, R);
+    int m = (L + R) / 2;
+    if (i <= m) set(2 * p, L, m, i, v);
+    else set(2 * p + 1, m + 1, R, i, v);
+    pull(p);
+  }
+  Node query(int p, int L, int R, int l, int r)
+  {
+    if (l <= L && R <= r) return tr[p];
+    push(p, L, R);
+    int m = (L + R) / 2;
+    if (r <= m) return query(2 * p, L, m, l, r);
+    if (m < l) return query(2 * p + 1, m + 1, R, l, r);
+    return merge(query(2 * p, L, m, l, r), query(2 * p + 1, m + 1, R, l, r));
+  }
+  // 从左往右买，返回第一个买不起的位置，全买得起返回 0。
+  // k 是剩下的预算，会跟着减少。
+  int find(int p, int L, int R, int l, int r, int& k)
+  {
+    // 换题改这里：整段能不能一次收下，收下后 k 怎么变。
+    if (l <= L && R <= r && tr[p].sum <= k)
+    {
+      k -= tr[p].sum;
+      return 0;
     }
-    i128 sum(int l, int r) const {
-        u128 s = 0;
-        walk(l, r, [&](i128 x, i128) { return s += x, true; });
-        return s;
-    }
-    int maximum(int l, int r) const {
-        i128 z = LLONG_MIN;
-        walk(l, r, [&](i128, i128 x) { return z = max(z, x), true; });
-        return z;
-    }
-    int max_right(int l, int r, i128 limit) const {
-        if (limit < 0) return l - 1;
-        return walk(l, r, [&](i128 x, i128) { return x <= limit && (limit -= x, true); });
-    }
+    if (L == R) return L;
+    push(p, L, R);
+    int m = (L + R) / 2, x = 0;
+    if (l <= m) x = find(2 * p, L, m, l, r, k);
+    // 左半边已经找到就不用看右半边。
+    if (!x && m < r) x = find(2 * p + 1, m + 1, R, l, r, k);
+    return x;
+  }
+
+  // 下面是平时调用的函数，下标从 1 开始，a[0] 不用。
+  // tr 的大小取大于 n 的最小的 2 的幂再乘 2，节点编号不会超出。
+  explicit RangeAddTree(const vector<int>& a)
+      : n(ssize(a) - 1), tr(2 * bit_ceil(a.size()))
+  {
+    if (n > 0) build(1, 1, n, a);
+  }
+  void add(int l, int r, int v)
+  {
+    if (l <= r) add(1, 1, n, l, r, v);
+  }
+  void set(int i, int v) { set(1, 1, n, i, v); }
+  int sum(int l, int r) { return l <= r ? query(1, 1, n, l, r).sum : 0; }
+  int maximum(int l, int r) { return l <= r ? query(1, 1, n, l, r).mx : -inf; }
+  int max_right(int l, int r, int k)
+  {
+    if (l > r) return l - 1;
+    int x = find(1, 1, n, l, r, k);
+    return x ? x - 1 : r;
+  }
 };
 #endif

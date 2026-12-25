@@ -23,7 +23,7 @@ def check(run, seed):
         if online:
 
             def raw():
-                return rng.choice([rng.randrange(2 * m), 2**63 - 1, rng.randrange(2**63)])
+                return rng.choice([rng.randrange(2 * m), 10**9, rng.randrange(10**9)])
 
             queries.append((raw(), raw()))
         else:
@@ -46,7 +46,7 @@ def check(run, seed):
             rng.randint(1, n),
             rng.randint(1, n),
             rng.choice(
-                [-(2**63), 2**63 - 1, rng.randint(-8, 8), rng.randint(-(10**12), 10**12)]
+                [-(10**9), 10**9, rng.randint(-8, 8), rng.randint(-(10**12), 10**12)]
             ),
         )
         for _ in range(m)

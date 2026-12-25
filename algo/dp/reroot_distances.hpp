@@ -1,26 +1,42 @@
 #ifndef ACM_DP_REROOT_DISTANCES
 #define ACM_DP_REROOT_DISTANCES
-inline vector<i128> reroot_distances(const vector<vector<int>>& g,
-                                     const vector<int>& w = {}) {
-    if (g.size() <= 1) return {0};
-    vector<pair<int32_t, int32_t>> q;
-    q.reserve(g.size());
-    q.emplace_back(1, 0);
-    for (int i = 0; i < ssize(q); i++) {
-        auto [u, p] = q[i];
-        for (int v : g[u])
-            if (v != p) q.emplace_back(v, u);
-    }
-    vector<i128> a(g.size());
-    u128 sum = 0;
-    for (auto [u, p] : views::reverse(q)) {
-        a[u] += w.empty() ? 1 : w[u];
-        if (!p) break;
-        a[p] += a[u];
-        sum += a[u];
-    }
-    u128 total = exchange(a[1], sum);
-    for (auto [u, p] : q | views::drop(1)) a[u] = a[p] + total - 2 * a[u];
-    return a;
+// 对每个点 u，求各点到 u 的距离乘点权之和。
+inline vector<int> reroot_distances(const vector<vector<int>>& g,
+                                    const vector<int>& w = {})
+{
+  int n = ssize(g) - 1;
+  vector<int> ans(n + 1);
+  if (!n) return ans;
+  // fa 存父亲，order 按从根到叶的顺序存点，根是 1。
+  // 用 32 位存点号，省内存也更快。
+  vector<int32_t> fa(n + 1), order;
+  order.reserve(n);
+  order.push_back(1);
+  for (int i = 0; i < ssize(order); i++)
+  {
+    int u = order[i];
+    for (int v : g[u])
+      if (v != fa[u])
+      {
+        fa[v] = u;
+        order.push_back(v);
+      }
+  }
+  // siz[u]：u 子树的权值和，先放自己的权值，再从叶往根累加。
+  vector<int> siz = w.empty() ? vector<int>(n + 1, 1) : w;
+  for (int i = n - 1; i; i--)
+  {
+    int u = order[i];
+    siz[fa[u]] += siz[u];
+    // 换题改这里：u 子树的点去根都要经过 u 上方的边，边长是 1。
+    ans[1] += siz[u];
+  }
+  for (int i = 1; i < n; i++)
+  {
+    int u = order[i];
+    // 换题改这里：中心从父亲移到 u，子树里的点近 1，其余的点远 1。
+    ans[u] = ans[fa[u]] - siz[u] + (siz[1] - siz[u]);
+  }
+  return ans;
 }
 #endif

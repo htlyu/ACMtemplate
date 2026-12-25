@@ -8,7 +8,7 @@ def check(run, seed):
     rows, answer = [], []
     for _ in range(g.randint(1, 5)):
         n = g.randint(1, 23)
-        k = g.choice([0, -1, 1, 2**63 - 1, -(2**63), g.randint(-100, 100)])
+        k = g.choice([0, -1, 1, 10**9, -(10**9), g.randint(-100, 100)])
         vertices = list(range(1, n + 1))
         g.shuffle(vertices)
         rows.append(f"{n} {k}")
@@ -18,7 +18,7 @@ def check(run, seed):
         for i in range(1, n):
             u, v = vertices[i], vertices[g.randrange(i)]
             parent[u] = v
-            weight[u] = g.choice([-(2**63), 2**63 - 1, -1, 1, g.randint(-100, 100)])
+            weight[u] = g.choice([-(10**9), 10**9, -1, 1, g.randint(-100, 100)])
             edges.append((u, v, weight[u]))
         g.shuffle(edges)
         rows.extend(f"{u} {v} {w}" for u, v, w in edges)

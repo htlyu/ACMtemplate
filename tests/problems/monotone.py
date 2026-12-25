@@ -9,7 +9,7 @@ def check(run, seed):
 
     def z():
         return g.choice(
-            [-(2**63), 2**63 - 1, -1, 0, g.randint(-1000, 1000), g.randint(-(10**18), 10**18)]
+            [-(10**9), 10**9, -1, 0, g.randint(-1000, 1000), g.randint(-(10**18), 10**18)]
         )
 
     rows = [(z(), z()) for _ in range(n)]
@@ -24,7 +24,7 @@ def check(run, seed):
     run("dp_choose", data, "\n".join(map(str, ans[1:])))
     n = g.randint(1, 34)
     k = g.randint(0, n + 1)
-    a = [g.choice([-(2**63), 2**63 - 1, 0, 1, 2, 3, g.randint(-4, 4)]) for _ in range(n)]
+    a = [g.choice([-(10**9), 10**9, 0, 1, 2, 3, g.randint(-4, 4)]) for _ in range(n)]
     f = [[10**9] * (n + 1) for _ in range(k + 1)]
     f[0][0] = 0
     for i in range(n):

@@ -1,60 +1,95 @@
 #ifndef ACM_GRAPH_WEIGHTED_ARC
 #define ACM_GRAPH_WEIGHTED_ARC
-inline constexpr int graph_inf = LLONG_MAX;
-struct WeightedArc {
-    int to, weight, id = 0;
+// 一条出边：终点、边权、原边编号（不需要就不填）。
+struct WeightedArc
+{
+  int to, weight, id = 0;
 };
+// g[u] 存从 u 出发的所有边。
 using WeightedGraph = vector<vector<WeightedArc>>;
 #endif
 
 #ifndef ACM_GRAPH_SEGMENT_GRAPH
 #define ACM_GRAPH_SEGMENT_GRAPH
-inline void segment_nodes(int n, int l, int r, auto visit) {
-    if (n && l == 1 && r == n) {
-        visit(1);
-        return;
-    }
-    for (l += n - 1, r += n; l < r; l /= 2, r /= 2) {
-        if (l & 1) visit(l++);
-        if (r & 1) visit(--r);
-    }
-}
-struct SegmentGraph {
-    int n;
-    WeightedGraph g;
-    // [n,2n) 两侧共用叶子。内部上行、下行编号各占 n−1 个。
-    int up(int i) const { return i < n ? n + i : i - n + 1; }
-    int down(int i) const { return i < n ? 2 * n - 1 + i : i - n + 1; }
+// 线段树优化建图：给一整段点连边，不必一条条连。
+struct SegmentGraph
+{
+  int n;
+  WeightedGraph g;
+  // 线段树节点 p 在上行树、下行树里的点号。叶子共用原来的点 1..n。
+  vector<int> up, down;
 
-    explicit SegmentGraph(int n) : n(n), g(max(1LL, 3 * n - 1)) {
-        for (int i = 1; i < n; ++i) {
-            g[down(i)] = {{down(2 * i), 0}, {down(2 * i + 1), 0}};
-            for (int j : {2 * i, 2 * i + 1}) g[up(j)].emplace_back(up(i), 0);
-        }
+  explicit SegmentGraph(int n) : n(n), g(n + 1), up(4 * n), down(4 * n)
+  {
+    g.reserve(3 * n + 1);
+    if (n) build(1, 1, n);
+  }
+  void build(int p, int L, int R)
+  {
+    if (L == R)
+    {
+      up[p] = down[p] = L;
+      return;
     }
-    void from_range(int l, int r, int v, int w) {
-        segment_nodes(n, l, r, [&](int i) { g[up(i)].emplace_back(v, w); });
+    int mid = (L + R) / 2, ls = 2 * p, rs = 2 * p + 1;
+    build(ls, L, mid);
+    build(rs, mid + 1, R);
+    // 上行树孩子连父亲，下行树父亲连孩子，边权都是 0。
+    up[p] = g.size();
+    g.emplace_back();
+    g[up[ls]].emplace_back(up[p], 0);
+    g[up[rs]].emplace_back(up[p], 0);
+    down[p] = g.size();
+    g.push_back({{down[ls], 0}, {down[rs], 0}});
+  }
+  // 把区间 l..r 拆成若干个线段树节点，节点编号放进 s。
+  void split(int p, int L, int R, int l, int r, vector<int>& s)
+  {
+    if (l <= L && R <= r)
+    {
+      s.push_back(p);
+      return;
     }
-    void to_range(int u, int l, int r, int w) {
-        segment_nodes(n, l, r, [&](int i) { g[u].emplace_back(down(i), w); });
+    int mid = (L + R) / 2;
+    if (l <= mid) split(2 * p, L, mid, l, r, s);
+    if (r > mid) split(2 * p + 1, mid + 1, R, l, r, s);
+  }
+  // 返回 l..r 拆出的节点编号，空区间返回空表。预留 40 个位置够百万个点用。
+  vector<int> nodes(int l, int r)
+  {
+    vector<int> s;
+    s.reserve(40);
+    if (l <= r) split(1, 1, n, l, r, s);
+    return s;
+  }
+  // 换题改这里：下面三个函数决定连哪些边、边权是多少。
+  // 区间里每个点都连向 v。
+  void from_range(int l, int r, int v, int w)
+  {
+    for (int p : nodes(l, r)) g[up[p]].emplace_back(v, w);
+  }
+  // u 连向区间里每个点。
+  void to_range(int u, int l, int r, int w)
+  {
+    for (int p : nodes(l, r)) g[u].emplace_back(down[p], w);
+  }
+  // l1..r1 的每个点都连向 l2..r2 的每个点。
+  void add(int l1, int r1, int l2, int r2, int w)
+  {
+    auto x = nodes(l1, r1), y = nodes(l2, r2);
+    if (x.empty() || y.empty()) return;
+    // 有一段恰好是一个节点，块与块直接连，不用中转点。
+    if (x.size() == 1 || y.size() == 1)
+    {
+      for (int i : x)
+        for (int j : y) g[up[i]].emplace_back(down[j], w);
+      return;
     }
-    void add(int l, int r, int a, int b, int w) {
-        if (l > r || a > b) return;
-        auto one = [&](int l, int r) {
-            if (l == 1 && r == n) return 1LL;
-            int x = l + n - 1, d = r - l + 1;
-            return has_single_bit((u64)d) && !(x & (d - 1)) ? x / d : 0LL;
-        };
-        if (int i = one(l, r)) return to_range(up(i), a, b, w);
-        if (int i = one(a, b)) return from_range(l, r, down(i), w);
-        int v = g.size();
-        // 从最高不同位劈开，左右两半的置位数恰为规范块数。
-        int x = a + n - 1, y = b + n;
-        u64 h = bit_floor((u64)(x ^ (y - 1)));
-        int mid = (y - 1) & -h;
-        g.emplace_back().reserve(popcount((u64)(mid - x)) + popcount((u64)(y - mid)));
-        from_range(l, r, v, w);
-        to_range(v, a, b, 0);
-    }
+    // 两段都有多块时新建中转点 v，避免块与块两两连边。
+    int v = g.size();
+    g.emplace_back().reserve(y.size());
+    for (int i : x) g[up[i]].emplace_back(v, w);
+    for (int j : y) g[v].emplace_back(down[j], 0);
+  }
 };
 #endif

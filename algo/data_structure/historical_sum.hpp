@@ -1,75 +1,78 @@
 #ifndef ACM_DATA_STRUCTURE_HISTORICAL_SUM
 #define ACM_DATA_STRUCTURE_HISTORICAL_SUM
-struct HistoricalSum {
-    struct Data {
-        u128 s, h;
-    };
-    struct Node {
-        // 后两段相对三段平均值的偏差。第一段偏差为两者之和的相反数。
-        Data d[2];
-        u128 t;
-    };
-    Data total{}, pad{};
-    int n, m = 1;
-    vector<Node> tr;
-    explicit HistoricalSum(int n) : n(n), tr(n / 2 + bit_width(u64(n))) {
-        while (m < n) m *= 3;
+// 历史和：区间加、区间采样，查一段的当前和与历史和。
+// 采样 t 次，就是给每个位置的历史值加上 t 份当前值。
+struct HistoricalSum
+{
+  // sum 是当前和，his 是历史和，后三个是还没传给孩子的懒标记：
+  // 孩子里的每个数，历史值先加 times 份旧的当前值，再加 hadd，
+  // 最后当前值加 add。
+  struct Node
+  {
+    int sum, his, add, times, hadd;
+  };
+  int n;
+  vector<Node> tr;
+  explicit HistoricalSum(int n) : n(n), tr(2 * bit_ceil((u64)n)) {}
+  // 换题改这里：长 len 的整段收到标记 (a, t, h) 后怎么变。
+  // 三个数依次对应 add、times、hadd。
+  // 历史值要用旧的当前值算，所以先改 his、hadd，再改 sum、add。
+  void apply(int p, int len, int a, int t, int h)
+  {
+    auto& x = tr[p];
+    x.his += x.sum * t + h * len;
+    x.sum += a * len;
+    // 新标记的 t 次采样，会把已经攒下的 add 也各加一遍。
+    x.hadd += x.add * t + h;
+    x.times += t;
+    x.add += a;
+  }
+  void pull(int p)
+  {
+    tr[p].sum = tr[2 * p].sum + tr[2 * p + 1].sum;
+    tr[p].his = tr[2 * p].his + tr[2 * p + 1].his;
+  }
+  // 把 p 的标记传给左右孩子，长度分别是 ln 和 rn。
+  void push(int p, int ln, int rn)
+  {
+    auto& x = tr[p];
+    if (!x.add && !x.times && !x.hadd) return;
+    apply(2 * p, ln, x.add, x.times, x.hadd);
+    apply(2 * p + 1, rn, x.add, x.times, x.hadd);
+    x.add = x.times = x.hadd = 0;
+  }
+  // 节点 p 管第 L 到 R 项，给其中的第 l 到 r 项打标记 (a, t, 0)。
+  // 区间加时 t = 0，采样时 a = 0，所以两种操作共用这个函数。
+  void update(int p, int L, int R, int l, int r, int a, int t)
+  {
+    if (l <= L && R <= r)
+    {
+      apply(p, R - L + 1, a, t, 0);
+      return;
     }
-    template <char op> pair<i128, i128> walk(int l, int r, u128 v = 0) {
-        // 虚叶跟着第 n 点一起改，查询时一次扣除。
-        if (r == n) {
-            r = m;
-            if (op == '+') pad.s += v * (m - n);
-            if (op == 'S') pad.h += v * pad.s;
-        }
-        // 查询返回所取的和，修改返回增量。t 为祖先累计的采样次数。
-        auto visit = [&](auto& dfs, int p, int x, int k, Data z, u128 t) -> Data {
-            if (x > r || x + k <= l) return {};
-            if (l <= x && x + k - 1 <= r) {
-                if (op == '+') return {v * k, -v * k * t};
-                if (op == 'S') {
-                    if (k > 1 && x <= n) tr[p].t += v;
-                    return {0, v * z.s};
-                }
-                return z;
-            }
-            return dfs(dfs, p, x, k, {op == '+' ? 0 : z.s, op == '?' ? z.h : 0},
-                       op == '+' ? t : 0);
-        };
-        auto go = [&](auto& self, int p, int x, int k, Data z, u128 t) -> Data {
-            auto& [w, q] = tr[p];
-            auto& [d, e] = w;
-            constexpr u128 inv = u128(-1) / 3 * 2 + 1;
-            // 扣掉本层采样，再把两项总和各除以 3。
-            z.h = (z.h - z.s * q) * inv;
-            z.s *= inv;
-
-            k /= 3;
-            t += q;
-            auto part = [&](Data b) {
-                return visit(self, p + 1, x, k, {z.s + b.s, z.h + b.h}, t);
-            };
-            Data ans = part({-d.s - e.s, -d.h - e.h});
-            for (auto& b : w) {
-                x += k;
-                p += k / 2;
-                Data f = part(b);
-                if (op != '?') b.s += f.s, b.h += f.h;
-                ans.s += f.s;
-                ans.h += f.h;
-            }
-            if (op != '?')
-                for (auto& b : w) b.s -= ans.s * inv, b.h -= ans.h * inv;
-            ans.h += q * ans.s;
-            return ans;
-        };
-        auto [s, h] = visit(go, 0, 1, m, total, 0);
-        if (op != '?') total.s += s, total.h += h;
-        if (op == '?' && r == m) s -= pad.s, h -= pad.h;
-        return {s, h};
+    int m = (L + R) / 2;
+    push(p, m - L + 1, R - m);
+    if (l <= m) update(2 * p, L, m, l, r, a, t);
+    if (m < r) update(2 * p + 1, m + 1, R, l, r, a, t);
+    pull(p);
+  }
+  pair<int, int> query(int p, int L, int R, int l, int r)
+  {
+    if (l <= L && R <= r) return {tr[p].sum, tr[p].his};
+    int m = (L + R) / 2, sum = 0, his = 0;
+    push(p, m - L + 1, R - m);
+    if (l <= m) tie(sum, his) = query(2 * p, L, m, l, r);
+    if (m < r)
+    {
+      auto [s, h] = query(2 * p + 1, m + 1, R, l, r);
+      sum += s;
+      his += h;
     }
-    void add(int l, int r, int v) { walk<'+'>(l, r, v); }
-    void sample(int l, int r, int times = 1) { walk<'S'>(l, r, times); }
-    pair<i128, i128> query(int l, int r) { return walk<'?'>(l, r); }
+    return {sum, his};
+  }
+  void add(int l, int r, int v) { update(1, 1, n, l, r, v, 0); }
+  void sample(int l, int r, int times = 1) { update(1, 1, n, l, r, 0, times); }
+  // first 是当前和，second 是历史和。
+  pair<int, int> query(int l, int r) { return query(1, 1, n, l, r); }
 };
 #endif

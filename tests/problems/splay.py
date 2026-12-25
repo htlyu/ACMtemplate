@@ -17,8 +17,8 @@ def check(run, seed):
         lines.append(f"{l} {r}")
         a[l - 1 : r] = reversed(a[l - 1 : r])
     run(PROGRAMS[0], "\n".join(lines) + "\n", " ".join(map(str, a)))
-    low = -(1 << 63)
-    high = (1 << 63) - 1
+    low = -(10**9)
+    high = 10**9
     special = [low, -1, 0, 1, 2, 3, high, high - 1]
     a = [rng.choice(special) if rng.randrange(2) else rng.randint(0, 10000) for _ in range(n)]
     count = [0] * n

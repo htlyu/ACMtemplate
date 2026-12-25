@@ -1,86 +1,88 @@
 #ifndef ACM_GRAPH_WEIGHTED_ARC
 #define ACM_GRAPH_WEIGHTED_ARC
-inline constexpr int graph_inf = LLONG_MAX;
-struct WeightedArc {
-    int to, weight, id = 0;
+// 一条出边：终点、边权、原边编号（不需要就不填）。
+struct WeightedArc
+{
+  int to, weight, id = 0;
 };
+// g[u] 存从 u 出发的所有边。
 using WeightedGraph = vector<vector<WeightedArc>>;
 #endif
 
 #ifndef ACM_TREE_CENTROID_PAIRS
 #define ACM_TREE_CENTROID_PAIRS
-inline int centroid_pairs(const WeightedGraph& g, int limit) {
-    int n = ssize(g) - 1, ans = 0;
-    if (n < 2) return 0;
-    if (n > UINT32_MAX) throw length_error("centroid_pairs");
-    // 高位为距离。低 32 位先记点号，逆序累加子树大小时改为分支号。
-    constexpr i128 B = 1LL << 32;
-    vector<uint32_t> p(n + 1), sz(n + 1);
-    vector<int> todo{1};
-    vector<i128> a, b;
-    while (!todo.empty()) {
-        int c = todo.back();
-        todo.pop_back();
-        p[c] = c; // 已分治的点以自己为父。
-        i128 lo = 0, hi = 0;
-        int pairs = 0;
-        a.assign(1, c);
-        for (auto [v, w, id] : g[c])
-            if (p[v] != v) {
-                int l = a.size();
-                p[v] = c;
-                a.push_back(w * B + v);
-                for (int i = l; i < ssize(a); ++i) {
-                    int u = (uint32_t)a[i];
-                    i128 d = a[i] - u;
-                    lo = min(lo, d);
-                    hi = max(hi, d);
-                    sz[u] = 1;
-                    for (auto [x, y, k] : g[u])
-                        if (p[x] != x && x != p[u]) {
-                            p[x] = u;
-                            a.push_back(d + y * B + x);
-                        }
-                }
-                int m = ssize(a) - l, next = 0;
-                for (int i = ssize(a) - 1; i > l; --i) {
-                    int u = (uint32_t)a[i];
-                    a[i] += v - u;
-                    if (!next && 2LL * sz[u] >= m) next = u;
-                    sz[p[u]] += sz[u];
-                }
-                pairs += l * m;
-                if (m > 1) todo.push_back(next ? next : v);
-            }
-        sz[c] = 1;
-        if ((lo >> 32) * 2 > limit) continue;
-        if ((hi >> 32) * 2 <= limit) {
-            ans += pairs;
-            continue;
-        }
-        if (a.size() < 512)
-            ranges::sort(a);
-        else {
-            b.resize(a.size());
-            for (int k = 32; k < 128 && ((hi - lo) >> k); k += 10) {
-                int count[1024]{};
-                auto digit = [&](i128 x) { return ((x - lo) >> k) & 1023; };
-                for (i128 x : a) ++count[digit(x)];
-                partial_sum(count, count + 1024, count);
-                for (i128 x : views::reverse(a)) b[--count[digit(x)]] = x;
-                a.swap(b);
-            }
-        }
-        // sz 现在是各分支在窗口内的剩余人数。
-        for (int l = 0, r = ssize(a) - 1; l < r;) {
-            if ((a[l] >> 32) + (a[r] >> 32) > limit)
-                --sz[(uint32_t)a[r--]];
-            else {
-                ans += r - l + 1 - sz[(uint32_t)a[l]]--;
-                ++l;
-            }
-        }
+// 点分治：数树上有多少对点，路径权值和不超过 limit。
+inline int centroid_pairs(const WeightedGraph& g, int limit)
+{
+  int n = ssize(g) - 1, ans = 0;
+  if (n < 2) return 0;
+  // fa 是本轮的父亲，siz 是子树大小，vis 标记已经删掉的重心。
+  vector<int> fa(n + 1), siz(n + 1), vis(n + 1);
+  // 一个分支里，q 是 BFS 序，d[i] 是 q[i] 到重心的距离。
+  // all 收集所有分支的距离。
+  vector<int> q, d, all;
+  // todo 存每个待处理连通块的重心。第一块任选点 1。
+  vector<int> todo{1};
+  // 换题改这里：给一组到重心的距离，数出和不超过 limit 的对数。
+  auto calc = [&](vector<int>& a)
+  {
+    ranges::sort(a);
+    int res = 0, l = 0, r = ssize(a) - 1;
+    while (l < r)
+    {
+      if (a[l] + a[r] <= limit)
+      {
+        // l 和 l+1 到 r 的每一个都能配对。
+        res += r - l;
+        ++l;
+      }
+      else --r;
     }
-    return ans;
+    return res;
+  };
+  while (!todo.empty())
+  {
+    int c = todo.back();
+    todo.pop_back();
+    // 删掉重心 c，剩下的每个分支互不相连。
+    vis[c] = 1;
+    // c 自己也算一个点，距离是 0。
+    all.assign(1, 0);
+    for (auto [s, len, id] : g[c])
+      if (!vis[s])
+      {
+        // 从邻居 s 开始 BFS，走遍这个分支。
+        q.assign(1, s);
+        d.assign(1, len);
+        fa[s] = c;
+        for (int i = 0; i < ssize(q); ++i)
+        {
+          int u = q[i];
+          siz[u] = 1;
+          for (auto [v, w, k] : g[u])
+            if (v != fa[u] && !vis[v])
+            {
+              fa[v] = u;
+              q.push_back(v);
+              d.push_back(d[i] + w);
+            }
+        }
+        // 倒着走就是先孩子后父亲，累加子树大小。
+        // 第一个占到一半的点就是这个分支的重心，留到以后处理。
+        int i = ssize(q) - 1;
+        while (siz[q[i]] * 2 < ssize(q))
+        {
+          siz[fa[q[i]]] += siz[q[i]];
+          --i;
+        }
+        todo.push_back(q[i]);
+        all.insert(all.end(), d.begin(), d.end());
+        // 两端在同一分支的，路径不经过 c，先扣掉。
+        ans -= calc(d);
+      }
+    // 所有点对一起算，合起来就只剩真正经过 c 的路径。
+    ans += calc(all);
+  }
+  return ans;
 }
 #endif

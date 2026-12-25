@@ -1,41 +1,39 @@
-#ifndef ACM_DATA_STRUCTURE_MO_ORDER
-#define ACM_DATA_STRUCTURE_MO_ORDER
-inline auto mo_order(int n, int m, auto key, bool roll = false) {
-    if (!m) n = 0;
-    int b = n / sqrt(m + 1) + 1, h = roll ? 0 : bit_width((u64)n / (m + 1));
-    vector<int> end((u64(n) >> h) + 1, -1), head(n / b + 1, -1), next(m);
-    for (int i = 0; i < m; ++i) {
-        auto [x, y] = key(i);
-        int j = !roll && x / b % 2 ? n - y : y;
-        next[i] = exchange(end[j >> h], i);
-    }
-    // 从右端大桶向小桶扫，头插到左块，next 原位换链。
-    for (int i : views::reverse(end))
-        while (i >= 0) i = exchange(next[i], exchange(head[key(i).first / b], i));
-    return tuple{b, move(head), move(next)};
-}
-#endif
-
 #ifndef ACM_DATA_STRUCTURE_MO
 #define ACM_DATA_STRUCTURE_MO
+// 普通莫队：重排询问，让当前区间每次只挪一小段。
+// add、del 收到位置，get 收到询问号（从 0 起）。
 inline vector<int> mo(int n, const vector<pair<int, int>>& q, auto add, auto del,
-                      auto get) {
-    auto [b, head, ans] = mo_order(n, ssize(q), [&](int i) { return q[i]; });
-    int l = 1, r = 0;
-    for (int i : head)
-        while (i >= 0) {
-            auto [x, y] = q[i];
-            if (x > r || y < l) {
-                while (l <= r) del(r--);
-                l = x;
-                r = x - 1;
-            }
-            while (l > x) add(--l);
-            while (r < y) add(++r);
-            while (l < x) del(l++);
-            while (r > y) del(r--);
-            i = exchange(ans[i], get(i));
-        }
-    return ans;
+                      auto get)
+{
+  // m 是询问数，b 是块长，约 n/√m。m 加一是防止没有询问时除以 0。
+  int m = q.size(), b = n / sqrt(m + 1) + 1;
+  // block[k] 装左端在第 k 块的询问，每项是右端和询问号。
+  vector<vector<pair<int, int>>> block(n / b + 1);
+  for (int i = 0; i < m; ++i)
+  {
+    auto [x, y] = q[i];
+    int k = x / b;
+    // 奇数块的右端取负，变成从大到小，右指针就能一去一回。
+    block[k].emplace_back(k % 2 ? -y : y, i);
+  }
+  vector<int> ans(m);
+  // 当前区间是 [l, r]，l > r 表示空。
+  int l = 1, r = 0;
+  for (auto& v : block)
+  {
+    // 块内按右端排序。下面的 _ 是排序用的右端，不再需要。
+    ranges::sort(v);
+    for (auto [_, i] : v)
+    {
+      auto [x, y] = q[i];
+      // 先扩后缩，保证不会删掉还没加进来的位置。
+      while (l > x) add(--l);
+      while (r < y) add(++r);
+      while (l < x) del(l++);
+      while (r > y) del(r--);
+      ans[i] = get(i);
+    }
+  }
+  return ans;
 }
 #endif

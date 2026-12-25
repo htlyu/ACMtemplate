@@ -26,13 +26,16 @@ def check(run, seed):
     )
     run("linear_algebra_range", query, "\n".join(answers))
 
+    # 图上的边权读进 long long，最大 2^63 - 1。
+    hi >>= 1
+    values = [v & hi for v in values] + [1 << 62]
     n = rng.randint(1, 10)
     edges = [
         (rng.randint(1, n), rng.randint(1, n), rng.choice(values))
         for _ in range(rng.randrange(17))
     ]
     if seed % 4 == 0:
-        edges.extend([(1, n, 0), (1, n, hi), (1, 1, 1 << 63)])
+        edges.extend([(1, n, 0), (1, n, hi), (1, 1, 1 << 62)])
     elif seed % 4 == 1:
         edges.append((n, n, hi))
     elif seed % 4 == 2:

@@ -5,15 +5,17 @@ using namespace std;
 #define int long long
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int n, m;
-    cin >> n >> m;
-    if (n <= 0 || m < n) return cout << "-1\n", 0;
-    for (int i = 1; i <= n; ++i) {
-        if (i > 1) cout << ' ';
-        cout << (m / n + (i <= m % n));
-    }
-    cout << '\n';
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int n, m;
+  cin >> n >> m;
+  if (n <= 0 || m < n) return cout << "-1\n", 0;
+  for (int i = 1; i <= n; ++i)
+  {
+    if (i > 1) cout << ' ';
+    cout << (m / n + (i <= m % n));
+  }
+  cout << '\n';
 }

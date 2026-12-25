@@ -3,93 +3,98 @@
 using namespace std;
 
 #define int long long
-using u64 = unsigned long long;
-using i128 = __int128_t;
 
-inline auto mo_order(int n, int m, auto key, bool roll = false) {
-    if (!m) n = 0;
-    int b = n / sqrt(m + 1) + 1, h = roll ? 0 : bit_width((u64)n / (m + 1));
-    vector<int> end((u64(n) >> h) + 1, -1), head(n / b + 1, -1), next(m);
-    for (int i = 0; i < m; ++i) {
-        auto [x, y] = key(i);
-        int j = !roll && x / b % 2 ? n - y : y;
-        next[i] = exchange(end[j >> h], i);
-    }
-    // 从右端大桶向小桶扫，头插到左块，next 原位换链。
-    for (int i : views::reverse(end))
-        while (i >= 0) i = exchange(next[i], exchange(head[key(i).first / b], i));
-    return tuple{b, move(head), move(next)};
-}
-
+// 回滚莫队：只会加入、不会直接删除时用。
+// add(i, cur) 加入位置 i 并返回新答案，undo(i) 撤销最近一次加入。
 inline auto rollback_mo(int n, const vector<pair<int, int>>& q, auto init, auto add,
-                        auto undo) {
-    vector<decltype(init)> ans(q.size());
-    if (q.empty()) return ans;
-    auto [b, head, next] = mo_order(n, ssize(q), [&](int i) { return q[i]; }, true);
-    int mid = -1;
-    for (int p : head) {
-        mid += b;
-        int r = mid;
-        auto best = init;
-        for (int i = p; i >= 0; i = next[i]) {
-            auto [x, y] = q[i];
-            while (r < y) best = add(++r, best);
-            auto cur = best;
-            for (int j = min(y, mid); j >= x; --j) cur = add(j, cur);
-            ans[i] = cur;
-            for (int j = x; j <= min(y, mid); ++j) undo(j);
-        }
-        while (r > mid) undo(r--);
+                        auto undo)
+{
+  // m 是询问数，b 是块长，约 n/√m。m 加一是防止没有询问时除以 0。
+  int m = q.size(), b = n / sqrt(m + 1) + 1;
+  // block[k] 装左端在第 k 块的询问，每项是右端和询问号。
+  vector<vector<pair<int, int>>> block(n / b + 1);
+  for (int i = 0; i < m; ++i) block[q[i].first / b].emplace_back(q[i].second, i);
+  vector<decltype(init)> ans(m);
+  // mid 是当前块的最后一个位置。
+  int mid = -1;
+  for (auto& v : block)
+  {
+    // 块内按右端排序。
+    ranges::sort(v);
+    mid += b;
+    int r = mid;
+    // best 是块右边 [mid+1, r] 的答案，同块内 r 只增不减。
+    auto best = init;
+    for (auto [y, i] : v)
+    {
+      while (r < y) best = add(++r, best);
+      // 左边这截 [x, ed] 临时加入，从右往左加，记下答案。
+      int x = q[i].first, ed = min(y, mid);
+      auto cur = best;
+      for (int j = ed; j >= x; --j) cur = add(j, cur);
+      ans[i] = cur;
+      // 后加的先撤，所以从左往右撤。
+      for (int j = x; j <= ed; ++j) undo(j);
     }
-    return ans;
+    // 这一块做完，把右边的也撤干净。
+    while (r > mid) undo(r--);
+  }
+  return ans;
 }
 
-struct Ranks {
-    vector<int> value, id;
-    Ranks(const vector<int>& a) : value(a), id(a.size()) {
-        auto p = value | views::drop(1);
-        iota(p.begin(), p.end(), 1LL);
-        ranges::sort(p, {}, [&](int i) { return a[i]; });
-        int m = 0;
-        for (int i : p) {
-            if (!m || value[m] != a[i]) value[++m] = a[i];
-            id[i] = m;
-        }
-        value.resize(m + !a.empty());
+// 离散化：把很大的数换成 1, 2, 3, … 的名次，保持大小关系。
+struct Ranks
+{
+  // value[k] 是第 k 小的不同值，id[i] 是 a[i] 的名次。
+  vector<int> value, id;
+  Ranks(const vector<int>& a) : value(a), id(a.size())
+  {
+    // p 是下标 1 到 n，按 a 的值从小到大排好。第 0 项占位，跳过。
+    vector<int> order(a.size());
+    iota(order.begin(), order.end(), 0LL);
+    auto p = order | views::drop(1);
+    ranges::sort(p, {}, [&](int i) { return a[i]; });
+    // 从小到大扫，遇到新值名次加一。m 是当前名次。
+    int m = 0;
+    for (int i : p)
+    {
+      if (!m || value[m] != a[i]) value[++m] = a[i];
+      id[i] = m;
     }
-    int size() const { return ssize(value) - !value.empty(); }
+    // 只留下第 0 项和 m 个不同的值。
+    value.resize(m + !a.empty());
+  }
+  int size() const { return ssize(value) - !value.empty(); }
 };
 
-inline vector<i128> max_frequency_product(const vector<int>& a,
-                                          const vector<pair<int, int>>& q) {
-    auto id = Ranks(a).id;
-    vector<int> count(a.size());
-    auto add = [&](int i, i128 best) { return max(best, (i128)a[i] * ++count[id[i]]); };
-    auto undo = [&](int i) { --count[id[i]]; };
-    return rollback_mo(ssize(a) - 1, q, i128{}, add, undo);
-}
-
-inline string to_decimal(i128 x) {
-    char s[40], *p = s + 40;
-    constexpr int b = 1'000'000'000'000'000'000LL;
-    // 每份余数加上 b 得 19 位。只留下后 18 位，最高的 1 由下一份覆盖。
-    while (x != int64_t(x)) {
-        to_chars(p - 19, p, b + abs(int64_t(x % b)));
-        p -= 18, x /= b;
-    }
-    char a[20];
-    return {copy_backward(a, to_chars(a, a + 20, int64_t(x)).ptr, p), s + 40};
+// 每个询问区间内，值乘以它的出现次数，最大是多少。
+inline vector<int> max_frequency_product(const vector<int>& a,
+                                         const vector<pair<int, int>>& q)
+{
+  auto id = Ranks(a).id;
+  // cnt[c] 是编号为 c 的值当前出现了几次。
+  vector<int> cnt(a.size());
+  // 换题改这里：加入位置 i 后，答案怎么变。
+  auto add = [&](int i, int best)
+  {
+    int c = ++cnt[id[i]];
+    return max(best, a[i] * c);
+  };
+  // 撤销只减次数，旧答案由 rollback_mo 保存。
+  auto undo = [&](int i) { --cnt[id[i]]; };
+  return rollback_mo(ssize(a) - 1, q, 0LL, add, undo);
 }
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int n, q;
-    cin >> n >> q;
-    vector<int> a(n + 1);
-    for (int i = 1; i <= n; ++i) cin >> a[i];
-    vector<pair<int, int>> queries(q);
-    for (auto& [l, r] : queries) cin >> l >> r;
-    for (i128 x : max_frequency_product(a, queries)) cout << to_decimal(x) << '\n';
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int n, q;
+  cin >> n >> q;
+  vector<int> a(n + 1);
+  for (int i = 1; i <= n; ++i) cin >> a[i];
+  vector<pair<int, int>> queries(q);
+  for (auto& [l, r] : queries) cin >> l >> r;
+  for (int x : max_frequency_product(a, queries)) cout << x << '\n';
 }

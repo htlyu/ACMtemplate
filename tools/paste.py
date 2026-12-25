@@ -1,6 +1,7 @@
 """导出比赛模板片段或完整程序，核对算法与整题中的内嵌实现。"""
 
 import argparse
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,10 +96,10 @@ def program(code: str, *, full=False) -> str:
     if full:
         code += "\n" + TEMPLATE.read_text().removeprefix(env)
     else:
-        # 整题只带实际用到的类型别名。
+        # 整题只带实际用到的类型别名和常量。
         env = "".join(line for line in env.splitlines(keepends=True)
-                      if not line.startswith("using ") or " = " not in line
-                      or line.split()[1] in code)
+                      if " = " not in line
+                      or re.search(rf"\b{line.split(' = ')[0].split()[-1]}\b", code))
     first, rest = env.split("\n", 1)
     return first + "\n" + extra_headers(code) + rest + code
 

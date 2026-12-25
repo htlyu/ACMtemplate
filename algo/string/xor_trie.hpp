@@ -1,71 +1,77 @@
 #ifndef ACM_STRING_XOR_TRIE
 #define ACM_STRING_XOR_TRIE
-struct XorTrie {
-    // 叶子存键和负重数，分叉存 minimax 及 (左孩子 << 6 | 分叉位)。兄弟相邻。
-    struct Node {
-        u64 x;
-        int c;
-    };
-    vector<Node> tr{{}, {}};
-    u64 mask;
-    int spare = 0;
-    explicit XorTrie(int bits = 64) {
-        assert(1 <= bits && bits <= 64);
-        mask = ~0ULL >> (64 - bits);
+// 可增删的 01 字典树：求最大异或，以及 minimax（见下面同名函数）。
+struct XorTrie
+{
+  // ch 是 0、1 两个孩子，siz 是子树里有几个数，0 表示空。
+  // f 是只看子树里的数时 minimax 的答案。
+  // 节点很多，孩子和个数用 32 位整数省内存。
+  struct Node
+  {
+    int32_t ch[2]{}, siz = 0;
+    u64 f = 0;
+  };
+  // 1 号是根，0 号是空节点，它的孩子也是 0。
+  vector<Node> tr = vector<Node>(2);
+  // 只看每个数的低 bits 位。
+  int bits;
+  explicit XorTrie(int bits = 64) : bits(bits) {}
+  // 由两个孩子算出 p，p 的孩子按第 b 位分开。
+  void pull(int p, int b)
+  {
+    auto &l = tr[tr[p].ch[0]], &r = tr[tr[p].ch[1]];
+    // 换题改这里：只有一侧有数就照抄，两侧都有就必须付出 2^b。
+    if (!l.siz) tr[p].f = r.f;
+    else if (!r.siz) tr[p].f = l.f;
+    else tr[p].f = (1ULL << b) + min(l.f, r.f);
+  }
+  // d 为 1 是插入一份，为 -1 是删除一份。
+  bool add(u64 x, int d = 1)
+  {
+    if (d < 0 && !count(x)) return false;
+    // path[b] 是按第 b 位选孩子之前所在的节点。
+    int path[64], p = 1;
+    for (int b = bits - 1; b >= 0; --b)
+    {
+      path[b] = p;
+      tr[p].siz += d;
+      int c = x >> b & 1;
+      if (!tr[p].ch[c])
+      {
+        tr[p].ch[c] = tr.size();
+        tr.emplace_back();
+      }
+      p = tr[p].ch[c];
     }
-    u64 minimax(int p = 1) const { return tr[p].c > 0 ? tr[p].x : 0; }
-    pair<int, int> find(u64 x, int* path = nullptr) const {
-        int p = 1, h = 0;
-        while (tr[p].c > 0) {
-            if (path) path[h++] = p;
-            int i = tr[p].c;
-            p = (i >> 6) + ((x >> (i & 63)) & 1);
-        }
-        return {p, h};
+    tr[p].siz += d;
+    // 从叶子往根重算经过的节点。
+    for (int b = 0; b < bits; ++b) pull(path[b], b);
+    return true;
+  }
+  int count(u64 x) const
+  {
+    int p = 1;
+    for (int b = bits - 1; b >= 0; --b) p = tr[p].ch[x >> b & 1];
+    return tr[p].siz;
+  }
+  // 选一个数，使它与 x 的异或最大。
+  optional<u64> max_xor(u64 x) const
+  {
+    if (!tr[1].siz) return nullopt;
+    int p = 1;
+    u64 ans = 0;
+    for (int b = bits - 1; b >= 0; --b)
+    {
+      // 换题改这里：c 是想走的一侧，现在取与 x 这一位相反的。
+      int c = ~x >> b & 1;
+      // 那一侧没有数，只好走另一侧。
+      if (!tr[tr[p].ch[c]].siz) c ^= 1;
+      ans |= ((x >> b & 1) ^ c) << b;
+      p = tr[p].ch[c];
     }
-    // d 取 ±1。沿叶上溯至第一个比最高异位更高的分叉。
-    bool add(u64 x, int d = 1) {
-        assert(d == 1 || d == -1);
-        int path[64];
-        x &= mask;
-        auto [p, h] = find(x, path);
-        if (!tr[p].c || tr[p].x == x) {
-            if (!tr[p].c && d < 0) return false;
-            tr[p] = {x, tr[p].c - d};
-            if (tr[p].c || !h) return true;
-            int q = path[--h], i = tr[q].c >> 6;
-            tr[q] = tr[p ^ 1];
-            tr[i].c = exchange(spare, i);
-        } else {
-            if (d < 0) return false;
-            u64 b = bit_floor(x ^ tr[p].x);
-            while (h && tr[path[h - 1]].x < b) p = path[--h];
-            if (!spare) {
-                spare = tr.size();
-                if (spare > (LLONG_MAX >> 6)) throw length_error("XorTrie");
-                tr.resize(spare + 2);
-            }
-            int i = exchange(spare, tr[spare].c), j = i + bool(x & b);
-            tr[j] = {x, -1};
-            tr[j ^ 1] = tr[p];
-            tr[p] = {b, (i << 6) | countr_zero(b)};
-        }
-        while (h) {
-            auto& [s, c] = tr[path[--h]];
-            int i = c >> 6;
-            u64 v = (1ULL << (c & 63)) + min(minimax(i), minimax(i + 1));
-            if (s == v) break;
-            s = v;
-        }
-        return true;
-    }
-    int count(u64 x) const {
-        auto a = tr[find(x).first];
-        return a.x == (x & mask) ? -a.c : 0;
-    }
-    optional<u64> max_xor(u64 x) const {
-        if (!tr[1].c) return nullopt;
-        return (tr[find(~x).first].x ^ x) & mask;
-    }
+    return ans;
+  }
+  // 任选一个 y，让它与各数异或的最大值尽量小，返回这个最小值。
+  u64 minimax() const { return tr[1].f; }
 };
 #endif

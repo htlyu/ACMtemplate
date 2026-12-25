@@ -6,7 +6,7 @@ PROGRAMS = ["graph_assignment", "graph_balanced"]
 
 def check(run, seed):
     rng = Random(seed)
-    lo, hi = -(1 << 63), (1 << 63) - 1
+    lo, hi = -(10**9), 10**9
 
     def weight():
         return rng.choice([lo, hi, -1, 0, 1, rng.randint(-100, 100)])

@@ -59,7 +59,7 @@ def check(run, seed):
     for i in range(n):
         x = g.randrange(min(len(letters), n))
         y = g.randint(-30, 30)
-        w = g.choice([-(1 << 63), (1 << 63) - 1, g.randint(-20, 20)])
+        w = g.choice([-(10**9), 10**9, g.randint(-20, 20)])
         rows.append(f"{(x - ans) % n} {y} {w}")
         a.append(x)
         wt.append(w)

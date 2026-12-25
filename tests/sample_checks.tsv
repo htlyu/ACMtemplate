@@ -1,175 +1,404 @@
 # 模板名、期望标准输出（JSON 字符串）、执行示例后须成立的 C++ 条件。横线表示沿用原测试。
-data_structure/sparse_table	"2"	-
+data_structure/sparse_table	"4 3"	-
 data_structure/sparse_table_2d	"5"	-
-data_structure/block_rmq	"1"	-
-data_structure/next_greater	"3"	-
-data_structure/sliding_window	"4"	-
-data_structure/sliding_window_2d	"1"	-
-data_structure/erasable_heap	"-1"	-
-data_structure/dsu	"2"	-
-data_structure/relation_dsu	"1"	-
-data_structure/queue_dsu	"0"	-
-data_structure/xor_dsu	"7"	-
-data_structure/ranks	"2"	-
-data_structure/hash_table	"1"	-
-data_structure/fenwick	"2"	-
+data_structure/block_rmq	"2"	-
+data_structure/next_greater	"2 15"	-
+data_structure/sliding_window	"2 4 4 "	-
+data_structure/sliding_window_2d	"4 6"	-
+data_structure/erasable_heap	"8 3"	-
+data_structure/dsu	"3 0"	-
+data_structure/relation_dsu	"2 0"	-
+data_structure/queue_dsu	"1 -1"	-
+data_structure/xor_dsu	"7 0"	-
+data_structure/ranks	"2 1 2 9"	-
+data_structure/hash_table	"2 0"	-
+data_structure/fenwick	"7 2"	-
 data_structure/range_fenwick	"6"	-
-data_structure/fenwick_2d	"4"	-
-data_structure/range_fenwick_2d	"20"	-
-data_structure/radix_sort	-	a[0]==pair<int,int>{-1,2} && a[1]==pair<int,int>{1,0}
-data_structure/offline_rectangle_sum	"1"	-
-data_structure/subarray_minimum_sums	"1"	-
-data_structure/range_add_tree	"2"	-
-data_structure/binary_assign_tree	"999999993"	-
-data_structure/persistent_range_add	"1"	-
-data_structure/persistent_kth	"5"	-
-data_structure/persistent_mex	"2"	-
-data_structure/frequency_forest	"3"	-
-data_structure/rollback_dsu	-	!d.same(1,2) && d.pairs==3
-data_structure/offline_connectivity	"11"	-
-data_structure/color_path_counts	"2"	-
-data_structure/rectangle_union	"6"	-
+data_structure/fenwick_2d	"4 9"	-
+data_structure/range_fenwick_2d	"14"	-
+data_structure/radix_sort	"2 1 3 "	-
+data_structure/offline_rectangle_sum	"12 9"	-
+data_structure/subarray_minimum_sums	"9 4"	-
+data_structure/lazy_segment_tree	"13 3"	-
+data_structure/range_add_tree	"11 4 2"	-
+data_structure/binary_assign_tree	"5 999999995"	-
+data_structure/persistent_range_add	"30 10"	-
+data_structure/persistent_kth	"5 1 10"	-
+data_structure/persistent_mex	"2 1"	-
+data_structure/frequency_forest	"5 3"	-
+data_structure/rollback_dsu	"1 0 2"	-
+data_structure/offline_connectivity	"1:0 2:1 3:0 "	-
+data_structure/color_path_counts	"5 4"	-
+data_structure/rectangle_union	"10"	-
 data_structure/unique_subarrays	"6"	-
-data_structure/li_chao_segments	"1"	-
-data_structure/li_chao	"-1"	-
-data_structure/prefix_dot_product	"1"	-
-data_structure/visible_slopes	"1"	-
-data_structure/segment_beats	"5"	-
-data_structure/winning_cards	"1"	-
-data_structure/historical_max	"4"	-
-data_structure/historical_sum	"1"	-
-data_structure/suffix_cover_sums	"1"	-
-data_structure/splay_sequence	"1"	-
-data_structure/ordered_treap	"5"	-
-data_structure/sequence_treap	"1"	-
-data_structure/link_cut_tree	"1"	-
-data_structure/dynamic_lca	"1"	-
-data_structure/jump_forest	"2"	-
-data_structure/recent_forest	"1"	-
-data_structure/range_components	"2"	-
+data_structure/li_chao_segments	"2 1 0"	-
+data_structure/li_chao	"2 1 1 3"	-
+data_structure/prefix_dot_product	"11 5 8 "	-
+data_structure/visible_slopes	"2 3"	-
+data_structure/segment_beats	"12 4 5"	-
+data_structure/winning_cards	"2"	-
+data_structure/historical_max	"1 7"	-
+data_structure/historical_sum	"9 13"	-
+data_structure/suffix_cover_sums	"2 11 "	-
+data_structure/splay_sequence	"4\n1 4 3 2 5 "	-
+data_structure/ordered_treap	"5 3\n1 0 1 "	-
+data_structure/sequence_treap	"17 11\n2\n5 11 4 2 5 "	-
+data_structure/link_cut_tree	"40 0"	-
+data_structure/dynamic_lca	"2 1"	-
+data_structure/jump_forest	"2 3"	-
+data_structure/recent_forest	"0 0 1 "	-
+data_structure/range_components	"2 1"	-
 data_structure/spanning_width	"1"	-
 data_structure/range_blocks	"1"	-
 data_structure/range_mode	"-2"	-
-data_structure/mo_order	-	b==3 && head.size()==2 && head[0]==0 && head[1]==1 && next[0]==-1 && next[1]==-1
-data_structure/mo	-	a==vector<int>{9}
+data_structure/mo_order	"2 1 0 "	-
+data_structure/mo	"3 2"	-
 data_structure/mo_frequency	"2"	-
-data_structure/mo_updates	-	ans==vector<int>{8}
-data_structure/distinct_with_updates	-	a==vector<int>{2}
-data_structure/rollback_mo	-	a==vector<int>{10}
-data_structure/equal_span	-	a==vector<int>{2}
-data_structure/max_frequency_product	-	a.size()==1 && a[0]==5
-data_structure/path_distinct	"2"	-
-data_structure/scan_axes	"-1 0 1 -1 0 1 "	-
-data_structure/rectangle_sum	"1"	-
-data_structure/box_sum	"1"	-
-data_structure/strict_dominance	"1"	-
-data_structure/parallel_kth	-	v==vector<int>{3}
-data_structure/range_knapsack	"4"	-
-tree/hld	"1"	-
-tree/lca_rmq	"1"	-
-tree/centroid_pairs	"1"	-
-graph/topological_sort	-	order && *order==vector<int>{1,2}
-graph/weighted_arc	-	g[1][0].to==2 && g[1][0].weight==7 && !g[1][0].id
-graph/weighted_graph	-	g[1][0].id==1 && g[2][0].id==1 && g[2][0].to==1 && g[2][0].weight==7
-graph/dense_dijkstra	-	d[1]==0 && d[2]==4
-graph/distances	-	d[1]==0 && d[2]==7
-graph/radix_heap	"2"	-
-graph/dijkstra	"1"	-
-graph/checked_distances	"-7"	-
-graph/signed_paths	-	d && (*d)[1]==0 && (*d)[2]==-3
-graph/spfa	-	d && (*d)[1]==0 && (*d)[2]==-3
-graph/min_plus_row	"1"	-
+data_structure/mo_updates	"9 8 "	-
+data_structure/distinct_with_updates	"1 2 "	-
+data_structure/rollback_mo	"3 1 "	-
+data_structure/equal_span	"2 3 "	-
+data_structure/max_frequency_product	"5 6 "	-
+data_structure/path_distinct	"3 1 "	-
+data_structure/scan_axes	"2"	-
+data_structure/rectangle_sum	"9 2"	-
+data_structure/box_sum	"12"	-
+data_structure/strict_dominance	"1 0"	-
+data_structure/parallel_kth	"2 4 "	-
+data_structure/range_knapsack	"10 4"	-
+tree/hld	"15 1"	-
+tree/lca_rmq	"2 1"	-
+tree/centroid_pairs	"4"	-
+graph/topological_sort	"2 4 1 3 "	-
+graph/weighted_arc	"2 7"	-
+graph/weighted_graph	"1 7 1 3 5 2 "	-
+graph/dense_dijkstra	"4 7"	-
+graph/distances	"7 9"	-
+graph/radix_heap	"2 6 1 8 "	-
+graph/dijkstra	"9 3 2 1"	-
+graph/signed_paths	"1 4"	-
+graph/spfa	"1 4"	-
+graph/min_plus_row	"1 9"	-
 graph/floyd	"3"	-
 graph/min_cycle	"7"	-
-graph/min_plus	"4"	-
-graph/floyd_power	-	d[1][2]==-5 && d[2][1]==LLONG_MAX
-graph/layered_paths	-	d[1]==0 && d[2]==0
-graph/residue_paths	-	count==9
-graph/scc_ids	"1"	-
-graph/scc	-	s.count==2 && s.id[1]==s.id[2] && dag[s.id[1]]==vector<int>{s.id[3]}
-graph/difference_constraints	-	a && (*a)[1]==1 && (*a)[2]==2
-graph/minimum_ones	-	a && *a==vector<int>{0,0,0,1,1}
-graph/lowlink	-	!g.bridge[1] && !g.bridge[2] && g.bridge[3] && g.cut[2] && !forest.empty()
-graph/block_cut_paths	-	w && *w==-1
-graph/cactus	-	d==5
-graph/two_sat	-	x && (*x)[1]+(*x)[2]==1 && (*x)[3]
-graph/euler_path	-	trail && trail->edges.size()==2 && trail->vertices.front()==trail->vertices.back()
-graph/triangles	-	count==1
-graph/segment_graph	-	distances(t.g,1)[4]==3 && distances(t.g,2)[5]==3 && distances(t.g,3)[4]==graph_inf
-graph/range_sat	-	(sat.force(1),[&](){auto s=sat.solve();return s && (*s)[1] && !(*s)[2] && !(*s)[3];}())
-graph/sparse_graph	-	distances(t.g,4)[1]==6 && distances(t.g,2)[5]==6
-graph/bipartite_coloring	-	color && (*color)[1]==1 && (*color)[2]==2 && (*color)[3]==1
-graph/matching	-	match.size==2 && match.left[1]==2 && match.right[1]==2
+graph/min_plus	"7"	-
+graph/floyd_power	"-1"	-
+graph/layered_paths	"0 4"	-
+graph/residue_paths	"9"	-
+graph/scc_ids	"2 1 2"	-
+graph/scc	"2 1 2 1"	-
+graph/difference_constraints	"1 2 2"	-
+graph/minimum_ones	"0 0 1 1 "	-
+graph/lowlink	"4 3 2 2"	-
+graph/block_cut_paths	"3 2 5"	-
+graph/cactus	"5"	-
+graph/two_sat	"0 1 1 "	-
+graph/euler_path	"1 2 4 2 3 1 3 4 2 "	-
+graph/triangles	"2"	-
+graph/segment_graph	"3 1"	-
+graph/range_sat	"1 0 0 "	-
+graph/sparse_graph	"6 6"	-
+graph/bipartite_coloring	"1 2 1 "	-
+graph/matching	"2 2 1"	-
 graph/dinic	"3"	-
-graph/bipartite_cover	-	c.size==1 && c.right[1] && c.required_right[1] && !c.required_left[1] && !c.required_left[2]
-graph/bounded_flow	-	ans && ans->value==2 && ans->flow[1]==2
-graph/vertex_cut	-	cut && cut->first==2 && cut->second==vector<int>{2}
-graph/cut_components	-	k==2 && id[1]==1 && id[2]==1 && id[3]==2
-graph/min_cut	-	cuts[1].possible && cuts[1].required
-graph/integer_cost_flow	-	a && a->first==2 && a->second==-10
-graph/min_cost_flow	-	a && a->first==3 && a->second==-3.75L
-graph/bounded_cost_flow	-	ans && ans->first==-6 && ans->second[1]==3
-graph/assignment	-	a && a->weight==6 && a->right[1]==2 && a->right[2]==1
-graph/balanced_assignment	-	value==6
-graph/profit_cut	-	side[1] && !side[2] && f.x[1]==3
-graph/closure	-	ans.first==4 && ans.second==vector<int>{1,2}
-graph/densest_subgraph	-	nodes.size()==3
-graph/dag_cover	-	paths.size()==2 && paths[0].size()+paths[1].size()==3
-graph/antichain	-	a.width==2
-graph/flow_rollback	-	lost==5
-string/string_hash	"1"	-
-string/wide_hash	"286396029"	-
-string/prefix_function	-	p==vector<int>{0,0,1,2,3}
-string/kmp	-	pos==vector<int>{0,1,2}
-string/kmp_automaton	-	pi==vector<int>{2,3}
-string/z_function	-	z==vector<int>{3,0,1,2,0}
-string/trie	"1"	-
-string/xor_trie	"5"	-
-string/carry_trie	"4"	-
-string/neighborhood_xor	"3"	-
-string/persistent_trie	"4"	-
-string/aho_corasick	-	cnt==vector<int>{3,2,3}
-string/dynamic_aho	"0"	-
-string/suffix_array	"5"	-
-string/kasai	"1"	-
-string/suffix_info	"1"	-
-string/suffix_lcp	"3"	-
-string/sais	-	order==vector<int>{5,3,1,0,4,2}
-string/min_rotation	"1"	-
-string/suffix_automaton	-	match.size()==4 && match[0][1]==1 && match[1][1]==2 && match[2][1]==0 && match[3][1]==1
-string/generalized_sam	-	sam.distinct()==4
-string/sam_endpos	"3"	-
-string/manacher	"1"	-
-string/palindrome_tree	"1"	-
+graph/bipartite_cover	"2: L3 R1"	-
+graph/bounded_flow	"2 3 2"	-
+graph/vertex_cut	"2: 2"	-
+graph/cut_components	"3: 1 1 2 3"	-
+graph/min_cut	"00 10 10 11 "	-
+graph/integer_cost_flow	"2 3 1"	-
+graph/min_cost_flow	"2 0.3 1"	-
+graph/bounded_cost_flow	"7 1 2"	-
+graph/assignment	"6 2 1"	-
+graph/balanced_assignment	"10"	-
+graph/profit_cut	"3: 1 0"	-
+graph/closure	"4: 1 2"	-
+graph/densest_subgraph	"1 2 3 4 "	-
+graph/dag_cover	"2\n1 2 \n3 4 \n"	-
+graph/antichain	"2: 2 4\n0111"	-
+graph/flow_rollback	"1 1"	-
+string/string_hash	"1 0"	-
+string/wide_hash	"2 1"	-
+string/prefix_function	"0 0 1 2 3 "	-
+string/kmp	"0 2 "	-
+string/kmp_automaton	"2 3 2"	-
+string/z_function	"3 0 1 2 0 "	-
+string/trie	"2 3"	-
+string/xor_trie	"6 4"	-
+string/carry_trie	"1 5"	-
+string/neighborhood_xor	"1 7"	-
+string/persistent_trie	"7 5 1"	-
+string/aho_corasick	"2 1 0 3"	-
+string/dynamic_aho	"4 2"	-
+string/suffix_array	"5 3 1 0 4 2 "	-
+string/kasai	"0 1 0 "	-
+string/suffix_info	"1 15"	-
+string/suffix_lcp	"3 1"	-
+string/sais	"5 3 1 0 4 2 "	-
+string/min_rotation	"1 ababc"	-
+string/suffix_automaton	"5 1 2 0 1 "	-
+string/generalized_sam	"4 2"	-
+string/sam_endpos	"3 2 2 3"	-
+string/manacher	"1 0 4"	-
+string/palindrome_tree	"3 2 1"	-
 string/double_palindrome	"8"	-
-string/palindrome_score	"52"	-
-string/bitset_matcher	"3"	-
+string/palindrome_score	"52 105 52"	-
+string/bitset_matcher	"2 4"	-
 string/palindrome_series	"2"	-
-dp/tree_knapsack	"1"	-
+dp/tree_knapsack	"0 2 6 12 "	-
 dp/submask	"5 4 1 0 "	-
-dp/unicyclic	"8"	-
-dp/dynamic_independent_set	"5"	-
-math/inverses	"4"	-
+dp/unicyclic	"1 3 2 11"	-
+dp/dynamic_independent_set	"4 5"	-
+math/inverses	"1 4 5 2 3 6 3"	-
 linear_algebra/matrix	"55"	-
-linear_algebra/solution	"0"	-
+linear_algebra/solution	"5 1 1 none"	-
 linear_algebra/determinant	"4"	-
-linear_algebra/xor_basis	-	x && *x==5
-linear_algebra/xor_walk	-	x && *x==7
-linear_algebra/range_xor	-	ans.size()==1 && ans[0]==6
-linear_algebra/wide_xor_basis	-	y==x
-misc/kth_smallest	-	x && *x==2
-misc/inversions	"2"	-
-misc/fractional	-	abs(v-4.L/3)<1e-14L
-misc/ratio_route	-	v==0 && path==vector<int>{1,2}
+linear_algebra/xor_basis	"6 5 0"	-
+linear_algebra/xor_walk	"7"	-
+linear_algebra/range_xor	"6"	-
+linear_algebra/wide_xor_basis	"1 6"	-
+misc/kth_smallest	"30"	-
+misc/inversions	"3"	-
+misc/fractional	"2.2"	-
+misc/ratio_route	"0.5 1 3"	-
 misc/subset_count	"5"	-
-misc/merge_intervals	-	merged==vector<pair<int,int>>{{-4,6}}
-misc/int128	"27670116110564327421"	-
-misc/fast_io	"-42\n"	-
-misc/interactive_io	-	out.str()=="9\n"
+misc/merge_intervals	"1 4\n5 6\n"	-
+misc/int128	"-25000000000000000000"	-
+misc/fast_io	"0\n"	-
+misc/interactive_io	"? 3 5\n! 8\n"	-
 misc/timer	-	t.seconds()>=0
 misc/debug	-	x==3
 misc/random_data	-	edges.size()==5 && ranges::all_of(edges,[](auto e){return e[0]!=e[1] && 1<=e[2] && e[2]<=10;})
 misc/pbds	"1"	-
-misc/ordered_bag	-	x && *x==5
-misc/bitset_closure	"1"	-
-misc/dynamic_bitset	"1"	-
+misc/ordered_bag	"5 4"	-
+misc/bitset_closure	"1 3"	-
+misc/dynamic_bitset	"0 3 5 8 10 13 6"	-
+data_structure/box_sum_fast	"12"	-
+data_structure/distinct_with_updates_fast	"1 2 "	-
+data_structure/equal_span_fast	"2 3 "	-
+data_structure/fenwick_segment_tree	"4 1"	-
+data_structure/frequency_forest_fast	"5 3"	-
+data_structure/historical_max_fast	"1 7"	-
+data_structure/historical_sum_fast	"9 13"	-
+data_structure/interval_map	"30"	-
+data_structure/kd_tree	"1 0 10 1 8"	-
+data_structure/leftist_heap	"3 4 5"	-
+data_structure/li_chao_fast	"2 1 1 3"	-
+data_structure/link_cut_tree_fast	"40 0"	-
+data_structure/mo_fast	"3 2"	-
+data_structure/mo_frequency_fast	"2"	-
+data_structure/mo_order_fast	"2 1 0 "	-
+data_structure/mo_updates_fast	"9 8 "	-
+data_structure/next_greater_fast	"2 15"	-
+data_structure/offline_connectivity_fast	"1:0 2:1 3:0 "	-
+data_structure/offline_rectangle_sum_fast	"12 9"	-
+data_structure/ordered_treap_fast	"5 3\n1 0 1 "	-
+data_structure/parallel_kth_fast	"2 4 "	-
+data_structure/path_distinct_fast	"3 1 "	-
+data_structure/persistent_dsu	"1 0 2"	-
+data_structure/persistent_range_add_fast	"30 10"	-
+data_structure/persistent_segment_tree	"2 2 9 1"	-
+data_structure/range_add_tree_fast	"11 4 2"	-
+data_structure/range_blocks_fast	"1"	-
+data_structure/range_knapsack_fast	"10 4"	-
+data_structure/range_mode_fast	"-2"	-
+data_structure/rectangle_sum_fast	"9 2"	-
+data_structure/rectangle_union_fast	"10"	-
+data_structure/rollback_dsu_fast	"1 0 2"	-
+data_structure/rollback_mo_fast	"3 1 "	-
+data_structure/segment_beats_fast	"12 4 5"	-
+data_structure/segment_tree_merge	"12 7 12 5 "	-
+data_structure/sequence_treap_fast	"17 11\n2\n5 11 4 2 5 "	-
+data_structure/sliding_window_2d_fast	"4 6"	-
+data_structure/sliding_window_fast	"2 4 4 "	-
+data_structure/sparse_table_2d_fast	"5"	-
+data_structure/sparse_table_fast	"4 3"	-
+data_structure/splay_sequence_fast	"4\n1 4 3 2 5 "	-
+dp/aliens_trick	"5"	-
+dp/digit_dp	"9 20"	-
+dp/dynamic_independent_set_fast	"4 5"	-
+dp/interval_dp	"22 142 3"	-
+dp/longest_increasing	"2 4 5 4"	-
+dp/profile_dp	"3 2 3"	-
+dp/slope_trick	"2 112 4 8"	-
+dp/sum_over_subsets	"1 3 4 10 10 6 7 4 1 2 3 4 "	-
+dp/tree_knapsack_fast	"0 2 6 12 "	-
+dp/unicyclic_fast	"1 3 2 11"	-
+geometry/angle_sweep	"0 4 3"	-
+geometry/circle	"-4 4 4 2 19.635"	-
+geometry/circle_union	"10.2832 3.14159"	-
+geometry/closest_pair	"5"	-
+geometry/convex_hull	"0 0 4 0 4 4 0 4 1 0"	-
+geometry/delaunay	"3 16"	-
+geometry/geometry3d	"12 24 8"	-
+geometry/half_plane	"4 0 0 4 0 0 0"	-
+geometry/min_circle	"3 4 5"	-
+geometry/minkowski_sum	"5 2"	-
+geometry/point	"1 2 2"	-
+geometry/polygon	"24 012"	-
+geometry/rotating_calipers	"20 2 8"	-
+geometry/segment_intersection	"-1 0 2"	-
+graph/bipartite_coloring_fast	"1 2 1 "	-
+graph/block_cut_paths_fast	"3 2 5"	-
+graph/cactus_fast	"5"	-
+graph/chordal	"1 3 0"	-
+graph/difference_constraints_fast	"1 2 2"	-
+graph/dijkstra_fast	"9 3 2 1"	-
+graph/directed_mst	"12 1 2 3"	-
+graph/dominator_tree	"1 4 2"	-
+graph/euler_path_fast	"1 2 4 2 3 1 3 4 2 "	-
+graph/general_matching	"2 4 1"	-
+graph/global_min_cut	"3 2"	-
+graph/gomory_hu	"3 4"	-
+graph/k_shortest_paths	"3 2 4 5"	-
+graph/layered_paths_fast	"0 4"	-
+graph/lowlink_fast	"4 3 2 2"	-
+graph/max_clique	"3 2"	-
+graph/min_cycle_fast	"7"	-
+graph/segment_graph_fast	"3 1"	-
+graph/signed_paths_fast	"1 4"	-
+graph/sparse_graph_fast	"6 6"	-
+graph/spfa_fast	"1 4"	-
+graph/steiner_tree	"6 3 3"	-
+graph/topological_sort_fast	"2 4 1 3 "	-
+graph/triangles_fast	"2"	-
+graph/weighted_general_matching	"9 3 0"	-
+linear_algebra/determinant_fast	"4"	-
+linear_algebra/gauss_mod	"2 0 5 1 0 1 5 1 "	-
+linear_algebra/matrix_fast	"55"	-
+linear_algebra/matrix_inverse	"5 1 5 3 none"	-
+linear_algebra/matrix_tree	"3 2"	-
+linear_algebra/range_xor_fast	"6"	-
+linear_algebra/simplex	"9.6 1.6 1.2"	-
+linear_algebra/xor_basis_fast	"6 5 0"	-
+linear_algebra/xor_walk_fast	"7"	-
+math/binomial	"10 20 4 5 9"	-
+math/dirichlet_sieve	"-1 32 -2 10"	-
+math/discrete_log	"4\n3\n-1"	-
+math/euler_phi	"4 1 1 2 2 4 2 376 512"	-
+math/floor_sum	"8 8 18 23"	-
+math/lucas	"120 256 0"	-
+math/mobius	"16 5 36 27"	-
+math/multiplicative_sum	"25 3044 27"	-
+math/primitive_root	"3\n3\n0"	-
+math/square_root_mod	"3 -1"	-
+misc/big_integer	"-700000000000000000000 -14285714285714285714 2 15511210043330985984000000"	-
+misc/dancing_links	"534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179\n2"	-
+misc/date_weekday	"2 2000 4 10 2"	-
+misc/fractional_fast	"2.2"	-
+misc/inversions_fast	"3"	-
+misc/kth_smallest_fast	"30"	-
+misc/merge_intervals_fast	"1 4\n5 6\n"	-
+misc/simpson	"3.141593"	-
+misc/simulated_annealing	"13"	-
+misc/subset_count_fast	"5"	-
+poly/berlekamp_massey	"0 1 1 "	-
+poly/convolution_any	"3000000000 1000000000000000006 2000000000 \n999999986 55 999999993 \n"	-
+poly/counting_series	"1 1 2 3 5 1 1 2 5 15 0 6 11 6 1 0 1 7 6 1 0 1 1 4 38 1"	-
+poly/fast_interpolation	"1 0 1 "	-
+poly/fft	"1 5 6 15 22 13 4 "	-
+poly/lagrange	"338350 0 0 1 "	-
+poly/linear_recurrence	"55 3"	-
+poly/multipoint_evaluation	"1 6 17 0 1 8 "	-
+poly/ntt	"4 13 22 15 "	-
+poly/online_convolution	"1 1 2 3 5 "	-
+poly/poly_divide	"0 1 5 1 "	-
+poly/poly_exp	"1 1 2 4 10 "	-
+poly/poly_inverse	"1 1 1 1 "	-
+poly/poly_log	"0 1 1 4 38 "	-
+poly/poly_power	"0 0 1 2 1 \n1 329696899 710363674 "	-
+poly/poly_sqrt	"1 1 0 \n0 2 1 0 0 \n1"	-
+poly/subset_convolution	"5 16 22 60 "	-
+poly/taylor_shift	"6 8 3 "	-
+poly/walsh_transform	"13 8 3 18 11 10 "	-
+string/aho_corasick_fast	"2 1 0 3"	-
+string/generalized_sam_fast	"4 2"	-
+string/kmp_automaton_fast	"2 3 2"	-
+string/kmp_fast	"0 2 "	-
+string/lcs_bitset	"4 2"	-
+string/lyndon	"0 1 3 6 4"	-
+string/manacher_fast	"1 0 4"	-
+string/palindrome_tree_fast	"3 2 1"	-
+string/persistent_trie_fast	"7 5 1"	-
+string/prefix_function_fast	"0 0 1 2 3 "	-
+string/runs	"1 0 2 1 3 5 3 0 6 "	-
+string/suffix_automaton_fast	"5 1 2 0 1 "	-
+string/trie_fast	"2 3"	-
+string/wildcard_match	"0 2 "	-
+string/xor_trie_fast	"6 4"	-
+string/z_function_fast	"3 0 1 2 0 "	-
+tree/centroid_pairs_fast	"4"	-
+tree/centroid_tree	"14 24"	-
+tree/hld_fast	"15 1"	-
+tree/long_chain	"1 1"	-
+tree/prufer	"3 3 1-3 2-3 3-4"	-
+tree/tree_diameter	"7 2"	-
+tree/tree_difference	"6 1"	-
+poly/mod_poly	"1024 2 2"	-
+math/inverses_fast	"1 4 5 2 3 6 3"	-
+tree/kruskal	"6: 3 1 4"	-
+misc/game_sg	"0 2 3 1"	-
+dp/hamilton_path	"6 13"	-
+graph/stable_matching	"2 1 3 "	-
+tree/virtual_cut	"5"	-
+tree/virtual_cut_fast	"5"	-
+data_structure/dominance_chain	"7"	-
+data_structure/dominance_chain_fast	"7"	-
+data_structure/purchase_counts	"3 2"	-
+data_structure/tree_mo	"100 40 "	-
+data_structure/tree_mo_fast	"100 40 "	-
+dp/dice_path	"1 3 3 "	-
+dp/equal_pairs	"2"	-
+dp/knapsack	"11"	-
+dp/knapsack_bounded	"9"	-
+dp/knapsack_bounded_fast	"9"	-
+dp/knapsack_group	"9"	-
+dp/knapsack_group_fast	"9"	-
+dp/knapsack_relax	"9"	-
+dp/lower_hull	"-1 -10"	-
+dp/lower_hull_fast	"-1 -10"	-
+dp/min_flips	"2"	-
+dp/monotone_dp	"1 3-4 1-2 "	-
+dp/monotone_dp_fast	"1 3-4 1-2 "	-
+dp/partition_cost	"10"	-
+dp/partition_cost_fast	"10"	-
+dp/reroot_distances	"5 3 5 5 13"	-
+dp/reroot_distances_fast	"5 3 5 5 13"	-
+dp/top_k_penalty	"3 6 9 "	-
+dp/top_k_penalty_fast	"3 6 9 "	-
+graph/replacement_paths	"10 9 1"	-
+linear_algebra/gauss	"3.00 1.00 1"	-
+linear_algebra/gauss_fast	"3.00 1.00 1"	-
+linear_algebra/xor_gauss	"0 1 0 "	-
+linear_algebra/xor_gauss_fast	"0 1 0 "	-
+math/crt	"9 12"	-
+math/crt_fast	"9 12"	-
+math/divisors	"1 2 4 3 6 12 "	-
+math/divisors_fast	"1 2 4 3 6 12 "	-
+math/exgcd	"6 -1 2\n-2 4"	-
+math/exgcd_fast	"6 -1 2\n-2 4"	-
+math/pollard_rho	"2 2 2 3 3 5 \n998244353 1000000007 \n1 24"	-
+math/positive_solutions	"3 1 7 2 6"	-
+math/sieve	"2 3 5 7 11 13 17 19 2 2 3 6 1"	-
+math/sieve_fast	"2 3 5 7 11 13 17 19 2 2 3 6 1"	-
+misc/argmin_int	"3"	-
+misc/argmin_int_fast	"3"	-
+misc/ternary_search	"2.000 5.000"	-
+misc/ternary_search_fast	"2.000 5.000"	-
+string/border_series	"10 10 40"	-
+string/subtree_distance_xor	"4 7 4 "	-
+tree/boruvka	"8"	-
+tree/boruvka_fast	"8"	-
+tree/cartesian_tree	"3 1 4"	-
+tree/cartesian_tree_fast	"3 1 4"	-
+tree/kruskal_tree	"8: 3 4"	-
+tree/kruskal_tree_fast	"8: 3 4"	-
+tree/prim	"5"	-
+tree/subtree_modes	"2 2 5 3 "	-
+tree/subtree_modes_fast	"2 2 5 3 "	-
+tree/tree_hash	"1 3 2 3"	-
+tree/tree_hash_fast	"1 3 2 3"	-
+tree/virtual_colors	"1 2 2 "	-
+tree/virtual_colors_fast	"1 2 2 "	-
+tree/virtual_tree	"1:2 2:2 3:1 4:1 "	-
+tree/virtual_tree_fast	"1:2 2:2 3:1 4:1 "	-

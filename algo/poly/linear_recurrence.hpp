@@ -1,0 +1,197 @@
+#ifndef ACM_POLY_MOD_POLY
+#define ACM_POLY_MOD_POLY
+// 系数用 32 位存，省内存也更快。两个系数相乘前要先转成 int。
+using u32 = unsigned;
+using Poly = vector<u32>;
+// 换模数改这里，必须是质数。用到 ntt 的模板不能换。
+const int mod = 998244353;
+// a 的 b 次方。只写 qpow(a) 就是 a 的逆元。
+int qpow(int a, int b = mod - 2)
+{
+  int r = 1;
+  for (; b; b /= 2, a = a * a % mod)
+    if (b % 2) r = r * a % mod;
+  return r;
+}
+#endif
+
+#ifndef ACM_POLY_NTT
+#define ACM_POLY_NTT
+// 要反复乘的数 w。q 是 w · 2³² / mod 取整，用它估出商，乘的时候就不用除法。
+struct Twiddle
+{
+  u32 w, q;
+  Twiddle(u64 w) : w(w), q((w << 32) / mod) {}
+  // 结果与 w · x 同余，在 0 到 2mod 之间。
+  u32 operator*(u32 x) { return x * w - u32((u64)x * q >> 32) * mod; }
+};
+// 变换的基本一步：正变换算 a + wb 和 a - wb，逆变换倒着做。
+// 中途不化到最简，正变换的数都小于 4mod，逆变换的数都小于 2mod。
+template <bool inv> void butterfly(u32& a, u32& b, Twiddle w)
+{
+  const u32 M = 2 * mod;
+  u32 x = a, y = b;
+  // min(x, x - M)：x 够减才减 M，不够减时 x - M 会绕成很大的数。
+  if (inv) a = min(x + y, x + y - M), b = w * (x - y + M);
+  else x = min(x, x - M), y = w * y, a = x + y, b = x - y + M;
+}
+// 单位根表，第 k 段用 ntt_w[k]，不够长时自动翻倍。
+Poly ntt_w{1};
+// ntt(f) 是正变换，得到次序打乱的点值；intt(f) 把它们还原成系数。
+// f 的长度必须是 2 的幂。
+template <bool inv = false> void ntt(Poly& f)
+{
+  int n = f.size(), odd = countr_zero((u64)n) % 2;
+  while (ssize(ntt_w) < n / 2)
+  {
+    int m = ntt_w.size(), g = qpow(3, mod / 4 / m);
+    for (int i = 0; i < m; ++i) ntt_w.push_back(ntt_w[i] * g % mod);
+  }
+  // 把长 4h 的第 k 段一次做两层，数组少扫一半遍数。
+  // u 是外层的根，v、w 是内层左右两段的根。
+  auto two = [&](int k, int h)
+  {
+    u32* p = &f[4 * h * k];
+    Twiddle u = ntt_w[k], v = ntt_w[2 * k], w = ntt_w[2 * k + 1];
+    for (int i = 0; i < h; ++i)
+    {
+      u32 a = p[i], b = p[i + h], c = p[i + 2 * h], d = p[i + 3 * h];
+      if (!inv) butterfly<inv>(a, c, u), butterfly<inv>(b, d, u);
+      butterfly<inv>(a, b, v), butterfly<inv>(c, d, w);
+      if (inv) butterfly<inv>(a, c, u), butterfly<inv>(b, d, u);
+      p[i] = a, p[i + h] = b, p[i + 2 * h] = c, p[i + 3 * h] = d;
+    }
+  };
+  if (!inv)
+  {
+    // 层数是奇数时，最长的那层单独做。
+    for (int i = 0; i < odd * n / 2; ++i) butterfly<inv>(f[i], f[i + n / 2], 1);
+    for (int h = n >> (2 + odd); h > 1; h /= 4)
+      for (int k = 0; 4 * h * k < n; ++k) two(k, h);
+  }
+  // h = 1 单独写成常数，编译器才会几段一起算。
+  for (int k = 0; k < n / 4; ++k) two(k, 1);
+  if (inv)
+  {
+    for (int h = 4; 4 * h <= n; h *= 4)
+      for (int k = 0; 4 * h * k < n; ++k) two(k, h);
+    for (int i = 0; i < odd * n / 2; ++i) butterfly<inv>(f[i], f[i + n / 2], 1);
+    // 用的还是正变换的根，所以要翻转。
+    reverse(f.begin() + 1, f.end());
+  }
+  // 化到 0 至 mod - 1，逆变换还要除以 n。
+  // mod - (mod - 1) / n 就是 n 的逆元。
+  Twiddle g = inv ? mod - (mod - 1) / n : 1;
+  for (u32& x : f) x = g * x, x = min(x, x - (u32)mod);
+}
+const auto intt = ntt<true>;
+// 返回 a 与 b 的乘积。
+Poly convolve(Poly a, Poly b)
+{
+  if (a.empty() || b.empty()) return {};
+  int m = a.size() + b.size() - 1, n = bit_ceil((u64)m);
+  a.resize(n), b.resize(n);
+  ntt(a), ntt(b);
+  for (int i = 0; i < n; ++i) a[i] = (int)a[i] * b[i] % mod;
+  intt(a), a.resize(m);
+  return a;
+}
+#endif
+
+#ifndef ACM_POLY_POLY_INVERSE
+#define ACM_POLY_POLY_INVERSE
+// 求逆：返回 g，使 f 乘 g 的前 n 项是 1, 0, 0, ...，n 是 f 的长度。
+// f 为空或常数项是 0 时没有逆，返回空。
+Poly poly_inverse(const Poly& f)
+{
+  int m = f.size();
+  if (!m || !f[0]) return {};
+  // g 存已经求对的前 h 项，每轮翻倍。
+  Poly g{(u32)qpow(f[0])};
+  for (int h = 1; h < m; h *= 2)
+  {
+    // 都用长 2h 的变换。乘积超出 2h 的部分绕回到前 h 项，
+    // 前 h 项本来就不要，所以清零，后 h 项不受影响。
+    Poly a(f.begin(), f.begin() + min(2 * h, m)), b = g;
+    a.resize(2 * h), b.resize(2 * h);
+    ntt(b);
+    // 第一轮得到 f 乘 g 的后 h 项 e，第二轮得到 e 乘 g。
+    for (int t = 0; t < 2; ++t)
+    {
+      ntt(a);
+      for (int i = 0; i < 2 * h; ++i) a[i] = (int)a[i] * b[i] % mod;
+      intt(a);
+      fill(a.begin(), a.begin() + h, 0);
+    }
+    // 牛顿迭代：新的后 h 项是 -e 乘 g，前 h 项不变。
+    g.resize(2 * h);
+    for (int i = h; i < 2 * h; ++i) g[i] = (mod - a[i]) % mod;
+  }
+  g.resize(m);
+  return g;
+}
+#endif
+
+#ifndef ACM_POLY_LINEAR_RECURRENCE
+#define ACM_POLY_LINEAR_RECURRENCE
+// 返回分式 P / Q 展开成幂级数后 x 的 k 次方的系数，Q[0] 不能是 0。
+int fraction_coefficient(Poly P, Poly Q, int k)
+{
+  // P 不超过 n 项，Q 不超过 n + 1 项。z 一直是分母当前的常数项。
+  int n = bit_ceil(max(P.size(), Q.size() - 1)), z = Q[0];
+  // 每个取值点 x 的 2n 次方都是 1，所以 2n-1 次方就是 1/x。
+  // e 存各点的 1/x，后面除以 x 要用。
+  Poly e(2 * n);
+  e[2 * n - 1] = 1;
+  P.resize(2 * n), Q.resize(2 * n);
+  ntt(e), ntt(P), ntt(Q);
+  // t[i] 是 2n 次单位根 g 的 i 次方，补点值时用。
+  Poly t;
+  int g = qpow(3, (mod - 1) / (2 * n));
+  for (int i = 0, x = 1; i < n; ++i, x = x * g % mod) t.push_back(x);
+  for (; k >= n; k /= 2)
+  {
+    // 第 2i 和 2i+1 个点互为相反数，F[2i+1] 就是 F(-x)。
+    // 分母换成 2Q(x)Q(-x)，分子换成 P(x)Q(-x) 的偶数项或奇数项的 2 倍。
+    for (int i = 0; i < n; ++i)
+    {
+      int a = P[2 * i] * (int)Q[2 * i + 1], b = P[2 * i + 1] * (int)Q[2 * i];
+      if (k % 2) P[i] = ((a - b) % mod + mod) * e[2 * i] % mod;
+      else P[i] = (a + b) % mod;
+      Q[i] = 2 * (int)Q[2 * i] * Q[2 * i + 1] % mod;
+    }
+    z = 2 * z * z % mod;
+    // 现在只有前 n 个点值，还原成系数再补出后 n 个。
+    for (Poly* f : {&P, &Q})
+    {
+      Poly h(f->begin(), f->begin() + n);
+      intt(h);
+      // 分母的 n 次项绕回到了常数项，在后 n 个点上它应当变号。
+      if (f == &Q) h[0] = (2 * z + mod - h[0]) % mod;
+      for (int i = 0; i < n; ++i) h[i] = (int)t[i] * h[i] % mod;
+      ntt(h);
+      copy(h.begin(), h.end(), f->begin() + n);
+    }
+  }
+  // k 已小于 n，直接用逆元的前 k+1 项。
+  intt(P), intt(Q);
+  Q.resize(k + 1);
+  Q = poly_inverse(Q);
+  int s = 0;
+  for (int i = 0; i <= k; ++i) s = (s + (int)P[i] * Q[k - i]) % mod;
+  return s;
+}
+// 递推式 a[i] = c[1]a[i-1] + c[2]a[i-2] + ... + c[d]a[i-d]，返回 a[k]。
+// c[0] 不用，a 从 a[0] 开始，至少给 d 项。
+int linear_recurrence(Poly a, Poly c, int k)
+{
+  int d = c.size() - 1;
+  // Q 是 1 - c[1]x - c[2]x² - ...，a 乘 Q 从第 d 项起全是 0。
+  for (u32& x : c) x = (mod - x) % mod;
+  c[0] = 1;
+  a.resize(d);
+  a = convolve(a, c);
+  a.resize(d);
+  return fraction_coefficient(a, c, k);
+}
+#endif

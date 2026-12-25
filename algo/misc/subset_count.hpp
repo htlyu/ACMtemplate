@@ -1,51 +1,43 @@
 #ifndef ACM_MISC_SUBSET_COUNT
 #define ACM_MISC_SUBSET_COUNT
-inline int count_subsets_leq(const vector<int>& a, int limit) {
-    int n = max<int>(0, ssize(a) - 1);
-    assert(n < 63);
-    i128 lo = i128(limit) + 1, hi = -i128(limit), prev = 0;
-    vector<i128> v;
-    for (auto w : a | views::drop(1)) {
-        i128 x = abs((i128)w);
-        (w < 0 ? lo : hi) += x;
-        if (x) v.push_back(x);
+// 数出 a[1..n] 有多少个子集，元素和不超过 limit。含空集。
+inline int count_subsets_leq(const vector<int>& a, int limit)
+{
+  int n = ssize(a) - 1;
+  // 列出 a[l..r] 的所有子集和，从小到大，每项是 (和, 有几种选法)。
+  auto build = [&](int l, int r)
+  {
+    vector<pair<int, int>> v{{0, 1}}, t;
+    for (int k = l; k <= r; ++k)
+    {
+      // v 是不选 a[k] 的和，每项加 a[k] 就是选它的和，两列都有序。
+      // 像归并排序那样合成一列 t，和相同的并成一项。
+      int m = v.size(), i = 0, j = 0;
+      t.clear();
+      t.reserve(2 * m);
+      while (i < m || j < m)
+      {
+        pair<int, int> p;
+        if (j == m || (i < m && v[i].first <= v[j].first + a[k])) p = v[i++];
+        else p = {v[j].first + a[k], v[j].second}, ++j;
+        if (!t.empty() && t.back().first == p.first) t.back().second += p.second;
+        else t.push_back(p);
+      }
+      swap(v, t);
     }
-    i128 t = min(lo, hi);
-    ranges::sort(v);
-    int m = v.size();
-    vector<i128> h{t};
-    for (int i = 0; i < 4 && !v.empty(); i++) {
-        for (int j = h.size(); j--;) h.push_back(h[j] - v.back());
-        v.pop_back();
-    }
-    // 正权同和子集构成反链，方案数至多 C(62,31) < 2^59。
-    constexpr int mask = (1LL << 59) - 1;
-    vector<i128> b{1}, c{1};
-    i128 cap = t * (1LL << 59);
-    for (auto x : v) {
-        if (x >= t) break;
-        if (exchange(prev, x) != x && b.size() > c.size()) b.swap(c);
-        x <<= 59;
-        int i = b.size(), j = ranges::lower_bound(b, cap - x) - b.begin(), k = i + j;
-        b.resize(k);
-        while (j) {
-            auto y = b[--j] + x;
-            while (b[i - 1] > (y | mask)) b[--k] = b[--i];
-            if ((b[i - 1] ^ y) <= mask) y += b[--i] & mask;
-            b[--k] = y;
-        }
-        b.erase(b.begin() + i, b.begin() + k);
-    }
-    int ans = 0;
-    for (auto r : h) {
-        int j = 0, sum = 0;
-        cap = r * (1LL << 59);
-        for (auto x : b | views::reverse) {
-            while (j < ssize(c) && c[j] < cap - x) sum += c[j++] & mask;
-            ans += sum * (x & mask);
-        }
-    }
-    ans <<= n - m;
-    return lo <= hi ? ans : (1LL << n) - ans;
+    return v;
+  };
+  // 折半：左右两半各列一张表。
+  auto x = build(1, n / 2), y = build(n / 2 + 1, n);
+  // 左半的和 s 从大到小看，c 是和为 s 的选法数。
+  // 右半能配的只增不减，cnt 是右半目前能配的选法数。
+  int ans = 0, cnt = 0, j = 0;
+  for (auto [s, c] : x | views::reverse)
+  {
+    // 换题改这里：什么样的两半能配在一起。
+    while (j < ssize(y) && s + y[j].first <= limit) cnt += y[j++].second;
+    ans += c * cnt;
+  }
+  return ans;
 }
 #endif

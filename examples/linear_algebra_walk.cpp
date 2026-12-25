@@ -1,59 +1,75 @@
-// 读 n、m 与 m 条无向带权边 (u,v,w)。输出 1 到 n 可重复走边的最大异或和，不可达输出 -1。
+// 读 n、m 与 m 条无向带权边 (u,v,w)，0 ≤ w < 2⁶³。输出 1 到 n
+// 可重复走边的最大异或和，不可达输出 -1。
 #include <bits/stdc++.h>
 using namespace std;
 
 #define int long long
 using u64 = unsigned long long;
 
-inline optional<u64> max_xor_walk(int n, const vector<tuple<int, int, u64>>& edges,
-                                  int source, int target) {
-    vector<int> p(n + 1, -1);
-    vector<u64> d(n + 1);
-    auto find = [&](auto&& self, int u) -> int {
-        if (p[u] < 0) return u;
-        int v = p[u];
-        p[u] = self(self, v);
-        d[u] ^= d[v];
-        return p[u];
-    };
-    for (auto [u, v, w] : edges) {
-        int a = find(find, u), b = find(find, v);
-        if (a == b) continue;
-        if (p[a] > p[b]) swap(a, b);
-        p[a] += p[b];
-        p[b] = a;
-        d[b] = d[u] ^ d[v] ^ w;
-        if (p[a] == -n) break;
+// 从 source 走到 target，点和边可重复走，求最大异或和。
+inline optional<u64> max_xor_walk(int n, const vector<array<int, 3>>& edges, int source,
+                                  int target)
+{
+  // 邻接表：u 的邻居放在 to[st[u]] 到 to[st[u+1]-1]，存 {点, 边权}。
+  // 先数每个点有几条边，加成前缀和，再从每段末尾往前填。
+  vector<int> st(n + 2);
+  for (auto [u, v, w] : edges)
+  {
+    ++st[u];
+    ++st[v];
+  }
+  for (int i = 1; i <= n + 1; ++i) st[i] += st[i - 1];
+  vector<pair<int, int>> to(2 * edges.size());
+  for (auto [u, v, w] : edges)
+  {
+    to[--st[u]] = {v, w};
+    to[--st[v]] = {u, w};
+  }
+  // 从起点 BFS，d[u] 是搜索树上起点到 u 的路径异或和。
+  vector<u64> d(n + 1);
+  vector<char> vis(n + 1);
+  vector<int> que{source};
+  vis[source] = 1;
+  for (int k = 0; k < ssize(que); ++k)
+  {
+    int u = que[k];
+    for (int i = st[u]; i < st[u + 1]; ++i)
+    {
+      auto [v, w] = to[i];
+      if (vis[v]) continue;
+      vis[v] = 1;
+      d[v] = d[u] ^ w;
+      que.push_back(v);
     }
-    int s = find(find, source);
-    if (find(find, target) != s) return nullopt;
-    for (int u = 1; u <= n; ++u) find(find, u);
-    p[s] = s;
-    // 树边给出零，额外的边给出基本环。只收源所在块。
-    vector<u64> row;
-    for (auto [u, v, w] : edges)
-        if (p[u] == s) {
-            u64 x = d[u] ^ d[v] ^ w;
-            if (!x) continue;
-            for (u64 y : row) x = min(x, x ^ y);
-            if (x) row.push_back(x);
-            if (row.size() == 64) return ~0ULL;
-        }
-    u64 ans = d[source] ^ d[target];
-    for (u64 x : row) ans = max(ans, ans ^ x);
-    return ans;
+  }
+  // 两点不连通就走不到。
+  if (!vis[target]) return nullopt;
+  // 线性基：b[i] 是最高位的 1 在第 i 位的数，0 表示还没有。
+  array<u64, 64> b{};
+  for (auto [u, v, w] : edges)
+  {
+    if (!vis[u]) continue;
+    // 这条边加上树上的路围成环，x 是环的异或和。树边得到 0。
+    u64 x = d[u] ^ d[v] ^ w;
+    // x 的第 i 位是 1 时，异或 b[i] 才会变小，所以取 min。
+    for (int i = bit_width(x) - 1; i >= 0; --i) x = min(x, x ^ b[i]);
+    if (x) b[bit_width(x) - 1] = x;
+  }
+  // 换题改这里：先取树上的路，再从高位到低位，变大就异或。
+  u64 ans = d[target];
+  for (int i = 63; i >= 0; --i) ans = max(ans, ans ^ b[i]);
+  return ans;
 }
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int n, m;
-    cin >> n >> m;
-    vector<tuple<int, int, u64>> edges(m);
-    for (auto& [u, v, w] : edges) cin >> u >> v >> w;
-    if (auto x = max_xor_walk(n, edges, 1, n))
-        cout << *x << '\n';
-    else
-        cout << "-1\n";
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int n, m;
+  cin >> n >> m;
+  vector<array<int, 3>> edges(m);
+  for (auto& [u, v, w] : edges) cin >> u >> v >> w;
+  if (auto x = max_xor_walk(n, edges, 1, n)) cout << *x << '\n';
+  else cout << "-1\n";
 }

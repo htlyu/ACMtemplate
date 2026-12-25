@@ -1,22 +1,30 @@
 #ifndef ACM_GRAPH_DENSE_DIJKSTRA
 #define ACM_GRAPH_DENSE_DIJKSTRA
-inline vector<int> dense_dijkstra(const vector<vector<int>>& g, int s) {
-    int n = ssize(g) - 1;
-    vector<int> d(n + 1, LLONG_MAX);
-    if (n <= 0) return d;
-    d[s] = 0;
-    while (s) {
-        auto& row = g[s];
-        u64 x = d[s], best = LLONG_MAX;
-        d[s] |= LLONG_MIN;
-        s = 0;
-        for (int v = 1; v <= n; ++v)
-            if (d[v] >= 0) {
-                d[v] = min<u64>(d[v], x + row[v]);
-                if ((u64)d[v] < best) best = d[s = v];
-            }
-    }
-    for (auto& x : d) x &= LLONG_MAX;
-    return d;
+// 用邻接矩阵求 s 到每个点的最短距离，g[u][v] 是 u 到 v 的边权。
+inline vector<int> dense_dijkstra(const vector<vector<int>>& g, int s)
+{
+  int n = ssize(g) - 1;
+  vector<int> d(n + 1, inf);
+  if (n <= 0) return d;
+  // done[v] 为 1 表示 v 的最短距离已经确定。
+  vector<char> done(n + 1);
+  d[s] = 0;
+  // u 是这一轮要确定的点，第一轮就是起点。
+  int u = s;
+  while (u)
+  {
+    done[u] = 1;
+    // 用 u 更新还没确定的点，同时选出其中最近的，下一轮确定它。
+    // d[0] 一直是 inf，没有能走到的点时 next 仍为 0，循环结束。
+    int next = 0;
+    for (int v = 1; v <= n; ++v)
+      if (!done[v])
+      {
+        d[v] = min(d[v], d[u] + g[u][v]);
+        if (d[v] < d[next]) next = v;
+      }
+    u = next;
+  }
+  return d;
 }
 #endif

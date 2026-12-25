@@ -1,43 +1,40 @@
-#ifndef ACM_DATA_STRUCTURE_MO_ORDER
-#define ACM_DATA_STRUCTURE_MO_ORDER
-inline auto mo_order(int n, int m, auto key, bool roll = false) {
-    if (!m) n = 0;
-    int b = n / sqrt(m + 1) + 1, h = roll ? 0 : bit_width((u64)n / (m + 1));
-    vector<int> end((u64(n) >> h) + 1, -1), head(n / b + 1, -1), next(m);
-    for (int i = 0; i < m; ++i) {
-        auto [x, y] = key(i);
-        int j = !roll && x / b % 2 ? n - y : y;
-        next[i] = exchange(end[j >> h], i);
-    }
-    // 从右端大桶向小桶扫，头插到左块，next 原位换链。
-    for (int i : views::reverse(end))
-        while (i >= 0) i = exchange(next[i], exchange(head[key(i).first / b], i));
-    return tuple{b, move(head), move(next)};
-}
-#endif
-
 #ifndef ACM_DATA_STRUCTURE_ROLLBACK_MO
 #define ACM_DATA_STRUCTURE_ROLLBACK_MO
+// 回滚莫队：只会加入、不会直接删除时用。
+// add(i, cur) 加入位置 i 并返回新答案，undo(i) 撤销最近一次加入。
 inline auto rollback_mo(int n, const vector<pair<int, int>>& q, auto init, auto add,
-                        auto undo) {
-    vector<decltype(init)> ans(q.size());
-    if (q.empty()) return ans;
-    auto [b, head, next] = mo_order(n, ssize(q), [&](int i) { return q[i]; }, true);
-    int mid = -1;
-    for (int p : head) {
-        mid += b;
-        int r = mid;
-        auto best = init;
-        for (int i = p; i >= 0; i = next[i]) {
-            auto [x, y] = q[i];
-            while (r < y) best = add(++r, best);
-            auto cur = best;
-            for (int j = min(y, mid); j >= x; --j) cur = add(j, cur);
-            ans[i] = cur;
-            for (int j = x; j <= min(y, mid); ++j) undo(j);
-        }
-        while (r > mid) undo(r--);
+                        auto undo)
+{
+  // m 是询问数，b 是块长，约 n/√m。m 加一是防止没有询问时除以 0。
+  int m = q.size(), b = n / sqrt(m + 1) + 1;
+  // block[k] 装左端在第 k 块的询问，每项是右端和询问号。
+  vector<vector<pair<int, int>>> block(n / b + 1);
+  for (int i = 0; i < m; ++i) block[q[i].first / b].emplace_back(q[i].second, i);
+  vector<decltype(init)> ans(m);
+  // mid 是当前块的最后一个位置。
+  int mid = -1;
+  for (auto& v : block)
+  {
+    // 块内按右端排序。
+    ranges::sort(v);
+    mid += b;
+    int r = mid;
+    // best 是块右边 [mid+1, r] 的答案，同块内 r 只增不减。
+    auto best = init;
+    for (auto [y, i] : v)
+    {
+      while (r < y) best = add(++r, best);
+      // 左边这截 [x, ed] 临时加入，从右往左加，记下答案。
+      int x = q[i].first, ed = min(y, mid);
+      auto cur = best;
+      for (int j = ed; j >= x; --j) cur = add(j, cur);
+      ans[i] = cur;
+      // 后加的先撤，所以从左往右撤。
+      for (int j = x; j <= ed; ++j) undo(j);
     }
-    return ans;
+    // 这一块做完，把右边的也撤干净。
+    while (r > mid) undo(r--);
+  }
+  return ans;
 }
 #endif

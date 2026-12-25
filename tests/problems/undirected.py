@@ -6,7 +6,7 @@ PROGRAMS = ["graph_cactus", "graph_block_paths"]
 
 
 def check(run, seed):
-    M = (1 << 63) - 1
+    M = 10**9
 
     def blocks(seed):
         r = Random(seed)

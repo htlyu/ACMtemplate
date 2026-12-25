@@ -1,62 +1,65 @@
 #ifndef ACM_GRAPH_TRIANGLES
 #define ACM_GRAPH_TRIANGLES
-inline int count_triangles(int n, const vector<array<int, 2>>& edges) {
-    int active = 0;
-    vector<int> d(n + 1);
-    for (auto [u, v] : edges)
-        if (u != v) {
-            active += !d[u]++;
-            active += !d[v]++;
-        }
-    if (ssize(edges) >= active * (i128)active / 16) {
-        n = 0;
-        for (int& x : d)
-            if (x) x = ++n;
+// 数无向图里的三角形：三个点两两有边。自环和重边会被忽略。
+inline int count_triangles(int n, const vector<array<int, 2>>& edges)
+{
+  // deg 是度数，重边重复算也不影响结果。
+  vector<int> deg(n + 1);
+  for (auto [u, v] : edges)
+    if (u != v)
+    {
+      ++deg[u];
+      ++deg[v];
+    }
+  // 每条边改成从度数小的点指向度数大的点，度数相同就比编号。
+  auto before = [&](int u, int v) { return deg[u] != deg[v] ? deg[u] < deg[v] : u < v; };
 
-        int k = n / 64 + 1, ans = 0;
-        vector<u64> a((n + 1) * k);
-        for (auto [u, v] : edges)
-            if (u != v) {
-                u = d[u];
-                v = d[v];
-                if (u > v) swap(u, v);
-                a[u * k + v / 64] |= 1ULL << (v & 63);
-            }
-        for (int i = 1; i <= n; ++i)
-            for (int j = i / 64; j < k; ++j)
-                for (u64 w = a[i * k + j]; w; w &= w - 1) {
-                    int v = 64 * j + countr_zero(w);
-                    for (int b = j; b < k; ++b)
-                        ans += popcount(a[i * k + b] & a[v * k + b]);
-                }
-        return ans;
+  // to 连续存放所有出边，点 u 的出边是 to 的第 l[u] 到 r[u]-1 项。
+  // 先数每个点有几条出边，前缀和之后 l[u] 是 u 这一段的末尾。
+  vector<int> l(n + 2), r(n + 1);
+  for (auto [u, v] : edges)
+    if (u != v) ++l[before(u, v) ? u : v];
+  partial_sum(l.begin(), l.end(), l.begin());
+  // 从末尾往前填，填完后 l[u] 正好退到这一段的开头。
+  vector<int> to(l[n + 1]);
+  for (auto [u, v] : edges)
+    if (u != v)
+    {
+      if (before(u, v)) to[--l[u]] = v;
+      else to[--l[v]] = u;
     }
-    vector<int> p(n + 2);
-    auto first = [&](int u, int v) { return pair{d[u], u} < pair{d[v], v} ? u : v; };
-    for (auto [u, v] : edges)
-        if (u != v) ++p[first(u, v)];
-    partial_sum(p.begin(), p.end(), p.begin());
-    vector<int> a(p.back());
-    for (auto [u, v] : edges)
-        if (u != v) {
-            int z = first(u, v);
-            a[--p[z]] = u ^ v ^ z;
-        }
-    // 唯有邻接表中出现过的点会被查，其度数已被去重时的负戳覆盖。
-    int k = 0;
-    for (int u = 1; u <= n; ++u)
-        for (int j = exchange(p[u], k); j < p[u + 1]; ++j)
-            if (d[a[j]] != -u) {
-                d[a[j]] = -u;
-                a[k++] = a[j];
-            }
-    p[n + 1] = k;
-    int ans = 0;
-    for (int u = 1; u <= n; ++u) {
-        for (int i = p[u]; i < p[u + 1]; ++i) d[a[i]] = u;
-        for (int i = p[u]; i < p[u + 1]; ++i)
-            for (int j = p[a[i]]; j < p[a[i] + 1]; ++j) ans += d[a[j]] == u;
+
+  // 去重边：vis[v] = u 表示 u 的出边里已经有 v，没有的才留下。
+  vector<int> vis(n + 1);
+  for (int u = 1; u <= n; ++u)
+  {
+    r[u] = l[u];
+    for (int i = l[u]; i < l[u + 1]; ++i)
+    {
+      int v = to[i];
+      if (vis[v] == u) continue;
+      vis[v] = u;
+      to[r[u]++] = v;
     }
-    return ans;
+  }
+
+  // 标记 u 指向的点，再走两步 u 到 v 到 w，w 有标记就是三角形。
+  fill(vis.begin(), vis.end(), 0);
+  int ans = 0;
+  for (int u = 1; u <= n; ++u)
+  {
+    for (int i = l[u]; i < r[u]; ++i) vis[to[i]] = u;
+    for (int i = l[u]; i < r[u]; ++i)
+    {
+      int v = to[i];
+      for (int j = l[v]; j < r[v]; ++j)
+      {
+        int w = to[j];
+        // 换题改这里：u、v、w 是一个三角形，每个只会到这里一次。
+        if (vis[w] == u) ++ans;
+      }
+    }
+  }
+  return ans;
 }
 #endif

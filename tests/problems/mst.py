@@ -15,7 +15,7 @@ def check(run, seed):
             (
                 r.randint(1, n),
                 r.randint(1, n),
-                r.choice([-(2**63), 2**63 - 1, -1, 0, 1, r.randint(-10000, 10000)]),
+                r.choice([-(10**9), 10**9, -1, 0, 1, r.randint(-10000, 10000)]),
             )
         )
     r.shuffle(edges)

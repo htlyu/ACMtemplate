@@ -4,110 +4,124 @@
 using namespace std;
 
 #define int long long
-using u64 = unsigned long long;
-using i128 = __int128_t;
-using u128 = __uint128_t;
 
-// g(i,j) 为覆盖 [i,j] 内各值的最短后缀左端，i>j 时为零。
+// 在 [i,j] 末尾截最短的一段，使它含有 [i,j] 里的每种值。
+// g(i,j) 是这一段的左端点，i > j 时算 0。
 // 每问 (l,r,x,y) 求 i 在 [l,r]、j 在 [x,y] 内的 g 之和。
-inline vector<i128> suffix_cover_sums(const vector<int>& a,
-                                      const vector<array<int, 4>>& qs) {
-    int n = max<int>(0, ssize(a) - 1), q = qs.size();
-    if (!q) return {};
-    vector<int> pre(n + 1), next(n + 1), link(2 * q);
-    auto [lo, hi] = minmax_element(a.begin() + 1, a.end());
-    if ((u64)*hi - *lo <= (u64)n) {
-        for (int i = 1; i <= n; ++i) pre[i] = exchange(next[a[i] - *lo], i);
-    } else {
-        iota(next.begin() + 1, next.end(), 1LL);
-        sort(next.begin() + 1, next.end(),
-             [&](int i, int j) { return pair{a[i], i} < pair{a[j], j}; });
-        for (int i = 2; i <= n; ++i) {
-            int u = next[i - 1], v = next[i];
-            if (a[u] == a[v]) pre[v] = u;
-        }
+inline vector<int> suffix_cover_sums(const vector<int>& a,
+                                     const vector<array<int, 4>>& qs)
+{
+  int n = a.size() - 1, q = qs.size();
+  if (!q) return {};
+  // 先让 pre[i] 等于与 a[i] 同值的上一个位置，没有则为 0。
+  vector<int> pre(n + 1);
+  auto [lo, hi] = minmax_element(a.begin() + 1, a.end());
+  // 值的跨度不大就直接当下标用，last 存每种值最后出现的位置。
+  if (*hi - *lo <= n)
+  {
+    vector<int> last(n + 1);
+    for (int i = 1; i <= n; ++i) pre[i] = exchange(last[a[i] - *lo], i);
+  }
+  // 否则把位置按值排序，同值的位置就挨在一起。
+  else
+  {
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 1);
+    ranges::sort(order, [&](int i, int j) { return pair{a[i], i} < pair{a[j], j}; });
+    for (int i = 1; i < n; ++i)
+    {
+      int u = order[i - 1], v = order[i];
+      if (a[u] == a[v]) pre[v] = u;
     }
-    // 未到的下标以 next 存事件表头，下一步才改成链表后继。
-    fill(next.begin(), next.end(), -1);
-    for (int i = 0; i < 2 * q; ++i) {
-        auto [l, r, x, y] = qs[i / 2];
-        link[i] = exchange(next[i & 1 ? x - 1 : y], i);
-    }
-    vector<i128> ans(q);
-    auto solve = [&](auto zero) {
-        using T = decltype(zero);
-        vector<array<T, 4>> bit(n + 1);
-        T change = 0, total = 0;
+  }
+  // 终点为 j 的所有 g(i,j) 叫第 j 列。
+  // 一问拆成两次：前 y 列的和，减去前 x-1 列的和。
+  // 第 e 问拆成 2e（加）和 2e+1（减），挂在要回答它的那一列。
+  // head[j] 是第 j 列的第一个，link 指向同一列的下一个，-1 表示没有。
+  vector<int> head(n + 1, -1), link(2 * q);
+  for (int i = 0; i < 2 * q; ++i)
+  {
+    auto [l, r, x, y] = qs[i / 2];
+    link[i] = exchange(head[i & 1 ? x - 1 : y], i);
+  }
+  // 扫过第 j 列以后，pre[j]、next[j] 改存 j 在链表里的左右邻居。
+  vector<int> ans(q), next(n + 1);
+  // 树状数组，每格存四个系数，含义见下面的式子。
+  vector<array<int, 4>> bit(n + 1);
+  // 先当作 g(i,j) = i，再累计多出来的部分。
+  // change 是当前这一列多出的总量，total 是前 j 列多出的总量。
+  int change = 0, total = 0;
 
-        for (int j = 1; j <= n; ++j) {
-            // 维护末次出现位置链。删去 o 时，[p+1,o] 全部增加 k-o。
-            int o = exchange(pre[j], j - 1);
-            next[j - 1] = j;
-            if (o) {
-                int p = pre[o], k = next[o];
-                change += (T)(o - p) * (k - o);
-                next[p] = k;
-                pre[k] = p;
-                for (int x : {p, o}) {
-                    T d = x == p ? k - o : o - k;
-                    for (int i = x + 1; i <= n; i += i & -i) {
-                        auto& [a, b, c, e] = bit[i];
-                        a += d;
-                        b += d * x;
-                        c += d * (j - 1);
-                        e += d * x * (j - 1);
-                    }
-                }
-            }
-            total += change;
-            auto sum = [&](int r) {
-                // 先精确除 2，模 2 的偶数次幂时 (2^k-1)/3*2+1 是 3 的逆元。
-                T w = min(r, j), inv = T(-1) / 3 * 2 + 1;
-                T z = w * (w + 1) / 2 * (3 * j + 2 - 2 * w) * inv;
-                if (r >= j) return z + total;
-                if (!change) return z;
-                for (int i = r; i; i -= i & -i) {
-                    auto [a, b, c, e] = bit[i];
-                    z += (a * r - b) * j - c * r + e;
-                }
-                return z;
-            };
-            for (int e = next[j]; e >= 0; e = link[e]) {
-                auto [l, r, x, y] = qs[e / 2];
-                ans[e / 2] += (e & 1 ? -1 : 1) * (u128)(sum(r) - sum(l - 1));
-            }
+  for (int j = 1; j <= n; ++j)
+  {
+    // 链上是每种值到第 j 列为止最后出现的位置，从左到右排。
+    // 接入 j，它左边紧挨着 j-1。再删掉同值的旧位置 o。
+    int o = pre[j];
+    pre[j] = j - 1;
+    next[j - 1] = j;
+    if (o)
+    {
+      // p、k 是 o 的左右邻居。i 在 [p+1,o] 内的答案由 o 变成 k。
+      int p = pre[o], k = next[o];
+      change += (o - p) * (k - o);
+      next[p] = k;
+      pre[k] = p;
+      // 从第 j 列起，这一段每项加 k-o。
+      // 拆成 p 右边的每项都加 k-o，o 右边的每项再减回去。
+      // 每项从第 j 列起加 d，前 J 列里 x 右边到 m 为止共多出
+      // d(m-x)(J-j+1) = d·mJ - dx·J - d(j-1)·m + dx(j-1)。
+      // 四个系数 d、dx、d(j-1)、dx(j-1) 只和修改有关，分别累加。
+      for (int x : {p, o})
+      {
+        int d = x == p ? k - o : o - k;
+        for (int i = x + 1; i <= n; i += i & -i)
+        {
+          auto& [c1, c2, c3, c4] = bit[i];
+          c1 += d;
+          c2 += d * x;
+          c3 += d * (j - 1);
+          c4 += d * x * (j - 1);
         }
+      }
+    }
+    total += change;
+    // 求左端点不超过 m、终点不超过 j 的所有 g 之和。
+    auto sum = [&](int m)
+    {
+      // z 是当作 g(i,j) = i 时的和，w 是有效的左端点个数。
+      // 左端点 i 能配 j-i+1 个终点，z 就是 i(j-i+1) 从 1 加到 w。
+      int w = min(m, j), z = w * (w + 1) / 2 * (3 * j + 2 - 2 * w) / 3;
+      if (m >= j) return z + total;
+      // 还没有任何增量，不用查树状数组。
+      if (!change) return z;
+      for (int i = m; i; i -= i & -i)
+      {
+        auto [c1, c2, c3, c4] = bit[i];
+        z += (c1 * m - c2) * j - c3 * m + c4;
+      }
+      return z;
     };
-    // 每列至多 j²，前 n 项之和在 u64 内的最大 n。
-    if (n <= 3810777)
-        solve(u64{});
-    else
-        solve(u128{});
-    return ans;
-}
-
-inline string to_decimal(i128 x) {
-    char s[40], *p = s + 40;
-    constexpr int b = 1'000'000'000'000'000'000LL;
-    // 每份余数加上 b 得 19 位。只留下后 18 位，最高的 1 由下一份覆盖。
-    while (x != int64_t(x)) {
-        to_chars(p - 19, p, b + abs(int64_t(x % b)));
-        p -= 18, x /= b;
+    // 回答挂在这一列的询问，奇数号是要减去的那一半。
+    for (int e = head[j]; e >= 0; e = link[e])
+    {
+      auto [l, r, x, y] = qs[e / 2];
+      ans[e / 2] += (e & 1 ? -1 : 1) * (sum(r) - sum(l - 1));
     }
-    char a[20];
-    return {copy_backward(a, to_chars(a, a + 20, int64_t(x)).ptr, p), s + 40};
+  }
+  return ans;
 }
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
 
-    int n, q;
-    cin >> n >> q;
-    vector<int> a(n + 1);
-    for (int i = 1; i <= n; ++i) cin >> a[i];
-    vector<array<int, 4>> queries(q);
-    for (auto& [l, r, x, y] : queries) cin >> l >> r >> x >> y;
-    for (auto ans : suffix_cover_sums(a, queries)) cout << to_decimal(ans) << '\n';
+  int n, q;
+  cin >> n >> q;
+  vector<int> a(n + 1);
+  for (int i = 1; i <= n; ++i) cin >> a[i];
+  vector<array<int, 4>> queries(q);
+  for (auto& [l, r, x, y] : queries) cin >> l >> r >> x >> y;
+  for (auto ans : suffix_cover_sums(a, queries)) cout << ans << '\n';
 }

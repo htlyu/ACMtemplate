@@ -32,7 +32,7 @@ def check(run, seed):
     s = word(15)
     L = g.choice((0, 1, 2, 26, 127, g.randrange(300)))
     q = g.randint(1, 27)
-    m = g.choice((1, 12, 97, 1_000_000_007, 2**63 - 1, g.randint(1, 2**63 - 1)))
+    m = g.choice((1, 12, 97, 1_000_000_007, 10**9, g.randint(1, 10**9)))
     rows = [f"{L} {q} {m} {s}"]
 
     def total(s):

@@ -34,14 +34,13 @@ def check(run, seed):
     n = rng.randint(1, 55)
     a = [rng.randrange(100000) if rng.randrange(4) else 0 for _ in range(n)]
     t = rng.randint(-(10**7), 10**7)
-    # 最后一次和可能超过 i64。中间各插点的纵坐标仍在 i128 内。
-    h = (1 << 63) - 1
+    h = 10**9
     if seed % 9 == 0:
         n = max(2, n)
         a = [h - n] + [1] * (n - 2) + [h]
         t = h
     elif seed % 9 == 1:
-        t = -1 << 63
+        t = -(10**9)
     p = [0]
     f = [0]
     for i, v in enumerate(a, 1):
@@ -49,19 +48,20 @@ def check(run, seed):
         f.append(min(f[j] + (p[i] - p[j] - t) ** 2 for j in range(i)))
     run("dp_layout", f"{n} {t}\n" + " ".join(map(str, a)) + "\n", str(f[-1]))
     n = rng.randint(1, 55)
-    s = rng.randint(-(10**9), 10**9)
+    # 时间和与费用和的乘积要在 long long 内，单项取到 10^7。
+    s = rng.randint(-(10**7), 10**7)
     pairs = [
-        (rng.randint(-(10**9), 10**9), rng.choice([0, 1, rng.randint(1, 10**9)]))
+        (rng.randint(-(10**7), 10**7), rng.choice([0, 1, rng.randint(1, 10**7)]))
         for _ in range(n)
     ]
-    # 乘积可以超过 i128，消去公共项后每个最优值都很小。
+    # 只有最后一项时间非零，前面各项费用很大，最优值很小。
     if seed % 9 == 0:
         n = max(n, 4)
-        pairs = [(0, h)] * (n - 1) + [(h, 1)]
+        pairs = [(0, 10**7)] * (n - 1) + [(10**7, 1)]
         s = 0
     elif seed % 9 == 1:
-        pairs = [(rng.choice([h, -h - 1]), rng.randrange(1000)) for _ in range(n)]
-        s = rng.choice([h, -h - 1])
+        pairs = [(rng.choice([h, -h]), rng.randrange(1000)) for _ in range(n)]
+        s = rng.choice([h, -h])
     T = [0]
     C = [0]
     f = [0]

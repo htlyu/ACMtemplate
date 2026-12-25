@@ -1,80 +1,73 @@
 #ifndef ACM_STRING_PERSISTENT_TRIE
 #define ACM_STRING_PERSISTENT_TRIE
-struct PersistentTrie {
-    // 版本号就是当前前缀的最近位置。只存与 x 异侧的最近版本，按高位到低位排列。
-    struct Version {
-        u64 x, split;
-        unsigned first;
-        int32_t cnt;
-    };
-    vector<Version> v{{}};
-    vector<int32_t> tr;
-    u64 mask;
-    explicit PersistentTrie(int bits = 64, int capacity = 0) {
-        assert(1 <= bits && bits <= 64 && capacity >= 0);
-        if (capacity > INT32_MAX) throw length_error("PersistentTrie");
-        mask = ~0ULL >> (64 - bits);
-        tr.reserve(bits * capacity);
-        v.reserve(capacity + 1);
+// 可持久化 01 Trie：数列只在末尾追加，查询任意区间。
+struct PersistentTrie
+{
+  // ch 是 0、1 两个孩子，siz 是经过这个节点的数有几个。
+  // 节点很多，用 32 位整数省内存。0 号是空节点，孩子也是 0。
+  struct Node
+  {
+    int32_t ch[2], siz;
+  };
+  vector<Node> tr{{}};
+  // root[i] 是只含前 i 个数的那棵 Trie 的根，叫第 i 个版本。
+  vector<int> root{0};
+  // 只看每个数的低 bits 位。
+  int bits;
+  explicit PersistentTrie(int bits = 64, int capacity = 0) : bits(bits)
+  {
+    tr.reserve(capacity * (bits + 1) + 1);
+    root.reserve(capacity + 1);
+  }
+  // 从上一个版本复制出 x 经过的那条链，其余节点直接共用。
+  void append(u64 x)
+  {
+    // p 是旧版本里对应的节点，新节点总在 tr 的末尾。
+    int p = root.back();
+    root.push_back(tr.size());
+    tr.push_back(tr[p]);
+    ++tr.back().siz;
+    for (int b = bits - 1; b >= 0; --b)
+    {
+      int c = x >> b & 1;
+      // 这一侧的孩子换成马上要新建的节点。
+      tr.back().ch[c] = tr.size();
+      p = tr[p].ch[c];
+      tr.push_back(tr[p]);
+      ++tr.back().siz;
     }
-    int side(int r, u64 b) const {
-        return tr[(int)v[r].first + popcount(v[r].split & -b) - 1];
+  }
+  // 统计 x 在第 l 到 r 项出现几次：两个版本的叶子次数相减。
+  int count(int l, int r, u64 x) const
+  {
+    if (l > r) return 0;
+    int p = root[l - 1], q = root[r];
+    for (int b = bits - 1; b >= 0; --b)
+    {
+      int c = x >> b & 1;
+      p = tr[p].ch[c];
+      q = tr[q].ch[c];
     }
-    void append(u64 x) {
-        int r = ssize(v) - 1;
-        if (r == INT32_MAX) throw length_error("PersistentTrie");
-        x &= mask;
-        if (v.back().x == x) {
-            v.push_back(v.back());
-            ++v.back().cnt;
-            return;
-        }
-        unsigned first = tr.size();
-        if (first != tr.size()) throw length_error("PersistentTrie");
-        u64 split = 0, left = mask;
-
-        while (r) {
-            u64 b = bit_floor(x ^ v[r].x);
-            // 比首次失配位高的分叉整段继承，失配位的异侧改指 r。
-            u64 same = v[r].split & left;
-            if (b) same &= -b - b;
-            int k = (int)v[r].first + popcount(v[r].split & ~left);
-            int n = popcount(same);
-            split |= same | b;
-            for (int i = 0; i < n; ++i) tr.push_back(tr[k + i]);
-            if (!b) break;
-            tr.push_back(r);
-            r = v[r].split & b ? tr[k + n] : 0;
-            left = b - 1;
-        }
-        v.push_back({x, split, first, v[r].cnt + 1});
+    return tr[q].siz - tr[p].siz;
+  }
+  // 在第 l 到 r 项里选一个数，使它与 x 的异或最大。
+  optional<u64> max_xor(int l, int r, u64 x) const
+  {
+    if (l > r) return nullopt;
+    int q = root[r];
+    u64 ans = 0;
+    for (int b = bits - 1; b >= 0; --b)
+    {
+      // 换题改这里：c 是想走的一侧，现在取与 x 这一位相反的。
+      int c = ~x >> b & 1;
+      // 编号越大建得越晚。孩子的编号不小于 root[l]，说明它是
+      // 追加第 l 项或更晚时建的，区间里有数在这一侧。
+      // 否则一个都没有，只好走另一侧。
+      if (tr[q].ch[c] < root[l]) c ^= 1;
+      ans |= ((x >> b & 1) ^ c) << b;
+      q = tr[q].ch[c];
     }
-
-    int last(int i, u64 x, int l = 1) const {
-        while (u64 b = bit_floor(v[i].x ^ x)) {
-            if (!(v[i].split & b)) return 0;
-            i = side(i, b);
-            if (i < l) return 0;
-        }
-        return i;
-    }
-    int count(int l, int r, u64 x) const {
-        if (l > r) return 0;
-        x &= mask;
-        int p = last(r, x, l);
-        if (p < l) return 0;
-        return v[p].cnt == 1 ? 1 : v[p].cnt - v[last(l - 1, x)].cnt;
-    }
-    optional<u64> max_xor(int l, int r, u64 x) const {
-        if (l > r) return nullopt;
-        u64 left = mask;
-        // 当前版本的对应位已经相反时无需转向。
-        while (u64 b = bit_floor(v[r].split & ~(v[r].x ^ x) & left)) {
-            int q = side(r, b);
-            if (q >= l) r = q;
-            left = b - 1;
-        }
-        return (v[r].x ^ x) & mask;
-    }
+    return ans;
+  }
 };
 #endif

@@ -1,46 +1,54 @@
 #ifndef ACM_MISC_FAST_IO
 #define ACM_MISC_FAST_IO
-struct FastIo {
-    static constexpr int capacity = 1LL << 16;
-    FILE *in, *out;
-    unsigned char input[capacity];
-    char output[capacity];
-    int pos = 0, len = 0, used = 0;
-    explicit FastIo(FILE* in = stdin, FILE* out = stdout) : in(in), out(out) {}
-    // 不可复制未刷新的输出缓冲。
-    FastIo(FastIo&&) = delete;
-    ~FastIo() { flush(); }
-    int get() {
-        if (pos == len) pos = 0, len = fread(input, 1, capacity, in);
-        return pos == len ? EOF : input[pos++];
-    }
-    bool read(int& x) {
-        int c = get();
-        while (c != EOF && c <= ' ') c = get();
-        bool neg = c == '-';
-        if (neg || c == '+') c = get();
-        u64 v = c - '0';
-        // 最多多读到 9223372036854775809，仍在无符号范围。
-        if (v < 10)
-            while ((u64)((c = get()) - '0') < 10 && v <= LLONG_MAX / 10)
-                v = v * 10 + c - '0';
-        if (c > ' ' || v > u64(LLONG_MAX) + neg) {
-            while (c > ' ') c = get();
-            return false;
-        }
-        x = neg ? -v : v;
-        return true;
-    }
-    bool flush() {
-        if (!used) return true;
-        size_t n = exchange(used, 0LL);
-        return fwrite(output, 1, n, out) == n && fflush(out) == 0;
-    }
-    bool write(int x, char end = '\n') {
-        if (used + 21 > capacity && !flush()) return false;
-        used = to_chars(output + used, output + capacity - 1, x).ptr - output;
-        if (end) output[used++] = end;
-        return true;
-    }
+// 快速读写整数：一次搬一大块数据，再自己拆成数字。
+struct FastIo
+{
+  static constexpr int capacity = 1 << 16;
+  FILE *in, *out;
+  // input 是一次读进来的一块数据，output 是攒着还没写出的数据。
+  unsigned char input[capacity];
+  char output[capacity];
+  // pos 是下一个要读的位置，len 是 input 的有效长度，
+  // used 是 output 已占用的长度。
+  int pos = 0, len = 0, used = 0;
+  explicit FastIo(FILE* in = stdin, FILE* out = stdout) : in(in), out(out) {}
+  // 禁止复制，否则同一批输出会被写两次。
+  FastIo(FastIo&&) = delete;
+  ~FastIo() { flush(); }
+  // 取一个字节，读完了返回 EOF。
+  int get()
+  {
+    if (pos == len) pos = 0, len = fread(input, 1, capacity, in);
+    return pos == len ? EOF : input[pos++];
+  }
+  // 读一个整数到 x。数据读完了返回 false，x 不变。
+  bool read(int& x)
+  {
+    int c = get();
+    // 跳过空格、换行等分隔符。
+    while (c != EOF && c <= ' ') c = get();
+    if (c == EOF) return false;
+    bool neg = c == '-';
+    if (neg || c == '+') c = get();
+    // 从左到右拼数字，遇到分隔符或结尾就停。
+    for (x = 0; c > ' '; c = get()) x = x * 10 + (c - '0');
+    if (neg) x = -x;
+    return true;
+  }
+  // 把攒着的输出真正写出去。
+  void flush()
+  {
+    fwrite(output, 1, used, out);
+    fflush(out);
+    used = 0;
+  }
+  // 写一个整数 x，再写一个字符 end。end 填 0 就只写 x。
+  void write(int x, char end = '\n')
+  {
+    // 一个整数最多 20 个字符，加分隔符共 21，放不下就先写出。
+    if (used + 21 > capacity) flush();
+    used = to_chars(output + used, output + capacity - 1, x).ptr - output;
+    if (end) output[used++] = end;
+  }
 };
 #endif

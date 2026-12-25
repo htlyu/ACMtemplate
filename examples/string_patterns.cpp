@@ -3,80 +3,122 @@
 using namespace std;
 
 #define int long long
-using u64 = unsigned long long;
 
-struct AhoCorasick {
-    struct Node {
-        array<int32_t, 26> go{};
-        u64 score = 0; // 中间权值按模 2^64 累加。
-    };
-    vector<Node> tr{{}};
-    vector<int32_t> fail{0}, ends;
+// AC 自动机：一次扫描文本，统计许多模式串的出现次数。
+struct AhoCorasick
+{
+  struct Node
+  {
+    // go[x] 是读入第 x 个字母后到达的状态，0 是根。
+    // 这张表很大，用 32 位整数省内存。
+    int32_t go[26]{};
+    // 走到此状态时，所有刚好在此结束的模式串的权值和。
+    int score = 0;
+  };
+  vector<Node> tr = vector<Node>(1);
+  // fail[u] 是 u 去掉开头若干字母后，仍在树上的最长后缀的状态。
+  // order 是 BFS 序，浅的状态在前。ends[i] 是第 i 个模式串的终点。
+  // fail 和 order 也用 32 位省内存。
+  vector<int32_t> fail, order;
+  vector<int> ends;
 
-    static int symbol(char c) {
-        assert('a' <= c && c <= 'z');
-        return c - 'a';
-    }
-    explicit AhoCorasick(const vector<string>& words, const vector<int>& weight = {},
-                         int first = 0)
-        : ends(words.size() - first) {
-        vector<int> active(ends.size());
-        iota(active.begin(), active.end(), first);
-        for (int d = 0; !active.empty(); ++d) {
-            // 失配状态已完成，直接继承整行转移与后缀权值。
-            while (tr.size() < fail.size()) tr.push_back(tr[fail[tr.size()]]);
-            int m = 0;
-            size_t cap = tr.size();
-            for (int i : active) {
-                auto& u = ends[i - first];
-                if (d == ssize(words[i])) {
-                    tr[u].score += weight.empty() ? 1 : weight[i];
-                    continue;
-                }
-                auto& v = tr[u].go[symbol(words[i][d])];
-                // 本层真儿子的编号从 tr.size() 起，旧值恰是失配目标。
-                if (v < ssize(tr)) {
-                    if (fail.size() > INT32_MAX) throw length_error("AhoCorasick");
-                    cap += words[i].size() - d;
-                    fail.push_back(v);
-                    v = fail.size() - 1;
-                }
-                u = v;
-                active[m++] = i;
-            }
-            // 同层新儿子的剩余路径两两不交，cap 是最终状态数的下界。
-            if (fail.size() > tr.capacity()) tr.reserve(max(cap, 2 * tr.size()));
-            active.resize(m);
+  // 只收录下标不小于 first 的词，平时用默认值 0 即可。
+  explicit AhoCorasick(const vector<string>& words, const vector<int>& weight = {},
+                       int first = 0)
+  {
+    // 状态数最多是总长加一，先留好空间，省掉扩容时的双倍内存。
+    // 重复的词很多时总长会偏大，所以最多先留 2·10⁶ 个。
+    int len = 1;
+    for (int i = first; i < ssize(words); ++i) len += words[i].size();
+    tr.reserve(min<int>(len, 2000000));
+    // 第一步：把所有词插进字典树。
+    for (int i = first; i < ssize(words); ++i)
+    {
+      int u = 0;
+      for (char c : words[i])
+      {
+        int x = c - 'a';
+        if (!tr[u].go[x])
+        {
+          tr[u].go[x] = tr.size();
+          tr.emplace_back();
         }
+        u = tr[u].go[x];
+      }
+      // 换题改这里：每个词在终点上记什么。
+      tr[u].score += weight.empty() ? 1 : weight[i];
+      ends.push_back(u);
     }
-    vector<int> occurrences(string_view s) const {
-        vector<int> cnt(tr.size()), ans(ends.size());
-        int u = 0;
-        cnt[0] = 1;
-        for (char c : s) ++cnt[u = tr[u].go[symbol(c)]];
-        for (int i = ssize(tr) - 1; i; --i) cnt[fail[i]] += cnt[i];
-        for (int i = 0; i < ssize(ans); ++i) ans[i] = cnt[ends[i]];
-        return ans;
+    build();
+  }
+  // 第二步：按 BFS 序求 fail，并补上树上没有的转移。
+  void build()
+  {
+    fail.resize(tr.size());
+    order.reserve(tr.size());
+    order.push_back(0);
+    for (int i = 0; i < ssize(order); ++i)
+    {
+      // b 是 a 的 fail，它更浅，已经处理完。
+      int u = order[i];
+      auto &a = tr[u], &b = tr[fail[u]];
+      // 换题改这里：a 从更短的后缀 b 那里继承什么。
+      if (u) a.score += b.score;
+      for (int x = 0; x < 26; ++x)
+      {
+        // f 是 b 走 x 后到的状态。根的孩子的 fail 是根。
+        int v = a.go[x], f = u ? b.go[x] : 0;
+        if (v)
+        {
+          fail[v] = f;
+          order.push_back(v);
+        }
+        else a.go[x] = f;
+      }
     }
-    int total(string_view s) const {
-        int u = 0;
-        u64 ans = tr[0].score;
-        for (char c : s) ans += tr[u = tr[u].go[symbol(c)]].score;
-        return ans;
+  }
+  // 返回每个模式串在 s 中的出现次数。
+  vector<int> occurrences(string_view s) const
+  {
+    vector<int> cnt(tr.size()), ans;
+    int u = 0;
+    // cnt[u] 先记走到 u 的次数，起点也算一次。
+    cnt[0] = 1;
+    for (char c : s)
+    {
+      u = tr[u].go[c - 'a'];
+      ++cnt[u];
     }
+    // 走到 u 时，它的后缀 fail[u] 也出现了。从深到浅往上加。
+    for (int i = ssize(order) - 1; i; --i) cnt[fail[order[i]]] += cnt[order[i]];
+    for (int v : ends) ans.push_back(cnt[v]);
+    return ans;
+  }
+  // 返回所有出现的权值之和。
+  int total(string_view s) const
+  {
+    int u = 0, ans = tr[0].score;
+    for (char c : s)
+    {
+      u = tr[u].go[c - 'a'];
+      ans += tr[u].score;
+    }
+    return ans;
+  }
 };
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
 
-    int n;
-    cin >> n;
-    vector<string> words(n);
-    for (auto& s : words) cin >> s;
-    string text;
-    cin >> text;
-    auto occ = AhoCorasick(words).occurrences(text);
-    cout << ranges::count_if(occ, [](int k) { return k > 0; }) << '\n';
+  int n;
+  cin >> n;
+  vector<string> words(n);
+  for (auto& s : words) cin >> s;
+  string text;
+  cin >> text;
+  auto occ = AhoCorasick(words).occurrences(text);
+  cout << ranges::count_if(occ, [](int k) { return k > 0; }) << '\n';
 }

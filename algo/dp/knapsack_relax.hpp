@@ -1,11 +1,9 @@
 #ifndef ACM_DP_KNAPSACK_RELAX
 #define ACM_DP_KNAPSACK_RELAX
-inline void knapsack_relax(int& best, int prev, auto value) {
-    int x;
-    if (prev == LLONG_MIN) return;
-    if (!__builtin_add_overflow(prev, value, &x))
-        best = max(best, x);
-    else if (value > 0)
-        throw overflow_error("knapsack value");
+// 用 prev + value 更新 best。prev 为 -inf 表示这个状态走不到，跳过。
+inline void knapsack_relax(int& best, int prev, int value)
+{
+  // 换题改这里：旧状态怎样更新新状态。
+  if (prev != -inf) best = max(best, prev + value);
 }
 #endif

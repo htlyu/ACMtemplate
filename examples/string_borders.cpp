@@ -6,61 +6,85 @@ using namespace std;
 #define int long long
 using i128 = __int128_t;
 
-inline string to_decimal(i128 x) {
-    char s[40], *p = s + 40;
-    constexpr int b = 1'000'000'000'000'000'000LL;
-    // 每份余数加上 b 得 19 位。只留下后 18 位，最高的 1 由下一份覆盖。
-    while (x != int64_t(x)) {
-        to_chars(p - 19, p, b + abs(int64_t(x % b)));
-        p -= 18, x /= b;
-    }
-    char a[20];
-    return {copy_backward(a, to_chars(a, a + 20, int64_t(x)).ptr, p), s + 40};
+// 把 128 位整数变成十进制字符串，负数也可以。
+inline string to_decimal(i128 x)
+{
+  const int b = 1e18;
+  // 从 s 的末尾往前填，s[p] 是已填部分的第一个字符。
+  char s[60];
+  int p = 60;
+  // long long 还装不下，就切下最低 18 位。余数可能是负数，取绝对值。
+  // 加 b 能保住前导零，开头多出来的 1 落在 s[p-1]，不会用到。
+  while (x != (int)x)
+  {
+    to_chars(s + p - 19, s + p, b + abs((int)(x % b)));
+    x /= b;
+    p -= 18;
+  }
+  // 最高段连同负号写在 s 的开头，再把填好的部分搬来接在后面。
+  char* end = to_chars(s, s + 20, (int)x).ptr;
+  return string(s, copy(s + p, s + 60, end));
 }
 
-struct BorderSeries {
-    struct Item {
-        int x, w;
-        int32_t fail, jump;
-    };
-    vector<Item> s;
-    int longest = -1;
-    i128 sum = 0;
-    i128 append(int x, int w) {
-        if (s.size() >= INT32_MAX) throw length_error("BorderSeries");
-        int n = s.size();
-        int32_t p = exchange(longest, 0);
-        s.push_back({x, w, p, p >= 0 && s[p].x == x ? s[p].jump : p});
-        sum += w;
-        // 成功时跳过所有同后继的 border。一次失败永久删除一个起点。
-        while (p >= 0) {
-            auto& a = s[p];
-            if (a.x == x) {
-                longest = max<int>(longest, p + 1);
-                p = a.jump;
-            } else {
-                sum -= s[n - p].w;
-                p = a.fail;
-            }
-        }
-        return sum;
+// 逐个追加符号，求所有与前缀相同的后缀的起点权值和。
+struct BorderSeries
+{
+  // fail 是加入本符号前最长相等前后缀（不算整串）的长度，没有为 -1。
+  // jump 也是这样的长度，但只在前缀的后一个符号不是 x 的里面取最长。
+  struct Item
+  {
+    int x, w, fail, jump;
+  };
+  vector<Item> s;
+  // longest 是当前最长的相等前后缀的长度，不算整串。sum 是答案。
+  int longest = -1, sum = 0;
+  int append(int x, int w)
+  {
+    // p 从旧的最长相等长度开始，它对应的后缀起点是 n-p。
+    int n = s.size(), p = longest;
+    longest = 0;
+    // 长度 p 后面也是 x 时，比它短的答案已经存在 s[p].jump 里。
+    int jump = p >= 0 && s[p].x == x ? s[p].jump : p;
+    s.push_back({x, w, p, jump});
+    // 新起点先算进去，不合格再在下面扣掉。
+    sum += w;
+    while (p >= 0)
+    {
+      auto& a = s[p];
+      if (a.x == x)
+      {
+        // 能接上 x。后一个符号同为 x 的更短前缀也能接上，一起跳过。
+        longest = max(longest, p + 1);
+        p = a.jump;
+      }
+      else
+      {
+        // 接不上 x，起点 n-p 以后也不会再合格，永久扣掉。
+        sum -= s[n - p].w;
+        p = a.fail;
+      }
     }
+    return sum;
+  }
 };
 
 // 主程序
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
 
-    int n;
-    cin >> n;
-    BorderSeries series;
-    i128 ans = 0;
-    for (int i = 0; i < n; ++i) {
-        int x, a, b;
-        cin >> x >> a >> b;
-        int symbol = ((ans % n + x) % n + n) % n;
-        ans += a * series.append(symbol, b);
-        cout << to_decimal(ans) << '\n';
-    }
+  int n;
+  cin >> n;
+  BorderSeries series;
+  i128 ans = 0;
+  for (int i = 0; i < n; ++i)
+  {
+    int x, a, b;
+    cin >> x >> a >> b;
+    int symbol = ((ans % n + x) % n + n) % n;
+    // 权值和在 long long 内，但再乘 a 会超，所以先把 a 转成 i128。
+    ans += (i128)a * series.append(symbol, b);
+    cout << to_decimal(ans) << '\n';
+  }
 }

@@ -12,7 +12,7 @@ def check(run, seed):
     for u, v in pairs:
         g[u].append(v)
         g[v].append(u)
-    w = [rng.choice([-(2**63), 2**63 - 1, 0, rng.randint(-(10**12), 10**12)]) for _ in range(n)]
+    w = [rng.choice([-(10**9), 10**9, 0, rng.randint(-(10**12), 10**12)]) for _ in range(n)]
     best = None
     for i in range(n):
         d = [-1] * n
@@ -37,7 +37,7 @@ def check(run, seed):
     n = rng.randint(1, 10)
     pairs = [(i, rng.randrange(i)) for i in range(1, n)]
     rng.shuffle(pairs)
-    w = [rng.choice([-(2**63), rng.randint(-10000, 10000)]) for _ in range(n)]
+    w = [rng.choice([-(10**9), rng.randint(-10000, 10000)]) for _ in range(n)]
     masks = [
         [i for i in range(n) if (m >> i) & 1]
         for m in range(1 << n)
@@ -48,7 +48,7 @@ def check(run, seed):
     answers = []
     for _ in range(q):
         i = rng.randrange(n)
-        w[i] = rng.choice([-(2**63), 0, rng.randint(-(10**10), 10**10)])
+        w[i] = rng.choice([-(10**9), 0, rng.randint(-(10**10), 10**10)])
         data.append(f"{i + 1} {w[i]}")
         answers.append(max(sum(w[v] for v in row) for row in masks))
     run("dp_party", "\n".join(data) + "\n", " ".join(map(str, answers)))

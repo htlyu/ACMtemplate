@@ -1,0 +1,155 @@
+# 大类、题面怎么说（尽量不超过 12 个汉字）、模板。手册目录后的速查表由它生成。
+区间：数组不变	区间最大、最小值	data_structure/sparse_table
+区间：数组不变	最值，内存很紧	data_structure/block_rmq
+区间：数组不变	长度固定的窗口最值	data_structure/sliding_window
+区间：数组不变	静态区间第 k 小	data_structure/persistent_kth
+区间：数组不变	区间内小于 x 的个数	data_structure/persistent_kth
+区间：数组不变	区间有几种不同的数	data_structure/rectangle_sum
+区间：数组不变	区间众数	data_structure/range_mode
+区间：数组不变	区间 mex	data_structure/persistent_mex
+区间：数组不变	区间任选数，异或最大	linear_algebra/range_xor
+区间：数组不变	区间选一个数异或 x 最大	string/persistent_trie
+区间：数组不变	区间背包	data_structure/range_knapsack
+区间：数组不变	能加能删一个数就行	data_structure/mo
+区间：数组不变	只会加、不会删	data_structure/rollback_mo
+区间：边改边问	单点加，区间和	data_structure/fenwick
+区间：边改边问	区间加，区间和	data_structure/range_fenwick
+区间：边改边问	区间加，最大值、二分	data_structure/range_add_tree
+区间：边改边问	其他修改或信息	data_structure/lazy_segment_tree
+区间：边改边问	整段变 0 或 1，下标很大	data_structure/binary_assign_tree
+区间：边改边问	整段赋值，数据随机	data_structure/interval_map
+区间：边改边问	整段取 min 或 max	data_structure/segment_beats
+区间：边改边问	历史最大值	data_structure/historical_max
+区间：边改边问	历史和	data_structure/historical_sum
+区间：边改边问	带修第 k 小，可离线	data_structure/parallel_kth
+区间：边改边问	带修第 k 小，强制在线	data_structure/fenwick_segment_tree
+区间：边改边问	带修区间数颜色	data_structure/distinct_with_updates
+区间：边改边问	区间翻转、插入、删除	data_structure/splay_sequence
+区间：边改边问	回到旧版本再改	data_structure/persistent_segment_tree
+区间：边改边问	站在原点看见几栋楼	data_structure/visible_slopes
+集合、堆、排名	插入删除，查排名	misc/ordered_bag
+集合、堆、排名	评测机不是 GNU	data_structure/ordered_treap
+集合、堆、排名	合并两堆，取最小	data_structure/leftist_heap
+集合、堆、排名	堆里删指定的数	data_structure/erasable_heap
+集合、堆、排名	很多集合，按键合并	data_structure/segment_tree_merge
+集合、堆、排名	增删数，问异或最大	string/xor_trie
+集合、堆、排名	右边第一个更大	data_structure/next_greater
+集合、堆、排名	最大矩形、贡献法	data_structure/next_greater
+集合、堆、排名	逆序对	misc/inversions
+连通性	合并、是否同组	data_structure/dsu
+连通性	敌友、食物链、差值	data_structure/relation_dsu
+连通性	撤销最近的合并	data_structure/rollback_dsu
+连通性	加边删边，可离线	data_structure/offline_connectivity
+连通性	加边删边，在线	data_structure/link_cut_tree
+连通性	有向图缩点	graph/scc
+连通性	割点、桥	graph/lowlink
+连通性	必经点、圆方树	graph/block_cut_paths
+连通性	每条选一个，互相限制	graph/two_sat
+连通性	一笔画	graph/euler_path
+平面与多维	矩形内点权和	data_structure/rectangle_sum
+平面与多维	矩形并的面积	data_structure/rectangle_union
+平面与多维	网格单点改、矩形和	data_structure/fenwick_2d
+平面与多维	三维偏序	data_structure/box_sum
+平面与多维	最近的 k 个点	data_structure/kd_tree
+平面与多维	加直线，问 x 处最值	data_structure/li_chao
+平面与多维	加线段，问 x 处最值	data_structure/li_chao_segments
+最短路	边权不为负	graph/distances
+最短路	还要输出路线	graph/dijkstra
+最短路	点少边多	graph/dense_dijkstra
+最短路	有负边、判负环	graph/spfa
+最短路	一组 x − y ≤ c	graph/signed_paths
+最短路	任意两点之间	graph/floyd
+最短路	有 k 次免费或半价	graph/layered_paths
+最短路	第 k 短的路	graph/k_shortest_paths
+最短路	恰好走 k 条边	graph/min_plus
+最短路	几种面值能凑出多少	graph/residue_paths
+最短路	一段点向一段点连边	graph/segment_graph
+最短路	连通几个关键点	graph/steiner_tree
+最短路	每个点恰好走一次	dp/hamilton_path
+生成树	普通图	tree/kruskal
+生成树	稠密图、点坐标	tree/prim
+生成树	边权由公式给出	tree/boruvka
+生成树	路上最大边最小	tree/kruskal_tree
+生成树	有向图	graph/directed_mst
+生成树	有几棵生成树	linear_algebra/matrix_tree
+匹配与网络流	二分图最多配几对	graph/matching
+匹配与网络流	配满，总权最大	graph/assignment
+匹配与网络流	普通图最多配几对	graph/general_matching
+匹配与网络流	没人想私奔	graph/stable_matching
+匹配与网络流	最大流、最小割	graph/dinic
+匹配与网络流	流量有费用	graph/integer_cost_flow
+匹配与网络流	每条边至少流多少	graph/bounded_flow
+匹配与网络流	选了它就必须选那些	graph/closure
+匹配与网络流	任意两点的最小割	graph/gomory_hu
+匹配与网络流	最少几条路径盖住 DAG	graph/dag_cover
+树	最近公共祖先	tree/lca_rmq
+树	路径、子树修改和询问	tree/hld
+树	很多条路径加，最后问	tree/tree_difference
+树	最远的两个点	tree/tree_diameter
+树	多少条路径长不超过 k	tree/centroid_pairs
+树	离 x 不超过 d 的点权和	tree/centroid_tree
+树	每棵子树统计颜色	tree/subtree_modes
+树	每次给一些关键点	tree/virtual_tree
+树	对每个根都求一遍	dp/reroot_distances
+树	两棵树长得一样吗	tree/tree_hash
+树	会断边、连边	data_structure/link_cut_tree
+字符串	找一个词	string/kmp
+字符串	找很多词	string/aho_corasick
+字符串	判断子串相等	string/string_hash
+字符串	最长公共前缀	string/suffix_lcp
+字符串	每个后缀和开头比	string/z_function
+字符串	回文子串	string/manacher
+字符串	不同的回文串	string/palindrome_tree
+字符串	不同的子串	string/suffix_automaton
+字符串	后缀排序、height	string/suffix_info
+字符串	以它开头的词有几个	string/trie
+字符串	循环同构、最小表示	string/min_rotation
+字符串	有通配符	string/wildcard_match
+动态规划	背包	dp/knapsack
+动态规划	每种物品有限个	dp/knapsack_bounded
+动态规划	每组最多选一件	dp/knapsack_group
+动态规划	最长上升子序列	dp/longest_increasing
+动态规划	n 十万的最长公共子序列	string/lcs_bitset
+动态规划	合并石子	dp/interval_dp
+动态规划	1 到 n 里满足条件的数	dp/digit_dp
+动态规划	棋盘铺砖	dp/profile_dp
+动态规划	对所有子集求和	dp/sum_over_subsets
+动态规划	转移是一条直线	dp/lower_hull
+动态规划	恰好分成 k 段	dp/aliens_trick
+动态规划	最优决策只往右移	dp/monotone_dp
+动态规划	每次加减一，代价最小	dp/slope_trick
+数论与计数	筛质数	math/sieve
+数论与计数	大数判质数、分解	math/pollard_rho
+数论与计数	ax + by = c	math/exgcd
+数论与计数	几个同余方程	math/crt
+数论与计数	组合数，模大质数	math/binomial
+数论与计数	组合数，模任意数	math/lucas
+数论与计数	gcd 恰为 1 的对数	math/mobius
+数论与计数	求 x 使 aˣ ≡ b	math/discrete_log
+数论与计数	求 x 使 x² ≡ a	math/square_root_mod
+数论与计数	∑⌊(ai+b)/m⌋	math/floor_sum
+数论与计数	前 n 个数的 k 次方和	poly/lagrange
+数论与计数	线性递推第 k 项	linear_algebra/matrix
+数论与计数	只有前几项，猜递推	poly/berlekamp_massey
+数论与计数	卷积，模 998244353	poly/ntt
+数论与计数	卷积，其他模数	poly/convolution_any
+数论与计数	按位与、或、异或卷积	poly/walsh_transform
+数论与计数	取石子、先手必胜	misc/game_sg
+方程与线性基	解方程，取模	linear_algebra/gauss_mod
+方程与线性基	解方程，小数	linear_algebra/gauss
+方程与线性基	开关灯	linear_algebra/xor_gauss
+方程与线性基	任选数，异或最大	linear_algebra/xor_basis
+方程与线性基	线性约束求最大值	linear_algebra/simplex
+几何	凸包	geometry/convex_hull
+几何	最远点对	geometry/rotating_calipers
+几何	最近点对	geometry/closest_pair
+几何	多边形面积	geometry/polygon
+几何	很多半平面的公共部分	geometry/half_plane
+几何	最小的圆盖住所有点	geometry/min_circle
+其他	单峰函数求最值	misc/ternary_search
+其他	平均值、比值最大	misc/fractional
+其他	精确覆盖、数独	misc/dancing_links
+其他	40 个数选子集	misc/subset_count
+其他	很大的整数	misc/big_integer
+其他	定积分	misc/simpson
+其他	没思路，求近似最优	misc/simulated_annealing

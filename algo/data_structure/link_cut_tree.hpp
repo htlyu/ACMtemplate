@@ -1,188 +1,263 @@
 #ifndef ACM_DATA_STRUCTURE_LINK_CUT_TREE
 #define ACM_DATA_STRUCTURE_LINK_CUT_TREE
-enum class LinkCutKind { Sum, Xor, Min };
-template <LinkCutKind K = LinkCutKind::Sum> struct LinkCutTree {
-    static constexpr bool sum = K == LinkCutKind::Sum;
-    using A = conditional_t<sum, i128, int>;
-    using Tag = conditional_t<sum, u64, bool>;
-    struct Node {
-        A a = 0;
-        Tag m = 1, b = 0;
-        bool reversed = false, hi = false;
-        // 正父是辅助树边，负父是实链顶端的虚父。
-        int32_t c[2]{}, parent = 0, n = 1, all = 1;
-        int v = 0;
-        // 斜率按低 65 位符号扩展，截距只需低 64 位。
-        u128 slope() const { return m - (u128(hi) << 64); }
-    };
-    vector<Node> tr;
-    int mod;
-    explicit LinkCutTree(int n, int m = 0) : mod(m) {
-        if (n > INT32_MAX) throw length_error("LinkCutTree");
-        assert(m >= 0 && (sum || !m));
-        tr.resize(n + 1);
-        tr[0].n = tr[0].all = 0;
-        if constexpr (K == LinkCutKind::Min) tr[0].a = LLONG_MAX;
-    }
-    explicit LinkCutTree(const vector<int>& a, int m = 0)
-        : LinkCutTree(max(0LL, ssize(a) - 1LL), m) {
-        for (int i = 1; i < ssize(a); ++i) tr[i].a = tr[i].v = input(a[i]);
-    }
-    void pull(int x) {
-        auto &t = tr[x], &l = tr[t.c[0]], &r = tr[t.c[1]];
-        t.n = l.n + 1 + r.n;
-        t.a = sum                     ? l.a + t.v + r.a
-              : K == LinkCutKind::Min ? min<A>({l.a, t.v, r.a})
-                                      : l.a ^ t.v ^ r.a;
-    }
-    int input(int x) const {
-        if (!mod) return x;
-        x %= mod;
-        return x < 0 ? x + mod : x;
-    }
-    u128 norm(u128 x) const {
-        if (!mod || x < (u64)mod) return x;
-        return x >> 64 ? x % mod : (u64)x % mod;
-    }
-    void apply(int x, u128 m, u128 b) {
-        auto& t = tr[x];
-        // 非模先减掉 n 个旧基准值，乘斜率后再补 n 个新基准值。
-        u128 d = mod ? (t.a > LLONG_MAX ? norm(t.a) : t.a) : t.a - u128(t.n) * t.v;
-        t.v = norm(t.v * m + b);
-        if (t.n == 1) {
-            t.a = t.v;
-            return;
-        }
-        t.a = norm(d * m + u128(t.n) * (mod ? b : u128(t.v)));
-        u128 z = norm(t.slope() * m);
-        t.m = z, t.hi = z >> 64 & 1;
-        t.b = norm(t.b * m + b);
-    }
-    void push(int x) {
-        auto& t = tr[x];
-        if (exchange(t.reversed, false)) {
-            swap(t.c[0], t.c[1]);
-            for (int v : t.c)
-                if (v) tr[v].reversed ^= 1;
-        }
-        if constexpr (sum)
-            if (t.m != 1 || t.b || t.hi) {
-                for (int v : t.c)
-                    if (v) apply(v, t.slope(), t.b);
-                t.m = 1, t.hi = false, t.b = 0;
-            }
-    }
-    void rotate(int x) {
-        auto& a = tr[x];
-        int y = a.parent;
-        auto& b = tr[y];
-        int z = b.parent, d = b.c[1] == x, w = a.c[!d];
-        if (z > 0) tr[z].c[tr[z].c[1] == y] = x;
-        a.parent = z, b.parent = x;
-        if (w) tr[w].parent = y;
-        a.c[!d] = y, b.c[d] = w;
-        // x 接管整块，y 失去 x，收回中间的 w。
-        a.all = exchange(b.all, b.all - a.all + tr[w].all);
-        a.n = b.n, a.a = b.a;
-        pull(y);
-    }
-    Node& splay(int x) {
-        auto& a = tr[x];
-        if (a.parent <= 0) push(x);
-        while (a.parent > 0) {
-            int y = a.parent, z = tr[y].parent;
-            // 更上层的整块未改变，只推本轮旋转涉及的点。
-            if (z > 0) push(z);
-            push(y);
-            push(x);
-            if (z > 0) rotate((tr[y].c[1] == x) == (tr[z].c[1] == y) ? y : x);
-            rotate(x);
-        }
-        return a;
-    }
-    int access(int x, bool flip = false) {
-        int p = 0;
-        for (; x; x = -tr[x].parent) {
-            auto& t = splay(x);
-            int v = exchange(t.c[1], p);
-            if (v) tr[v].parent = -x;
-            if (p) tr[p].parent = x;
-            if (v || p) pull(x);
-            p = x;
-        }
-        tr[p].reversed = flip;
-        return p;
-    }
-    int make_root(int x) { return access(x, true); }
-    // q 已含整条路径。不连通时撤销 p 上尚未传播的翻转。
-    int expose(int x, int y, bool flip = true) {
-        int p = access(x, flip), q = access(y);
-        if (p == q || tr[p].parent) return q;
-        tr[p].reversed = false;
-        return 0;
-    }
-    int lca(int x, int y) { return expose(x, y, false); }
-    bool connected(int x, int y) { return lca(x, y); }
-    bool link(int x, int y) {
-        int p = access(x), q = access(y);
-        if (p == q || tr[p].parent) return false;
-        tr[p].reversed = true;
-        auto& t = splay(x);
-        t.c[0] = q;
-        tr[q].parent = x;
-        t.all += tr[q].all;
-        pull(x);
-        return true;
-    }
-    bool cut_parent(int x) {
-        if (access(x) != x) splay(x);
-        int u = exchange(tr[x].c[0], 0);
-        if (!u) return false;
-        tr[u].parent = 0;
-        tr[x].all -= tr[u].all;
-        pull(x);
-        return true;
-    }
-    bool cut(int x, int y) { return path_size(x, y) == 2 && cut_parent(y); }
-    void set(int x, int v) {
-        splay(x).v = input(v);
-        pull(x);
-    }
-    int get(int x) { return splay(x).v; }
-    optional<A> query(int x, int y) {
-        if (int u = expose(x, y)) return norm(tr[u].a);
-        return {};
-    }
-    bool path_affine(int x, int y, int m, int b)
-        requires(sum)
+// 动态森林：边加边断边，边改边查两点间的路径。
+// 三种版本分别求路径上的和、异或、最小值，默认求和。
+enum class LinkCutKind
+{
+  Sum,
+  Xor,
+  Min
+};
+template <LinkCutKind K = LinkCutKind::Sum> struct LinkCutTree
+{
+  // 实链：树上一段从上往下的路径。每条实链用一棵伸展树存，
+  // 从左到右就是从浅到深。没进实链的孩子叫虚儿子。
+  struct Node
+  {
+    // 点号和点数用 32 位存，省内存也更快。ch 是伸展树里的左右孩子。
+    // fa 是伸展树里的父亲。伸展树的根则记本链顶端在原树的父亲。
+    int32_t ch[2]{}, fa = 0;
+    // siz 是伸展树中本点子树的点数。vir 是虚儿子那边的总点数。
+    // all 是 siz 再加上这些点的 vir。
+    int32_t siz = 1, vir = 0, all = 1;
+    // val 是本点的值，ans 是伸展树中本点子树的和（或异或、最小值）。
+    int val = 0, ans = 0;
+    // 懒标记：本点已经算过，孩子还欠一次乘 mul 加 add、一次翻转。
+    int mul = 1, add = 0;
+    bool rev = false;
+  };
+  vector<Node> tr;
+  int mod;
+  explicit LinkCutTree(int n, int mod = 0) : tr(n + 1), mod(mod)
+  {
+    // 0 号点代表空，点数为 0，最小值取无穷大。
+    tr[0].siz = tr[0].all = 0;
+    if (K == LinkCutKind::Min) tr[0].ans = inf;
+  }
+  explicit LinkCutTree(const vector<int>& a, int mod = 0) : LinkCutTree(ssize(a) - 1, mod)
+  {
+    for (int i = 1; i < ssize(a); ++i) tr[i].val = tr[i].ans = norm(a[i]);
+  }
+  // 把 x 化到 0 至 mod-1，mod 为 0 表示不取模。
+  int norm(int x)
+  {
+    if (!mod) return x;
+    x %= mod;
+    return x < 0 ? x + mod : x;
+  }
+  void pull(int x)
+  {
+    auto &t = tr[x], &l = tr[t.ch[0]], &r = tr[t.ch[1]];
+    t.siz = l.siz + r.siz + 1;
+    t.all = l.all + r.all + t.vir + 1;
+    // 换题改这里：怎样把左段、本点、右段合成一段。
+    if constexpr (K == LinkCutKind::Sum) t.ans = l.ans + t.val + r.ans;
+    if constexpr (K == LinkCutKind::Xor) t.ans = l.ans ^ t.val ^ r.ans;
+    if constexpr (K == LinkCutKind::Min) t.ans = min({l.ans, t.val, r.ans});
+  }
+  // 换题改这里：整段每个值乘 m 再加 b，答案和懒标记怎么变。
+  void apply(int x, int m, int b)
+  {
+    auto& t = tr[x];
+    t.val = norm(t.val * m + b);
+    // pull 里没取模，所以先把 ans 变小再乘。
+    t.ans = norm(norm(t.ans) * m + t.siz * b);
+    t.mul = norm(t.mul * m);
+    t.add = norm(t.add * m + b);
+  }
+  void reverse(int x)
+  {
+    swap(tr[x].ch[0], tr[x].ch[1]);
+    tr[x].rev ^= 1;
+  }
+  // 把欠着的翻转和乘加交给孩子。
+  void push(int x)
+  {
+    auto& t = tr[x];
+    if (t.rev)
     {
-        int p = expose(x, y);
-        if (p) apply(p, input(m), input(b));
-        return p;
+      for (int v : t.ch)
+        if (v) reverse(v);
+      t.rev = false;
     }
-    bool path_add(int x, int y, int v)
-        requires(sum)
+    if (t.mul != 1 || t.add)
     {
-        return path_affine(x, y, 1, v);
+      for (int v : t.ch)
+        if (v) apply(v, t.mul, t.add);
+      t.mul = 1, t.add = 0;
     }
-    int find_root(int x) {
-        x = access(x);
-        while (tr[x].c[0]) push(x = tr[x].c[0]);
-        splay(x);
-        return x;
+  }
+  // 父亲的两个孩子都不是 x，x 就是所在伸展树的根。
+  bool is_root(int x)
+  {
+    auto& f = tr[tr[x].fa];
+    return f.ch[0] != x && f.ch[1] != x;
+  }
+  // 把 x 往上转一层，从左到右的顺序不变。
+  // k 表示 x 是 y 的左孩子（0）还是右孩子（1），w 从 x 下面换到 y 下面。
+  // x 的 pull 留到 splay 最后做一次。
+  void rotate(int x)
+  {
+    int y = tr[x].fa, z = tr[y].fa;
+    int k = tr[y].ch[1] == x, w = tr[x].ch[!k];
+    if (!is_root(y)) tr[z].ch[tr[z].ch[1] == y] = x;
+    tr[x].fa = z, tr[x].ch[!k] = y;
+    tr[y].fa = x, tr[y].ch[k] = w;
+    if (w) tr[w].fa = y;
+    pull(y);
+  }
+  // 把 x 转到所在伸展树的根。
+  void splay(int x)
+  {
+    push(x);
+    while (!is_root(x))
+    {
+      int y = tr[x].fa, z = tr[y].fa;
+      bool top = is_root(y);
+      // 旋转前从上到下清标记。更上层的标记管整块，转完仍有效。
+      if (!top) push(z);
+      push(y);
+      push(x);
+      // 三点同向先转 y，否则先转 x，这样树不容易变得太深。
+      if (!top) rotate((tr[y].ch[0] == x) == (tr[z].ch[0] == y) ? y : x);
+      rotate(x);
     }
-    int path_size(int x, int y) { return tr[expose(x, y)].n; }
-    int component_size(int x) { return tr[access(x)].all; }
-    int subtree_size(int x) {
-        auto& t = splay(x);
-        return t.all - tr[t.c[0]].all;
+    pull(x);
+  }
+  // 让根到 x 的路径成为一条实链，x 在最下面。
+  // 返回最后接上的点，求最近公共祖先时用。
+  int access(int x)
+  {
+    int p = 0;
+    for (; x; p = x, x = tr[x].fa)
+    {
+      splay(x);
+      // x 下面原来的链变成虚儿子，换上刚处理完的链 p。
+      tr[x].vir += tr[tr[x].ch[1]].all - tr[p].all;
+      tr[x].ch[1] = p;
+      pull(x);
     }
-    optional<int> edge_product(int x, int y) {
-        int p = expose(x, y);
-        if (tr[p].n != 2) return {};
-        int a = tr[p == x ? y : x].all;
-        return a * (tr[p].all - a);
+    return p;
+  }
+  // 让 x 当整棵树的根：翻转根到 x 的路径，x 就成了最浅的点。
+  void make_root(int x)
+  {
+    access(x);
+    splay(x);
+    reverse(x);
+  }
+  // 取出 x 到 y 的路径：x 当根，整条路径在以 y 为根的伸展树里。
+  // 不连通返回 false，根不变。
+  bool split(int x, int y)
+  {
+    make_root(x);
+    access(y);
+    splay(y);
+    // x 本来没有父亲。连通时它会被接到 y 那边，父亲不再是 0。
+    if (x == y || tr[x].fa) return true;
+    reverse(x);
+    return false;
+  }
+  // 按当前的根求最近公共祖先，不连通返回 0。
+  // 根到 x 已是实链。y 往上走，接到这条链的哪个点，答案就是谁。
+  int lca(int x, int y)
+  {
+    access(x);
+    splay(x);
+    int p = access(y);
+    splay(y);
+    // 判断连通的道理同 split，只是不换根。
+    return x == y || tr[x].fa ? p : 0;
+  }
+  bool connected(int x, int y) { return lca(x, y); }
+  // 先让 x 当它那棵树的根，再整棵接到 y 下面，y 那边的根不变。
+  bool link(int x, int y)
+  {
+    if (connected(x, y)) return false;
+    make_root(x);
+    // y 此时是伸展树的根，改它的 vir 不用再更新别的点。
+    tr[x].fa = y;
+    tr[y].vir += tr[x].all;
+    pull(y);
+    return true;
+  }
+  // 断开 x 与父亲。左子树是 x 的所有祖先，整块切下。
+  bool cut_parent(int x)
+  {
+    access(x);
+    splay(x);
+    int l = tr[x].ch[0];
+    if (!l) return false;
+    tr[x].ch[0] = tr[l].fa = 0;
+    pull(x);
+    return true;
+  }
+  // 路径只有两个点才是相邻。此时 x 是根，y 的父亲就是 x。
+  bool cut(int x, int y) { return path_size(x, y) == 2 && cut_parent(y); }
+  void set(int x, int v)
+  {
+    splay(x);
+    tr[x].val = norm(v);
+    pull(x);
+  }
+  int get(int x)
+  {
+    splay(x);
+    return tr[x].val;
+  }
+  // 路径上的和（或异或、最小值），不连通返回空。
+  optional<int> query(int x, int y)
+  {
+    if (!split(x, y)) return {};
+    return norm(tr[y].ans);
+  }
+  // 路径上每个值乘 m 再加 b，不连通返回 false。
+  bool path_affine(int x, int y, int m, int b)
+    requires(K == LinkCutKind::Sum)
+  {
+    if (!split(x, y)) return false;
+    apply(y, norm(m), norm(b));
+    return true;
+  }
+  bool path_add(int x, int y, int v)
+    requires(K == LinkCutKind::Sum)
+  {
+    return path_affine(x, y, 1, v);
+  }
+  // 根是最浅的点，一直往左走。最后要 splay，否则会变慢。
+  int find_root(int x)
+  {
+    access(x);
+    splay(x);
+    while (tr[x].ch[0])
+    {
+      push(x);
+      x = tr[x].ch[0];
     }
+    splay(x);
+    return x;
+  }
+  int path_size(int x, int y) { return split(x, y) ? tr[y].siz : 0; }
+  int component_size(int x)
+  {
+    access(x);
+    splay(x);
+    return tr[x].all;
+  }
+  // access 之后 x 的孩子全是虚儿子。
+  int subtree_size(int x)
+  {
+    access(x);
+    return tr[x].vir + 1;
+  }
+  // 边 x-y 两侧点数的乘积，没有这条边返回空。
+  optional<int> edge_product(int x, int y)
+  {
+    if (path_size(x, y) != 2) return {};
+    // 伸展树里只有 x 和 y，x 是 y 的左孩子，all 就是 x 那侧的点数。
+    int a = tr[x].all;
+    return a * (tr[y].all - a);
+  }
 };
 using LinkCutXor = LinkCutTree<LinkCutKind::Xor>;
 using LinkCutMin = LinkCutTree<LinkCutKind::Min>;

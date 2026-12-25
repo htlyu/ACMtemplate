@@ -1,137 +1,170 @@
-#ifndef ACM_GRAPH_WEIGHTED_ARC
-#define ACM_GRAPH_WEIGHTED_ARC
-inline constexpr int graph_inf = LLONG_MAX;
-struct WeightedArc {
-    int to, weight, id = 0;
-};
-using WeightedGraph = vector<vector<WeightedArc>>;
-#endif
-
 #ifndef ACM_GRAPH_RADIX_HEAP
 #define ACM_GRAPH_RADIX_HEAP
-// 非负距离单调出队，等距后进先出。点号从 1 起，每轮每点至多确定一次。
-struct RadixHeap {
-    vector<unsigned> b[241];
-    vector<int>& d;
-    vector<char> in;
-    u64 last = 0;
+// 基数堆：弹出的距离不会变小时才能用。距离相同则后进先出。
+struct RadixHeap
+{
+  // 0 号桶放距离等于 last 的点。其余 240 个桶对应十六进制的
+  // 16 个位置，每个位置 15 种数字（1 到 15）。
+  // 点号用 32 位存，省内存。
+  vector<int32_t> b[241];
+  // d[v] 是 v 当前的距离，in[v] 表示 v 还在堆里。
+  vector<int>& d;
+  vector<char> in;
+  // last 是当前的最小距离，之后放进来的都不能比它小。
+  int last = 0;
 
-    explicit RadixHeap(vector<int>& d) : d(d), in(d.size()) {
-        if (d.size() > UINT32_MAX) throw length_error("RadixHeap");
+  explicit RadixHeap(vector<int>& d) : d(d), in(d.size()) {}
+  void push(int v, int x)
+  {
+    in[v] = 1;
+    d[v] = x;
+    // 把 x 和 last 写成十六进制，j 是最高的不同位（个位为 0），
+    // digit 是 x 在这一位的数字。x 更大，所以 digit 不会是 0。
+    int j = (bit_width((u64)(last ^ x)) - 1) / 4;
+    int digit = x >> (4 * j) & 15;
+    b[x == last ? 0 : 15 * j + digit].push_back(v);
+  }
+  int pop()
+  {
+    for (int i = 1;;)
+    {
+      // 0 号桶里都是最近的点，从末尾取。in 为 0 的是旧记录。
+      while (!b[0].empty())
+      {
+        int v = b[0].back();
+        b[0].pop_back();
+        if (!in[v]) continue;
+        in[v] = 0;
+        return v;
+      }
+      // 0 号桶空了，找下一个非空桶。全空就复位，返回 0。
+      while (i < 241 && b[i].empty()) ++i;
+      if (i == 241) return last = 0;
+      // 倒着扫，每个点只留最后放入的一份，旧的改成 0。同时求最小值。
+      last = inf;
+      for (auto& v : b[i] | views::reverse)
+      {
+        if (in[v]) last = min(last, d[v]);
+        else v = 0;
+        // v 刚改成 0 时，这句只是清 in[0]，没有影响。
+        in[v] = 0;
+      }
+      // last 变了，按原来的先后重新分桶，都会落到编号更小的桶。
+      for (int v : b[i])
+        if (v) push(v, d[v]);
+      b[i].clear();
+      // 桶占的内存太大就还回去。
+      if (b[i].capacity() > d.size() / 241) b[i] = vector<int32_t>();
     }
-    void push(int v, int x) {
-        in[v] = 1;
-        d[v] = x;
-        // 最高不同的 4 位组，按组的位置和新数字排序。因 x≥last，新数字必非零。
-        int h = bit_width(last ^ x);
-        int j = (h - 1) / 4;
-        b[h ? 15 * j + ((x >> (4 * j)) & 15) : 0].push_back(v);
-    }
-    int pop() {
-        for (int i = 1;;) {
-            while (!b[0].empty()) {
-                int v = b[0].back();
-                b[0].pop_back();
-                if (exchange(in[v], 0)) return v;
-            }
-            while (i < 241 && b[i].empty()) ++i;
-            if (i == 241) return last = 0;
-            // 逆扫只留最后一次入桶，再按原顺序下放。每点每层至多下放一次。
-            last = LLONG_MAX;
-            for (auto& v : b[i] | views::reverse) {
-                if (exchange(in[v], 0))
-                    last = min<u64>(last, d[v]);
-                else
-                    v = 0;
-            }
-            for (int v : b[i])
-                if (v) push(v, d[v]);
-            b[i].clear();
-            if (b[i].capacity() > d.size() / 241) b[i] = vector<unsigned>();
-        }
-    }
+  }
 };
 #endif
 
 #ifndef ACM_GRAPH_REPLACEMENT_PATHS
 #define ACM_GRAPH_REPLACEMENT_PATHS
-// 无向非负图。每次只修改一条边，查询后恢复。
-struct ReplacementPaths {
-    vector<int> without, through;
+// 无向图，边权不为负。预处理后，每次询问只改一条边，互不影响。
+struct ReplacementPaths
+{
+  // without[i]：不走边 i 的最短路。
+  // through[i]：必须走边 i 的最短路，不算边 i 自己的长度。
+  vector<int> without, through;
 
-    ReplacementPaths(int n, const vector<array<int, 3>>& edges, int s, int t) {
-        // 连续存放每个点的出边。仅点号和边号用 32 位。
-        struct Arc {
-            int w;
-            unsigned v, id;
-        };
-        if (n >= UINT32_MAX || edges.size() > UINT32_MAX)
-            throw length_error("ReplacementPaths");
-        vector<int> start(n + 2);
-        vector<Arc> g(edges.size() * 2);
-        for (auto [u, v, w] : edges) ++start[u], ++start[v];
-        partial_sum(start.begin(), start.end(), start.begin());
-        for (int i = ssize(edges); i; --i) {
-            auto [u, v, w] = edges[i - 1];
-            g[--start[u]] = {w, (unsigned)v, (unsigned)i};
-            g[--start[v]] = {w, (unsigned)u, (unsigned)i};
+  ReplacementPaths(int n, const vector<array<int, 3>>& edges, int s, int t)
+  {
+    // 所有出边连续放进一个数组，跑得比每点一个 vector 快。
+    // u 的边在 g 里占下标 start[u] 到 start[u + 1] - 1。
+    vector<int> start(n + 2);
+    // 编号用 32 位存，省内存也更快。
+    struct Arc
+    {
+      int w;
+      int32_t v, id;
+    };
+    vector<Arc> g(edges.size() * 2);
+    for (auto [u, v, w] : edges) ++start[u], ++start[v];
+    partial_sum(start.begin(), start.end(), start.begin());
+    for (int i = ssize(edges); i; --i)
+    {
+      auto [u, v, w] = edges[i - 1];
+      g[--start[u]] = {w, (int32_t)v, (int32_t)i};
+      g[--start[v]] = {w, (int32_t)u, (int32_t)i};
+    }
+    // 从 s 出发的最短路连成一棵树。parent 存父亲，edge 存连向父亲的边，
+    // order 是各点确定最短路的先后，父亲总排在孩子前面。
+    vector<int> parent(n + 1), edge(n + 1), order;
+    // 返回 from 到每个点的最短路。只有从 s 出发时才记录树。
+    auto run = [&](int from)
+    {
+      vector<int> dist(n + 1, inf);
+      RadixHeap q(dist);
+      q.push(from, 0);
+      while (int u = q.pop())
+      {
+        if (from == s) order.push_back(u);
+        for (int i = start[u]; i < start[u + 1]; ++i)
+        {
+          auto [w, v, id] = g[i];
+          if (dist[u] + w >= dist[v]) continue;
+          q.push(v, dist[u] + w);
+          if (from == s) parent[v] = u, edge[v] = id;
         }
-        vector<int> a(n + 1), edge(n + 1), order;
-        auto run = [&](int r) {
-            vector<int> x(n + 1, graph_inf);
-            RadixHeap q(x);
-            q.push(r, 0);
-            while (int u = q.pop()) {
-                if (r == s) order.push_back(u);
-                for (int i = start[u]; i < start[u + 1]; ++i) {
-                    auto [w, v, id] = g[i];
-                    if (w >= x[v] - x[u]) continue;
-                    q.push(v, x[u] + w);
-                    if (r == s) a[v] = u, edge[v] = id;
-                }
-            }
-            return x;
-        };
-        auto f = run(s), d = s == t ? f : run(t);
-        int m = edges.size(), k = 0;
-        without.assign(m + 1, f[t]);
-        through.assign(m + 1, graph_inf);
-        // 父亲先出队。用负号标出路径，父数组改存段号，出队序前缀回填路径边。
-        for (int v = t; a[v]; v = -a[v]) a[v] = -a[v];
-        for (int v : order) {
-            if (a[v] < 0)
-                order[k++] = edge[v], a[v] = k;
-            else
-                a[v] = a[a[v]];
-        }
+      }
+      return dist;
+    };
+    // ds 是到 s 的距离，dt 是到 t 的距离。
+    auto ds = run(s), dt = s == t ? ds : run(t);
+    int m = edges.size();
+    without.assign(m + 1, ds[t]);
+    through.assign(m + 1, inf);
+    // 树上从 t 走回 s，经过的点就是主路上的点。
+    vector<char> on_path(n + 1);
+    for (int v = t; v; v = parent[v]) on_path[v] = 1;
+    // path 是主路的边，从 s 排到 t。seg[v] 是段号：
+    // 主路上第几个点，s 是 0。不在主路上的点，沿用父亲的段号。
+    vector<int> path, seg(n + 1);
+    for (int v : order)
+    {
+      if (on_path[v] && v != s) path.push_back(edge[v]);
+      seg[v] = on_path[v] ? ssize(path) : seg[parent[v]];
+    }
 
-        // 跨边按区间长度最高位分桶，非路径边的答案暂作链表。
-        int h = bit_width((u64)k);
-        vector<int> head(h), tag(k, graph_inf);
-        for (int id = 1; id <= m; ++id) {
-            auto [u, v, w] = edges[id - 1];
-            through[id] = min<u64>({graph_inf, (u64)f[u] + d[v], (u64)f[v] + d[u]});
-            int l = min(a[u], a[v]), r = max(a[u], a[v]);
-            if (l < r && order[l] != id && through[id] < graph_inf - w)
-                without[id] = exchange(head[bit_width((u64)(r - l)) - 1], id);
-        }
-        // 两个幂长段覆盖一次修改，逆扫只向右半段推标记，左半段仍用原位置。
-        for (int j = h - 1; j >= 0; --j) {
-            int b = 1LL << j;
-            for (int id = head[j]; id; id = exchange(without[id], f[t])) {
-                auto [u, v, w] = edges[id - 1];
-                int x = through[id] + w;
-                for (int i : {min(a[u], a[v]), max(a[u], a[v]) - b})
-                    tag[i] = min(tag[i], x);
-            }
-            if (j)
-                for (int i = k - b; i >= 0; --i)
-                    tag[i + b / 2] = min(tag[i + b / 2], tag[i]);
-        }
-        for (int i = 0; i < k; ++i) without[order[i]] = tag[i];
+    // 边两端段号是 l 和 r，它能替代主路上第 l 到 r-1 条边（从 0 数）。
+    // 按 r-l 的最高二进制位分组。第 j 组串成链表：head[j] 是第一条边，
+    // next[id] 是 id 后面那条，0 表示没有了。比每组一个 vector 快。
+    int k = path.size(), h = bit_width((u64)k);
+    vector<int> head(h), next(m + 1);
+    for (int id = 1; id <= m; ++id)
+    {
+      auto [u, v, w] = edges[id - 1];
+      through[id] = min({inf, ds[u] + dt[v], ds[v] + dt[u]});
+      auto [l, r] = minmax({seg[u], seg[v]});
+      if (l == r || path[l] == id) continue;
+      int j = bit_width((u64)(r - l)) - 1;
+      next[id] = head[j];
+      head[j] = id;
     }
-    int query(int id, int w = graph_inf) const {
-        return min<u64>(without[id], (u64)through[id] + w);
+    // 长度从大到小。tag[i] 管从 i 开始的 b 条主路边。
+    // 同组的 l 到 r-1 用两个长为 b 的段就能盖住，
+    // 两段可以重叠，因为只求最小值。
+    vector<int> tag(k, inf);
+    for (int j = h - 1; j >= 0; --j)
+    {
+      int b = 1LL << j;
+      for (int id = head[j]; id; id = next[id])
+      {
+        auto [u, v, w] = edges[id - 1];
+        auto [l, r] = minmax({seg[u], seg[v]});
+        for (int i : {l, r - b}) tag[i] = min(tag[i], through[id] + w);
+      }
+      // 把长 b 的段拆成两半。左半还是 tag[i]，右半要更新过去。
+      // 从后往前做，才不会读到这一层刚改过的值。
+      if (j)
+        for (int i = k - b; i >= 0; --i) tag[i + b / 2] = min(tag[i + b / 2], tag[i]);
     }
+    // 段长已经是 1，tag[i] 就是删掉主路第 i 条边的答案。
+    for (int i = 0; i < k; ++i) without[path[i]] = tag[i];
+  }
+  // 边 id 改成长 w 后的最短路。不写 w 表示删掉这条边。
+  int query(int id, int w = inf) const { return min(without[id], through[id] + w); }
 };
 #endif

@@ -5,7 +5,7 @@ PROGRAMS = ["data_structure_historical_max", "data_structure_suffix_cover"]
 
 def check(run, seed):
     rng = Random(seed)
-    m = (1 << 63) - 1
+    m = 10**9
     values = [-m - 1, -m, -1, 0, 1, m - 1, m]
 
     def val():

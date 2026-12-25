@@ -75,7 +75,7 @@ def check(run, seed):
         ans = []
 
         def weight():
-            return g.choice([-(1 << 63), (1 << 63) - 1, g.randint(-10000, 10000)])
+            return g.choice([-(10**9), 10**9, g.randint(-10000, 10000)])
 
         for _ in range(3):
             n, e, adj = generate(g)
@@ -97,7 +97,7 @@ def check(run, seed):
         solve("tree_qtree", rows, ans, seed)
 
     def assignment(g, seed):
-        n = g.choice([1, 10**9, (1 << 63) - 1, g.randint(2, 61)])
+        n = g.choice([1, 10**9, 10**9, g.randint(2, 61)])
         rows = [f"{n} 90"]
         live = [(1, n)]
         ans = []

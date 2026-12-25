@@ -1,33 +1,27 @@
 #ifndef ACM_DP_PARTITION_COST
 #define ACM_DP_PARTITION_COST
-inline i128 min_partition_cost(const vector<int>& cost) {
-    assert(has_single_bit(cost.size()));
-    u64 h = cost.size() / 2;
-    if (!h) return 0;
-    i128 n = bit_width(h);
-    // 若全组的平均代价最低，任何分组都不会更便宜。
-    u64 i = 1;
-    while (i < 2 * h && cost[i] * n >= i128(popcount(i)) * cost.back()) ++i;
-    if (i == 2 * h) return cost.back();
-    auto solve = [&]<class T>(T) {
-        vector<T> f(h, numeric_limits<T>::max());
-        i128 ans = cost.back();
-        for (u64 m = 1; m < h; m++) {
-            // 若 m 已能拆成不更贵的若干组，含 m 的方案总可优先选用更小的组。
-            if (f[m] > cost[m]) {
-                f[m] = cost[m];
-                u64 r = 2 * bit_floor(m) - 1 - m;
-                for (u64 t = r; t; t = (t - 1) & r)
-                    f[m + t] = min(f[m + t], f[t] + cost[m]);
-            }
-            ans = min(ans, i128(f[m]) + cost[2 * h - 1 - m]);
-        }
-        return ans;
-    };
-    // 高半的组费用只在 i128 答案中使用。
-    int limit = LLONG_MAX / (n - 1);
-    for (u64 i = 1; i < h; ++i)
-        if (cost[i] < -limit || cost[i] > limit) return solve(i128{});
-    return solve(0LL);
+// 把所有元素分成若干组，cost[s] 是集合 s 放一组的费用，求最小总费用。
+inline int min_partition_cost(const vector<int>& cost)
+{
+  int all = cost.size() - 1, half = cost.size() / 2;
+  if (!all) return 0;
+  // f[m] 是把集合 m 分完的最小费用，m 不含编号最大的元素，所以只开一半。
+  vector<int> f(half, inf);
+  f[0] = 0;
+  for (int m = 1; m < half; ++m)
+  {
+    // 整组 m 不比拆开便宜，就不用拿它当一组，能省很多时间。
+    // 换题时这个判断也要跟着改：求最大改成 <=，求方案数去掉。
+    if (cost[m] >= f[m]) continue;
+    f[m] = cost[m];
+    // rest 是编号比 m 的最大编号小、又不在 m 里的元素。
+    int rest = 2 * bit_floor((u64)m) - 1 - m;
+    // t 已经分完，再加上 m 这一组。换题改这里：转移式和取 min 的方式。
+    for (int t = rest; t; t = (t - 1) & rest) f[m | t] = min(f[m | t], f[t] + cost[m]);
+  }
+  // 最后定全体里编号最大的元素：m 先分完，剩下的和它放一组。
+  int ans = inf;
+  for (int m = 0; m < half; ++m) ans = min(ans, f[m] + cost[all ^ m]);
+  return ans;
 }
 #endif

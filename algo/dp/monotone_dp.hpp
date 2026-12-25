@@ -1,54 +1,47 @@
 #ifndef ACM_DP_MONOTONE_DP
 #define ACM_DP_MONOTONE_DP
-// f[i] 取最小，平局选最右列。新列一旦不劣，之后始终不劣。
-inline auto monotone_dp(int n, auto cost) {
-    vector<decltype(cost(0LL, 1LL))> f(n + 1);
-    vector<int> p(n + 1);
-    int l[64]{}, t[64]{};
-    auto val = [&](int j, int i) { return f[j] + cost(j, i); };
-    // 只剩一列时直接比两端，遇到内部交点再用线性矩阵搜索。
-    for (int i = 1, j = 0; i <= n; i++) {
-        f[i] = val(j, i);
-        if (i > 1) {
-            if (auto y = val(i - 1, i); y <= f[i])
-                j = i - 1, f[i] = y;
-            else if (val(i - 1, n) <= val(j, n))
-                break;
-        }
-        p[i] = j;
-        if (i == n) return pair{move(f), move(p)};
+// 二分队列求 f[i] = min(f[j] + cost(j, i))，j < i，相同取最大的 j。
+// 要求：较大的 j 在某个 i 不比较小的 j 差，i 再变大也一直不差。
+// 返回 f 和 p，p[i] 是 f[i] 选中的 j。
+inline auto monotone_dp(int n, auto cost)
+{
+  // f 的类型和 cost 的返回值一样。
+  vector<decltype(cost(0LL, 1LL))> f(n + 1);
+  // q[head..tail] 是还有用的候选 j，从小到大排。
+  // q[k] 从位置 from[k] 起最优，管到 from[k + 1] - 1 为止。
+  vector<int> p(n + 1), q(n + 1), from(n + 1);
+  int head = 0, tail = 0;
+  // 换题改这里：选 j 时 f[i] 的值。
+  auto calc = [&](int j, int i) { return f[j] + cost(j, i); };
+  // 在位置 i，新候选 j 是否赢旧候选 k，打平算赢。求最大值改成 >=。
+  auto better = [&](int j, int k, int i) { return calc(j, i) <= calc(k, i); };
+  for (int i = 1; i <= n; i++)
+  {
+    // 位置 i 已归下一个候选管，队头出队。之后队头只需管 i 后面的。
+    while (head < tail && from[head + 1] <= i) head++;
+    p[i] = q[head];
+    f[i] = calc(p[i], i);
+    if (i == n) break;
+    from[head] = i + 1;
+    // 新候选 i 入队。它在队尾那段的开头就赢，整段归它，队尾出队。
+    while (head <= tail && better(i, q[tail], from[tail])) tail--;
+    // 到 n 都赢不了队尾就不要 i，否则找 i 从哪个位置开始赢。
+    if (head > tail) q[++tail] = i, from[tail] = i + 1;
+    else if (better(i, q[tail], n))
+    {
+      // lo 处 i 还输，hi 处已赢。先跨步 1、2、4 找到 hi，再二分。
+      int lo = from[tail], d = 1;
+      while (lo + d < n && !better(i, q[tail], lo + d)) lo += d, d *= 2;
+      int hi = min(lo + d, n);
+      while (hi - lo > 1)
+      {
+        int mid = (lo + hi) / 2;
+        if (better(i, q[tail], mid)) hi = mid;
+        else lo = mid;
+      }
+      q[++tail] = i, from[tail] = hi;
     }
-    vector<int> q(n);
-    for (int h = 0, d = 1; d <= n; h++, d *= 2) t[h] = d, f[d] = val(p[d] = 0, d);
-    for (int i = 1; i < n; i++) {
-        int d = 1, h = 0;
-        auto col = [&](int j) { return h ? q[j + d / 2] : j; };
-        // 子层栈槽 k 是 d 的奇数倍。借 f[k] 存列 q[k] 在 k+d 行的值。
-        while (!(i & d) && i + 2 * d <= n) {
-            int& k = t[h];
-            for (int x : {col(i - d), col(i)}) {
-                while (k >= i + d && val(x, k + d) <= f[k]) k -= 2 * d;
-                if (k + 3 * d <= n) k += 2 * d, q[k] = x, f[k] = val(x, k + d);
-            }
-            d *= 2;
-            h++;
-        }
-        // 偶行补最后一列，奇行扫相邻偶行的最优列之间。
-        for (; d; d /= 2, h--) {
-            int &a = l[h], r = i + d;
-            if (i & d) {
-                auto y = h ? f[r - d / 2] : val(i, r);
-                if (y <= f[r]) a = i, p[r] = col(i), f[r] = y;
-            } else {
-                int b = r + d <= n ? p[r + d] : col(i);
-                f[r] = val(p[r] = col(a), r);
-                while (col(a) < b) {
-                    int x = col(a += d);
-                    if (auto y = val(x, r); y <= f[r]) p[r] = x, f[r] = y;
-                }
-            }
-        }
-    }
-    return pair{move(f), move(p)};
+  }
+  return pair{move(f), move(p)};
 }
 #endif

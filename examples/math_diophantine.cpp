@@ -4,74 +4,70 @@
 using namespace std;
 
 #define int long long
-using i128 = __int128_t;
 
-struct Bezout {
-    i128 gcd, x, y;
+// 满足 a * x + b * y = gcd 的一组结果。
+struct Bezout
+{
+  int gcd, x, y;
 };
-inline Bezout exgcd(int a, int b) {
-    int x = 1, y = 0, u = 0, v = 1;
-    while (b) {
-        if (b == 1 || b == -1) return {1, b * u, b * v};
-        int q = a / b;
-        a = exchange(b, a % b);
-        x = exchange(u, x - q * u);
-        y = exchange(v, y - q * v);
-    }
-    if (a < 0) return {-i128(a), -x, -y};
-    return {a, x, y};
+// 扩展欧几里得：求最大公因数，同时求出 x、y。
+inline Bezout exgcd(int a, int b)
+{
+  // b 为 0 时最大公因数就是 a。a 是负数就取反，让 gcd 不为负。
+  if (!b) return a < 0 ? Bezout{-a, -1, 0} : Bezout{a, 1, 0};
+  // 下一层：b * x + (a % b) * y = d。a % b 就是 a - a / b * b。
+  auto [d, x, y] = exgcd(b, a % b);
+  return {d, y, x - a / b * y};
 }
 
-struct PositiveSolutions {
-    i128 count, min_x, min_y, max_x, max_y;
+// count 是正整数解的组数，其余是 x、y 各自的最小和最大值。
+struct PositiveSolutions
+{
+  int count, min_x, min_y, max_x, max_y;
 };
-// 仅没有正整数解时仍返回 x、y 各自最小的正值。
-inline optional<PositiveSolutions> positive_solutions(int a, int b, int c) {
-    assert(a > 0 && b > 0);
-    auto [d, x, y] = exgcd(a, b);
-    int g = d;
-    if (c % g) return nullopt;
-    a /= g, b /= g, c /= g;
-    x = x * c % b;
-    if (x <= 0) x += b;
-    y = (c - a * x) / b;
-    if (y <= 0) return PositiveSolutions{0, x, y % a + a, 0, 0};
-    int k = ((int)y - 1) / a;
-    return PositiveSolutions{k + 1, x, y - a * k, x + b * k, y};
-}
-
-inline string to_decimal(i128 x) {
-    char s[40], *p = s + 40;
-    constexpr int b = 1'000'000'000'000'000'000LL;
-    // 每份余数加上 b 得 19 位。只留下后 18 位，最高的 1 由下一份覆盖。
-    while (x != int64_t(x)) {
-        to_chars(p - 19, p, b + abs(int64_t(x % b)));
-        p -= 18, x /= b;
-    }
-    char a[20];
-    return {copy_backward(a, to_chars(a, a + 20, int64_t(x)).ptr, p), s + 40};
+// 解 a * x + b * y = c。没有整数解返回空。
+// 有整数解却没有正整数解：count 为 0，最小值取各自最小的正数。
+inline optional<PositiveSolutions> positive_solutions(int a, int b, int c)
+{
+  auto e = exgcd(a, b);
+  int g = e.gcd;
+  if (c % g) return nullopt;
+  // 先约掉公因数，再求最小的正数 x 和对应的 y。
+  a /= g, b /= g, c /= g;
+  // 只关心 x 除以 b 的余数，所以 c 先取余，乘积就不会太大。
+  int x = e.x * (c % b) % b;
+  if (x <= 0) x += b;
+  int y = (c - a * x) / b;
+  // x 最小时 y 最大。此时 y 仍不是正数，就没有正整数解。
+  if (y <= 0) return PositiveSolutions{0, x, y % a + a, 0, 0};
+  // x 每加 b，y 就减 a。k 是保持 y 为正时最多能走几步。
+  int k = (y - 1) / a;
+  return PositiveSolutions{k + 1, x, y - a * k, x + b * k, y};
 }
 
 // 主程序
-void solve() {
-    int a, b, c;
-    cin >> a >> b >> c;
-    auto result = positive_solutions(a, b, c);
-    if (!result) {
-        cout << "-1\n";
-        return;
-    }
-    auto [count, x, y, xmax, ymax] = *result;
-    if (count) cout << to_decimal(count) << ' ';
-    cout << to_decimal(x) << ' ' << to_decimal(y);
-    if (count) cout << ' ' << to_decimal(xmax) << ' ' << to_decimal(ymax);
-    cout << '\n';
+void solve()
+{
+  int a, b, c;
+  cin >> a >> b >> c;
+  auto result = positive_solutions(a, b, c);
+  if (!result)
+  {
+    cout << "-1\n";
+    return;
+  }
+  auto [count, x, y, xmax, ymax] = *result;
+  if (count) cout << count << ' ';
+  cout << x << ' ' << y;
+  if (count) cout << ' ' << xmax << ' ' << ymax;
+  cout << '\n';
 }
 
-signed main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int t;
-    cin >> t;
-    while (t--) solve();
+signed main()
+{
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int t;
+  cin >> t;
+  while (t--) solve();
 }

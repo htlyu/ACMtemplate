@@ -1,100 +1,64 @@
-#ifndef ACM_DATA_STRUCTURE_RADIX_SORT
-#define ACM_DATA_STRUCTURE_RADIX_SORT
-inline void radix_sort(vector<pair<int, int>>& a, vector<pair<int, int>>& b) {
-    u64 diff = 0;
-    for (auto [x, i] : a) diff |= x ^ a.front().first;
-    b.resize(a.size());
-    for (int h = 0; diff; h += 11, diff >>= 11) {
-        if (!(diff & 2047)) continue;
-        int c[2048]{};
-        auto key = [&](int x) { return ((x ^ (1ULL << 63)) >> h) & 2047; };
-        for (auto [x, i] : a) ++c[key(x)];
-        partial_sum(c, c + 2048, c);
-        for (auto p : views::reverse(a)) b[--c[key(p.first)]] = p;
-        a.swap(b);
-    }
-}
-#endif
-
 #ifndef ACM_DP_TOP_K_PENALTY
 #define ACM_DP_TOP_K_PENALTY
-// 按 b 取前 len 项，链按 a 降序。s 为前 k 大之和，p 指向第 k 大。
-inline vector<i128> top_k_penalty(vector<pair<int, int>> a) {
-    int n = a.size();
-    auto sort_key = [&] {
-        vector<pair<int, int>> buf;
-        radix_sort(a, buf);
-    };
-    if (!ranges::is_sorted(a, greater<>(), &pair<int, int>::first)) {
-        sort_key();
-        ranges::reverse(a);
+// 每件物品是 (a, b)。选 k 件的得分是 a 的和减去其中最大的 b。
+// 对每个 k 求最高得分，存在 ans[k]。
+inline vector<int> top_k_penalty(vector<pair<int, int>> a)
+{
+  int n = a.size();
+  // 名次是按 a 从大到小的排名，t[i] 是第 i 名的 a。
+  ranges::sort(a, greater<>(), &pair<int, int>::first);
+  vector<int> t(n + 2), pre(n + 2), nxt(n + 2), ans(n + 1);
+  // 记下 a 以后，把 pair 的第一项换成名次，省得再开数组。
+  for (int i = 1; i <= n; i++) t[i] = a[i - 1].first, a[i - 1].first = i;
+  // 按 b 从小到大排。b[i] 是第 i 件的罚分，id[i] 是它的名次。
+  ranges::sort(a, {}, &pair<int, int>::second);
+  vector<int> b(n + 1), id(n + 1);
+  for (int i = 1; i <= n; i++) tie(id[i], b[i]) = a[i - 1];
+  // 链表按名次串起留着的物品，0 是表头，n+1 是表尾。
+  for (int i = 0; i <= n; i++) nxt[i] = i + 1, pre[i + 1] = i;
+  // 现在留着 b 最小的前 len 件，选了其中 a 最大的 k 件。
+  // s 是选中的 a 之和，p 是选中的最后一名。
+  int len = n, k = 0, s = 0, p = 0;
+  // 删掉第 len 件。它若被选中，就由 p 的后一名补上。
+  auto del = [&]
+  {
+    int j = id[len];
+    len--;
+    nxt[pre[j]] = nxt[j], pre[nxt[j]] = pre[j];
+    if (j <= p) p = nxt[p], s += t[p] - t[j];
+  };
+  // 加回第 len+1 件，恰好撤销上一次 del。
+  auto add = [&]
+  {
+    len++;
+    int j = id[len];
+    nxt[pre[j]] = pre[nxt[j]] = j;
+    if (j < p) s += t[j] - t[p], p = pre[p];
+  };
+  // 求选 l 到 r 件的答案，已知最优的 len 在 [lo, hi]。
+  auto solve = [&](auto&& self, int l, int r, int lo, int hi) -> void
+  {
+    if (l > r) return;
+    int m = (l + r) / 2, best = hi;
+    // 先把 len 移到 hi，再把 k 移到 m。
+    while (len < hi) add();
+    while (k < m) k++, p = nxt[p], s += t[p];
+    while (k > m) k--, s -= t[p], p = pre[p];
+    // 换题改这里：calc 是留前 len 件、选 m 件的得分。
+    auto calc = [&] { return s - b[len]; };
+    ans[m] = calc();
+    // len 从 hi 往短试，得分相同保留较长的。
+    while (len > max(lo, m))
+    {
+      del();
+      int x = calc();
+      if (x > ans[m]) ans[m] = x, best = len;
     }
-    vector<i128> ans;
-    if (ranges::is_sorted(a, {}, &pair<int, int>::second)) {
-        ans.resize(n + 1);
-        i128 s = 0;
-        for (int i = 1; i <= n; i++) ans[i] = (s += a[i - 1].first) - a[i - 1].second;
-        return ans;
-    }
-    int z = n / 64 + 2;
-    vector<int> t(n + 1), prev(z), next(z);
-    vector<u64> bit(z, ~0ULL);
-    for (int i = 1; i < z; i++) prev[i] = i - 1, next[i - 1] = i;
-    // 非空字串成双向链。秩 0 和末尾多出的位是哨兵，左右都严格越过 p。
-    auto right = [&](int p) {
-        int i = p / 64;
-        u64 w = bit[i] & (~1ULL << (p % 64));
-        if (!w) w = bit[i = next[i]];
-        return i * 64 + countr_zero(w);
-    };
-    auto left = [&](int p) {
-        int i = p / 64;
-        u64 w = bit[i] & ((1ULL << (p % 64)) - 1);
-        if (!w) w = bit[i = prev[i]];
-        return i * 64 + 63 - countl_zero(w);
-    };
-    for (int i = 1; i <= n; ++i) {
-        t[i] = a[i - 1].first;
-        a[i - 1] = {a[i - 1].second, i};
-    }
-    sort_key();
-    ans.resize(n + 1);
-    int len = n;
-    auto solve = [&](auto&& self, int l, int r, int lo, int hi, int k, int p,
-                     i128 s) -> void {
-        if (l > r) return;
-        // 删除的逆序恰是恢复顺序，断开的字还记得左右邻居。
-        while (len < hi) {
-            int j = a[len++].second;
-            int i = j / 64;
-            if (!bit[i]) next[prev[i]] = prev[next[i]] = i;
-            bit[i] |= 1ULL << (j % 64);
-        }
-        bool flat = a[lo - 1].first == a[hi - 1].first;
-        int m = flat ? l : (l + r) / 2, b = hi, q = max(lo, m);
-        while (k > m) --k, s -= t[p], p = left(p);
-        while (k < m) ++k, p = right(p), s += t[p];
-        ans[m] = s - a[hi - 1].first;
-        if (flat) {
-            while (k < r) p = right(p), s += t[p], ans[++k] = s - a[hi - 1].first;
-            return;
-        }
-        int chosen = p, full = p;
-        i128 sum = s;
-        // 缩短时前 m 大和不增，罚值不小于第 q 项，同分保留较长前缀。
-        while (len > q && s - a[q - 1].first > ans[m]) {
-            int j = a[--len].second;
-            int i = j / 64;
-            if (!(bit[i] ^= 1ULL << (j % 64)))
-                next[prev[i]] = next[i], prev[next[i]] = prev[i];
-            if (j <= p) p = right(p), s += i128(t[p]) - t[j];
-            i128 z = s - a[len - 1].first;
-            if (z > ans[m]) ans[m] = z, b = len, chosen = p;
-        }
-        self(self, l, m - 1, lo, b, m, chosen, ans[m] + a[b - 1].first);
-        self(self, m + 1, r, b, hi, m, full, sum);
-    };
-    solve(solve, 1, n, 1, n, 0, 0, 0);
-    return ans;
+    // 件数更少时 len 不超过 best，件数更多时不短于 best。
+    self(self, l, m - 1, lo, best);
+    self(self, m + 1, r, best, hi);
+  };
+  solve(solve, 1, n, 1, n);
+  return ans;
 }
 #endif
