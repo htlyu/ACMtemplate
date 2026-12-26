@@ -72,37 +72,40 @@ struct OfflineConnectivity
   // 只有普通连通性在成功合并 n-1 次后可以忽略余边。
   void run(auto&& d, auto visit, int stop = -1) const
   {
-    // 处理时刻 L 到 R，e 里是可能用到的边的下标。
-    auto solve = [&](auto&& self, int L, int R, const vector<int>& e) -> void
+    // 下面会打乱边的顺序，所以用一份副本。
+    auto e = edges;
+    // 处理时刻 L 到 R。可能还要用的边都在 e 的前 m 条里。
+    auto solve = [&](auto&& self, int L, int R, int m) -> void
     {
-      // 先存档，这一段处理完要退回来。
-      int s = d.snapshot();
-      // part 存只盖住一部分时刻的边，留给左右两半再判断。
-      vector<int> part;
-      part.reserve(e.size());
-      for (int i : e)
+      // s 是进来时的存档，k 是只盖住一部分时刻的边数。
+      int s = d.snapshot(), k = 0;
+      for (int i = 0; i < m; ++i)
       {
-        auto [l, r, x, y] = edges[i];
-        // 换题改这里：这条边在整段时刻都存在，把它加进来。
+        auto [l, r, x, y] = e[i];
+        // 整段时刻都存在就直接合并。
+        // 只存在一部分就换到最前面，留给左右两半再判断。
         if (l <= L && R <= r) d.unite(x, y);
-        else if (l <= R && L <= r) part.push_back(i);
+        else if (l <= R && L <= r)
+        {
+          swap(e[i], e[k]);
+          ++k;
+        }
       }
-      // 没有剩下的边，这一段每个时刻的连通情况就都一样。
-      // snapshot 是成功合并的次数，到了 n - 1 说明全连通，也不用再分。
-      if (part.empty() || d.snapshot() == stop)
-        for (int i = L; i <= R; ++i) visit(i, as_const(d));
-      else
+      // 左右两半都只需看前 k 条。左半只会打乱它们的顺序，不会弄丢。
+      // 只有指定的终止存档可以跳过剩余边。
+      // 不用再分时，这一段里每个时刻的连通情况都一样，逐个回答。
+      if (k && d.snapshot() != stop)
       {
         int mid = (L + R) / 2;
-        self(self, L, mid, part);
-        self(self, mid + 1, R, part);
+        self(self, L, mid, k);
+        self(self, mid + 1, R, k);
       }
+      else
+        for (int i = L; i <= R; ++i) visit(i, as_const(d));
       // 撤销本段加的边，免得影响别的时刻。
       d.rollback(s);
     };
-    vector<int> all(edges.size());
-    iota(all.begin(), all.end(), 0LL);
-    solve(solve, 1, times, all);
+    solve(solve, 1, times, e.size());
   }
 };
 #endif

@@ -67,7 +67,7 @@ make demo NAME="tree/lca_rmq"
 | 086 | 旧 `BlockCutPaths(a,Lowlink(n,edges))` 直接写 `BlockCutPaths(a,edges)`。不需要抄 Lowlink 和通用树剖。必经点数 `mandatory`、改权 `set`、最小值 `minimum` 照旧，断开时分别返回 0 和空。正常版没有 `path`，换统计量时改 `pull` 和初值。优化版另有 `path(u,v,visit)`，断开时返回 0，但可能已经调用过 `visit`，要等返回非零再使用累积结果。 |
 | 087 | `Cactus(n,edges)` 调用不变。不连通时 `distance` 返回 `inf`，旧版返回 −1，判断要改。输入必须是仙人掌，代码不再检查。它只依赖 061 的 `LcaRmq`，手抄正常版时可省掉收树剖的那个构造函数。优化版自己填表，两个构造函数都可省，只留四个数组和 `low`、`build`、`lca`。 |
 | 088、092 | `TwoSat::new_variable(k)` 分配连续 k 个新变量，返回第一个。省略 k 时分配一个。`RangeSat` 仍把区间蕴含加入同一份 `TwoSat`，所有约束加入后再调用 `solve`。 |
-| 091、093 | 保留 `g` 和 `add(l,r,a,b,w)`。线段树版本还有 `to_range` 与 `from_range`。正常版仍用数组 `up[i]`、`down[i]` 查线段树节点的点号，优化版改成函数 `up(i)`、`down(i)`，节点编号方式也不同。自行加一个虚点可写 `int u=t.g.size(); t.g.emplace_back();`，代替两版原来的 `node()`。 |
+| 091、093 | 保留 `g` 和 `add(l,r,a,b,w)`。线段树版本还有 `to_range` 与 `from_range`。树节点 i 的图上点号用 `up(i)`、`down(i)` 计算，原图的点仍为 1 到 n。自行加一个虚点可写 `int u=t.g.size(); t.g.emplace_back();`，代替两版原来的 `node()`。 |
 | 094、095、097、107、108 | 着色仍让每个分量编号最小的点取 1。匹配和反链有多种最优方案时，选出的可能和旧版不同。路径覆盖只用原边，反链按可达关系。 |
 | 096、098、099 | `max_flow(s,t,limit)` 只送到 limit 为止，再调用一次可接着送。上下界流的 `flow` 按加边顺序从 1 开始，每次调用都从头重算。`vertex_cut` 里不许删的点费用填 `inf`。没有可行的割时返回空，例如不许删端点而 s、t 直接相连，或某条路上的点都不许删。 |
 | 100、109 | 求完最大流后，`cut_components(f,s,t)` 返回分量数 k 与编号，编号按逆拓扑序，1 号总在 s 侧，k 号总在 t 侧。删边的 `remove_flow_edge` 返回流量减少了多少，并修改网络。直接调用 `disable` 只清容量，边上有流时要先自己退掉。 |

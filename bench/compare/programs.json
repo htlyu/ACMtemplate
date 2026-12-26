@@ -162,8 +162,8 @@
   },
   "hashing": {
     "programs": {
-      "tree_best_root": "cbe30b681e0d5d94ea2a45acd20162d210b61e34a8053468e92a841fc54d3cec",
-      "tree_extra_leaf": "096970330eb07f14d0e32d763616433e8cd4763db0352d79ae0d2086e871aa7c"
+      "tree_best_root": "4107809be8a51100400fbfb4ae5b3da573ad9dbb70a5eedf900f0278118736a1",
+      "tree_extra_leaf": "98ffe445af9e70e50615b3973cf61eac2449ad17ee6594fc080de3e58fc692da"
     },
     "rounds": 1000,
     "runs": {
@@ -322,7 +322,7 @@
   "replace": {
     "programs": {
       "graph_replacement": "19912b5a7befe4d9e72d0507859a668d46ffa32e9dfeb55027daefb237cf86d9",
-      "graph_segment_paths": "cdb38f65fbc65ba77aa2ef86dad24be1434d96a93f10ca22b0ce52bbb4c23817"
+      "graph_segment_paths": "5c88dc53a008c24498346691e395fe0ac39d778b1932c9ac4d816f02f1abcaa7"
     },
     "rounds": 1000,
     "runs": {

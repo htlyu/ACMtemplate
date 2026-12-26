@@ -12,7 +12,6 @@
 namespace fast
 {
 #include "algo/graph/difference_constraints_fast.hpp"
-#include "algo/graph/segment_graph_fast.hpp"
 #include "algo/graph/signed_paths_fast.hpp"
 #include "algo/graph/sparse_graph_fast.hpp"
 } // namespace fast
@@ -208,7 +207,7 @@ void test()
   }
   CHECK(*fast::bellman_ford(0, {}, 0) == vector<int>{inf});
   CHECK(*spfa(WeightedGraph(1), 0) == vector<int>{inf});
-  CHECK(fast::SegmentGraph(0).g.size() == 1);
+  CHECK(SegmentGraph(0).g.size() == 1);
   CHECK(fast::SparseGraph(0).g.size() == 1);
   // 小规模全部枚举：每个区间恰好盖住 l..r，不多也不少。
   for (int n = 1; n <= 20; ++n)
@@ -226,7 +225,7 @@ void test()
           auto d = distances(t, 1);
           for (int v = 2; v <= n; ++v) CHECK(d[v] == (l <= v && v <= r ? 1 : inf));
         };
-        fast::SegmentGraph a(n), b(n);
+        SegmentGraph a(n), b(n);
         a.add(1, 1, l, r, 1);
         b.add(l, r, 1, 1, 1);
         same(a.g, false);
@@ -244,7 +243,7 @@ void test()
            int n = rnd(rng, 0, 9) ? rnd(rng, 1, 40) : rnd(rng, 120, 140);
            int q = rnd(rng, 0, 12), top = rnd(rng, 0, 1) ? 3 : 1000000000;
            SegmentGraph a(n);
-           fast::SegmentGraph b(n);
+           WeightedGraph direct(n + 1);
            SparseGraph c(n);
            fast::SparseGraph d(n);
            vector<array<int, 5>> ops;
@@ -262,17 +261,19 @@ void test()
              auto [l, r] = range();
              auto [x, y] = range();
              int w = rnd(rng, 0, top), op = rnd(rng, 0, 3);
-             if (op == 0) r = l, a.to_range(l, x, y, w), b.to_range(l, x, y, w);
-             else if (op == 1) y = x, a.from_range(l, r, x, w), b.from_range(l, r, x, w);
-             else a.add(l, r, x, y, w), b.add(l, r, x, y, w);
+             if (op == 0) r = l, a.to_range(l, x, y, w);
+             else if (op == 1) y = x, a.from_range(l, r, x, w);
+             else a.add(l, r, x, y, w);
+             for (int u = l; u <= r; ++u)
+               for (int v = x; v <= y; ++v) direct[u].push_back({v, w});
              c.add(l, r, x, y, w);
              d.add(l, r, x, y, w);
              ops.push_back({l, r, x, y, w});
            }
            // 空区间不连边。
-           b.add(2, 1, 1, n, 0);
-           b.to_range(1, 2, 1, 0);
-           b.from_range(2, 1, 1, 0);
+           a.add(2, 1, 1, n, 0);
+           a.to_range(1, 2, 1, 0);
+           a.from_range(2, 1, 1, 0);
            record_case(n, ops);
            for (int t = 0; t < 3; ++t)
            {
@@ -283,8 +284,8 @@ void test()
                x.resize(n + 1);
                return x;
              };
-             auto want = cut(a.g);
-             CHECK(cut(b.g) == want);
+             auto want = cut(direct);
+             CHECK(cut(a.g) == want);
              CHECK(cut(c.g) == want);
              CHECK(cut(d.g) == want);
            }

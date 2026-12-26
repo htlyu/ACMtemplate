@@ -11,7 +11,6 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/linear_algebra/matrix_fast.hpp"
 #include "algo/linear_algebra/xor_walk_fast.hpp"
 } // namespace fast
 
@@ -67,28 +66,46 @@ void test()
            }
            CHECK((f.back() + mod) % mod == determinant(a, mod));
          });
-  stress("fast_matrix",
+  stress("matrix_wide",
          [](auto& rng)
          {
            int n = rnd(rng, 1, 6), m = rnd(rng, 1, 6), k = rnd(rng, 1, 6);
            int p = pick_mod(rng), v = pick_bound(rng);
            // 一半的组里所有数都取到最大或最小，累加和最容易出界。
            bool edge = rnd(rng, 0, 1);
-           auto fill = [&](auto& a, auto& b)
+           auto fill = [&](auto& a)
            {
              for (int i = 1; i <= a.rows; ++i)
                for (int j = 1; j <= a.cols; ++j)
-                 a[i][j] = b[i][j] = edge ? (rnd(rng, 0, 4) ? v : -v) : rnd(rng, -v, v);
+                 a[i][j] = edge ? (rnd(rng, 0, 4) ? v : -v) : rnd(rng, -v, v);
            };
            Matrix a(n, m, p), b(m, k, p), c(n, n, p);
-           fast::Matrix x(n, m, p), y(m, k, p), z(n, n, p);
-           fill(a, x);
-           fill(b, y);
-           fill(c, z);
+           fill(a);
+           fill(b);
+           fill(c);
            record_case(p, a.a, b.a, c.a);
-           CHECK((a * b).a == (x * y).a);
+           auto multiply = [&](const Matrix& x, const Matrix& y)
+           {
+             Matrix z(x.rows, y.cols, p);
+             for (int i = 1; i <= x.rows; ++i)
+               for (int j = 1; j <= y.cols; ++j)
+               {
+                 i128 sum = 0;
+                 for (int l = 1; l <= x.cols; ++l) sum += (i128)x[i][l] * y[l][j];
+                 z[i][j] = (sum % p + p) % p;
+               }
+             return z;
+           };
+           CHECK((a * b).a == multiply(a, b).a);
            int e = rnd(rng, 0, 1) ? rnd(rng, 0, 5) : rnd(rng, 0, 1000000000000000000);
-           CHECK(c.pow(e).a == z.pow(e).a);
+           Matrix z(n, n, p);
+           for (int i = 1; i <= n; ++i) z[i][i] = 1 % p;
+           for (int bit = bit_width((u64)e) - 1; bit >= 0; --bit)
+           {
+             z = multiply(z, z);
+             if (e >> bit & 1) z = multiply(z, c);
+           }
+           CHECK(c.pow(e).a == z.a);
          });
   stress("range_xor_rebuild",
          [](auto& rng)

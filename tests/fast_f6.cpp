@@ -14,7 +14,6 @@ namespace fast
 {
 #include "algo/data_structure/frequency_forest_fast.hpp"
 #include "algo/data_structure/li_chao_fast.hpp"
-#include "algo/data_structure/offline_connectivity_fast.hpp"
 #include "algo/data_structure/sparse_table_2d_fast.hpp"
 #include "algo/data_structure/sparse_table_fast.hpp"
 } // namespace fast
@@ -248,7 +247,7 @@ void edges()
 {
   // 没有数、没有询问、窗口比数组长一格。
   CHECK(range_knapsack({{}}, {}).empty());
-  fast::OfflineConnectivity none(3, 0);
+  OfflineConnectivity none(3, 0);
   none.run([](int, const auto&) { CHECK(false); });
   fast::SparseTable empty, one({0, -5}, true);
   empty = one;
@@ -269,18 +268,18 @@ void test()
            big_forest<false>(rng);
            big_forest<true>(rng);
          });
-  stress("fast_offline_connectivity",
+  stress("connectivity_rebuild",
          [](auto& rng)
          {
            int n = rnd(rng, 1, 10), t = rnd(rng, 0, 40), m = rnd(rng, 0, 30);
            OfflineConnectivity a(n, t);
-           fast::OfflineConnectivity b(n, t);
+
            for (int i = 0; t && i < m; ++i)
            {
              int l = rnd(rng, 1, t), r = rnd(rng, 0, 3) ? rnd(rng, l, t) : l - 1;
              int x = rnd(rng, 1, n), y = rnd(rng, 1, n);
              record_case(n, t, l, r, x, y);
-             a.add(l, r, x, y), b.add(l, r, x, y);
+             a.add(l, r, x, y);
            }
            // 每个时刻记下点对数和每个点所在组的大小。
            auto run = [&](const auto& s)
@@ -295,9 +294,20 @@ void test()
                  });
              return v;
            };
-           auto want = run(a);
+           vector<int> want;
+           for (int i = 1; i <= t; ++i)
+           {
+             RollbackDsu d(n);
+             for (auto [l, r, x, y] : a.edges)
+               if (l <= i && i <= r) d.unite(x, y);
+             want.push_back(i);
+             want.push_back(d.pairs);
+             for (int x = 1; x <= n; ++x)
+               want.push_back(d.size(x)), want.push_back(d.same(x, n));
+           }
+           auto before = a.edges;
            CHECK(ssize(want) == t * (2 * n + 2));
-           CHECK(run(b) == want && run(b) == want);
+           CHECK(run(a) == want && run(a) == want && a.edges == before);
          });
   stress("knapsack_direct",
          [](auto& rng)
@@ -405,7 +415,7 @@ void test()
 
            int t = rnd(rng, 1, 200), m = rnd(rng, 1, 40);
            OfflineConnectivity p(m, t);
-           fast::OfflineConnectivity q(m, t);
+           OfflineConnectivity q(m, t);
            for (int i = 0; i < 200; ++i)
            {
              int l = rnd(rng, 1, t), r = min(t, l + rnd(rng, 0, 30));
@@ -414,6 +424,7 @@ void test()
            }
            vector<int> x, y;
            p.run([&](int i, const auto& d) { x.push_back(i * 1000 + d.pairs); });
+           ranges::reverse(q.edges);
            q.run([&](int i, const auto& d) { y.push_back(i * 1000 + d.pairs); });
            CHECK(x == y);
          });

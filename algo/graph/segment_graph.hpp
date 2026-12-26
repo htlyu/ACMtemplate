@@ -11,85 +11,74 @@ using WeightedGraph = vector<vector<WeightedArc>>;
 
 #ifndef ACM_GRAPH_SEGMENT_GRAPH
 #define ACM_GRAPH_SEGMENT_GRAPH
+// 把区间 l..r 拆成若干个线段树节点，对每个节点调用 visit。
+inline void segment_nodes(int n, int l, int r, auto visit)
+{
+  // 整个区间直接用根节点。
+  if (n && l == 1 && r == n)
+  {
+    visit(1);
+    return;
+  }
+  for (l += n - 1, r += n; l < r; l /= 2, r /= 2)
+  {
+    if (l & 1) visit(l), ++l;
+    if (r & 1) --r, visit(r);
+  }
+}
 // 线段树优化建图：给一整段点连边，不必一条条连。
 struct SegmentGraph
 {
   int n;
   WeightedGraph g;
-  // 线段树节点 p 在上行树、下行树里的点号。叶子共用原来的点 1..n。
-  vector<int> up, down;
+  // 把线段树节点 i 换成图上的点号。叶子就是原来的点 1..n。
+  // 上行树的内部节点用 n+1..2n-1，下行树用 2n..3n-2。
+  int up(int i) const { return i < n ? n + i : i - n + 1; }
+  int down(int i) const { return i < n ? 2 * n - 1 + i : i - n + 1; }
 
-  explicit SegmentGraph(int n) : n(n), g(n + 1), up(4 * n), down(4 * n)
+  explicit SegmentGraph(int n) : n(n), g(max(1LL, 3 * n - 1))
   {
-    g.reserve(3 * n + 1);
-    if (n) build(1, 1, n);
-  }
-  void build(int p, int L, int R)
-  {
-    if (L == R)
-    {
-      up[p] = down[p] = L;
-      return;
-    }
-    int mid = (L + R) / 2, ls = 2 * p, rs = 2 * p + 1;
-    build(ls, L, mid);
-    build(rs, mid + 1, R);
     // 上行树孩子连父亲，下行树父亲连孩子，边权都是 0。
-    up[p] = g.size();
-    g.emplace_back();
-    g[up[ls]].emplace_back(up[p], 0);
-    g[up[rs]].emplace_back(up[p], 0);
-    down[p] = g.size();
-    g.push_back({{down[ls], 0}, {down[rs], 0}});
-  }
-  // 把区间 l..r 拆成若干个线段树节点，节点编号放进 s。
-  void split(int p, int L, int R, int l, int r, vector<int>& s)
-  {
-    if (l <= L && R <= r)
+    for (int i = 1; i < n; ++i)
     {
-      s.push_back(p);
-      return;
+      g[down(i)] = {{down(2 * i), 0}, {down(2 * i + 1), 0}};
+      for (int j : {2 * i, 2 * i + 1}) g[up(j)].emplace_back(up(i), 0);
     }
-    int mid = (L + R) / 2;
-    if (l <= mid) split(2 * p, L, mid, l, r, s);
-    if (r > mid) split(2 * p + 1, mid + 1, R, l, r, s);
   }
-  // 返回 l..r 拆出的节点编号，空区间返回空表。预留 40 个位置够百万个点用。
-  vector<int> nodes(int l, int r)
-  {
-    vector<int> s;
-    s.reserve(40);
-    if (l <= r) split(1, 1, n, l, r, s);
-    return s;
-  }
-  // 换题改这里：下面三个函数决定连哪些边、边权是多少。
   // 区间里每个点都连向 v。
   void from_range(int l, int r, int v, int w)
   {
-    for (int p : nodes(l, r)) g[up[p]].emplace_back(v, w);
+    segment_nodes(n, l, r, [&](int i) { g[up(i)].emplace_back(v, w); });
   }
   // u 连向区间里每个点。
   void to_range(int u, int l, int r, int w)
   {
-    for (int p : nodes(l, r)) g[u].emplace_back(down[p], w);
+    segment_nodes(n, l, r, [&](int i) { g[u].emplace_back(down(i), w); });
   }
   // l1..r1 的每个点都连向 l2..r2 的每个点。
   void add(int l1, int r1, int l2, int r2, int w)
   {
-    auto x = nodes(l1, r1), y = nodes(l2, r2);
-    if (x.empty() || y.empty()) return;
-    // 有一段恰好是一个节点，块与块直接连，不用中转点。
-    if (x.size() == 1 || y.size() == 1)
+    if (l1 > r1 || l2 > r2) return;
+    // 区间恰好是一个节点就返回节点号，否则返回 0。
+    // 条件：长度 d 是 2 的幂，且首个叶子编号 x 是 d 的倍数。
+    auto one = [&](int l, int r)
     {
-      for (int i : x)
-        for (int j : y) g[up[i]].emplace_back(down[j], w);
-      return;
-    }
-    // 两段都有多块时新建中转点 v，避免块与块两两连边。
+      if (l == 1 && r == n) return 1LL;
+      int x = l + n - 1, d = r - l + 1;
+      return has_single_bit((u64)d) && !(x & (d - 1)) ? x / d : 0LL;
+    };
+    if (int i = one(l1, r1)) return to_range(up(i), l2, r2, w);
+    if (int i = one(l2, r2)) return from_range(l1, r1, down(i), w);
+    // 两边都要拆成多块时，新建中转点 v，避免块与块两两连边。
     int v = g.size();
-    g.emplace_back().reserve(y.size());
-    for (int i : x) g[up[i]].emplace_back(v, w);
-    for (int j : y) g[v].emplace_back(down[j], 0);
+    // 只为预留空间：算出 l2..r2 会拆成几块。在 mid 处切开后，
+    // 左右两段长度的二进制里各有几个 1，就各有几块。
+    int x = l2 + n - 1, y = r2 + n;
+    u64 h = bit_floor((u64)(x ^ (y - 1)));
+    int mid = (y - 1) & -h;
+    g.emplace_back().reserve(popcount((u64)(mid - x)) + popcount((u64)(y - mid)));
+    from_range(l1, r1, v, w);
+    to_range(v, l2, r2, 0);
   }
 };
 #endif

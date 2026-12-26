@@ -8,7 +8,6 @@
 namespace fast
 {
 #include "algo/string/palindrome_tree_fast.hpp"
-#include "algo/string/z_function_fast.hpp"
 } // namespace fast
 
 // 随机串：字母种类少，或由短串重复几次再改掉一个字符，容易有长匹配。
@@ -50,12 +49,20 @@ void test()
              while (j && s.compare(0, j, s, i + 1 - j, j)) --j;
              CHECK(pi[i] == j);
            }
-           CHECK(fast::z_function(s) == z_function(s));
-           CHECK(fast::z_function(s, {}) == z_function(s, {}));
+           auto naive = [](string_view a, string_view b)
+           {
+             vector<int> v(a.size());
+             for (int i = 0; i < ssize(a); ++i)
+               while (i + v[i] < ssize(a) && v[i] < ssize(b) && a[i + v[i]] == b[v[i]])
+                 ++v[i];
+             return v;
+           };
+           CHECK(naive(s, s) == z_function(s));
+           CHECK(naive(s, {}) == z_function(s, {}));
            string_view head = string_view(s).substr(0, s.size() / 2);
-           CHECK(fast::z_function(s, head) == z_function(s, head));
-           CHECK(fast::z_function(s, t) == z_function(s, t));
-           CHECK(fast::z_function(t, s) == z_function(t, s));
+           CHECK(naive(s, head) == z_function(s, head));
+           CHECK(naive(s, t) == z_function(s, t));
+           CHECK(naive(t, s) == z_function(t, s));
          });
   stress("fast_palindrome_tree",
          [](auto& rng)

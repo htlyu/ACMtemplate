@@ -11,7 +11,6 @@ namespace fast
 {
 #include "algo/dp/dynamic_independent_set_fast.hpp"
 #include "algo/dp/monotone_dp_fast.hpp"
-#include "algo/dp/partition_cost_fast.hpp"
 #include "algo/dp/top_k_penalty_fast.hpp"
 #include "algo/dp/tree_knapsack_fast.hpp"
 } // namespace fast
@@ -54,19 +53,29 @@ void check_top(const vector<pair<int, int>>& a)
   CHECK(fast::top_k_penalty(a) == top_k_penalty(a));
 }
 
+int direct_partition(const vector<int>& c)
+{
+  vector<int> f(c.size(), inf);
+  f[0] = 0;
+  for (int m = 1; m < ssize(c); ++m)
+    for (int t = m; t; t = (t - 1) & m)
+      if (c[t] != inf && f[m ^ t] != inf) f[m] = min(f[m], c[t] + f[m ^ t]);
+  return f.back();
+}
+
 void test()
 {
-  CHECK(fast::min_partition_cost({0, -1, inf, inf}) == inf);
-  CHECK(fast::min_partition_cost({0, inf, -1, inf, 0, inf, inf, inf}) == inf);
+  CHECK(min_partition_cost({0, -1, inf, inf}) == inf);
+  CHECK(min_partition_cost({0, inf, -1, inf, 0, inf, inf, inf}) == inf);
   // 空树、空输入。
   vector<vector<int>> empty(1);
   CHECK(fast::DynamicIndependentSet(empty, {0}).best() == 0);
   CHECK(fast::tree_knapsack(empty, {0}, 3) == tree_knapsack(empty, {0}, 3));
   check_top({});
-  CHECK(fast::min_partition_cost({5}) == 0);
+  CHECK(min_partition_cost({5}) == 0);
   // 禁止的组填 inf，无解时返回 inf。
-  CHECK(fast::min_partition_cost({0, inf, inf, inf, 5, inf, 7, inf}) == inf);
-  CHECK(fast::min_partition_cost({0, 3, inf, inf, inf, inf, 4, inf}) == 7);
+  CHECK(min_partition_cost({0, inf, inf, inf, 5, inf, 7, inf}) == inf);
+  CHECK(min_partition_cost({0, 3, inf, inf, inf, inf, 4, inf}) == 7);
 
   stress("fast_dynamic_independent_set",
          [](auto& rng)
@@ -144,7 +153,7 @@ void test()
            CHECK(fast::monotone_dp(n, real) == monotone_dp(n, real));
          });
 
-  stress("fast_partition_cost",
+  stress("partition_subsets",
          [](auto& rng)
          {
            int n = rnd(rng, 0, 9), kind = rnd(rng, 0, 4);
@@ -156,12 +165,12 @@ void test()
                     : kind == 1 ? rnd(rng, 0, 9)
                     : kind == 2 ? k * k
                                 : 5;
-             // 组越大单价越低，会走全放一组就最优的提前返回。
+             // 偏向把更多元素放在同一组。
              if (kind == 4) c[i] = k * (20 - k) + rnd(rng, 0, 3);
              if (!rnd(rng, 0, 3) && kind != 4) c[i] = inf;
            }
            record_case(c);
-           CHECK(fast::min_partition_cost(c) == min_partition_cost(c));
+           CHECK(direct_partition(c) == min_partition_cost(c));
          });
 
   stress("fast_tree",
@@ -305,11 +314,11 @@ void test()
   {
     vector<int> c(1LL << n);
     for (int i = 1; i < ssize(c); ++i) c[i] = popcount((u64)i) * -H;
-    CHECK(fast::min_partition_cost(c) == min_partition_cost(c));
+    CHECK(direct_partition(c) == min_partition_cost(c));
     for (int i = 1; i < ssize(c); i += ssize(c) / 9 + 1)
     {
       c[i]--;
-      CHECK(fast::min_partition_cost(c) == min_partition_cost(c));
+      CHECK(direct_partition(c) == min_partition_cost(c));
       c[i]++;
     }
   }

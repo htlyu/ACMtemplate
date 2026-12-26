@@ -55,9 +55,7 @@ tree/subtree_modes tree/hld
 tree/virtual_cut tree/hld
 tree/virtual_tree tree/hld
 data_structure/box_sum_fast data_structure/scan_axes
-data_structure/offline_connectivity_fast data_structure/rollback_dsu
 data_structure/offline_rectangle_sum_fast data_structure/radix_sort
-data_structure/path_distinct_fast data_structure/tree_mo_fast data_structure/ranks
 data_structure/rectangle_sum_fast data_structure/scan_axes
 data_structure/tree_mo_fast tree/hld data_structure/mo_order_fast
 dp/top_k_penalty_fast data_structure/radix_sort
@@ -77,7 +75,6 @@ geometry/segment_intersection geometry/point
 graph/cactus_fast tree/lca_rmq
 graph/gomory_hu graph/dinic
 graph/k_shortest_paths graph/dijkstra
-graph/segment_graph_fast graph/weighted_arc
 graph/sparse_graph_fast graph/weighted_arc
 graph/steiner_tree graph/weighted_graph
 linear_algebra/gauss_mod linear_algebra/solution math/exgcd
@@ -107,7 +104,6 @@ string/runs string/sais string/kasai data_structure/block_rmq
 tree/centroid_pairs_fast graph/weighted_arc
 tree/subtree_modes_fast tree/hld
 tree/tree_difference tree/lca_rmq
-tree/virtual_cut_fast tree/hld
 tree/virtual_tree_fast tree/hld
 tree/kruskal data_structure/dsu
 examples/data_structure_affine.cpp data_structure/link_cut_tree

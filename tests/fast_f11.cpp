@@ -12,7 +12,6 @@ namespace fast
 #include "algo/misc/inversions_fast.hpp"
 #include "algo/misc/kth_smallest_fast.hpp"
 #include "algo/tree/centroid_pairs_fast.hpp"
-#include "algo/tree/tree_hash_fast.hpp"
 } // namespace fast
 
 const int big = 1000000000;
@@ -107,23 +106,25 @@ void check_pairs(mt19937_64& rng, int n)
     CHECK(fast::centroid_pairs(g, k) == centroid_pairs(g, k));
 }
 
-// 点连同若干多余的边。permit 为真时可能不连通。
+// 换根后，父亲侧的哈希应等于从孩子重新建树得到的对应子树哈希。
 void check_hash(mt19937_64& rng, int n)
 {
   vector<vector<int>> g(n + 1);
   for (auto [u, v] : tree_edges(rng, n)) g[u].push_back(v), g[v].push_back(u);
   TreeHash a(g);
-  fast::TreeHash b(g);
-  CHECK(a.distinct_subtrees() == b.distinct_subtrees());
-  CHECK(a.parent == b.parent && a.order.size() == b.order.size());
-  // 两边的种子不同，只能比较哪些点同形。
-  map<u64, u64> to, back;
-  for (int u = 1; u <= n; ++u)
-    for (auto [x, y] : {pair{a.sub[u], b.sub[u]}, pair{a.all[u], b.all[u]}})
-    {
-      CHECK(to.emplace(x, y).first->second == y);
-      CHECK(back.emplace(y, x).first->second == x);
-    }
+  if (!n) return;
+  int r = rnd(rng, 1, n);
+  TreeHash b(g, r);
+  CHECK(a.all == b.all && a.distinct_subtrees() == b.distinct_subtrees());
+  CHECK(!b.up(r));
+  if (n <= 24)
+  {
+    vector<int> colors(n + 1);
+    for (auto& c : colors) c = rnd(rng, 0, 3);
+    TreeHash h(g, r, colors);
+    for (int u = 1; u <= n; ++u)
+      if (u != r) CHECK(h.up(u) == TreeHash(g, u, colors).sub[h.parent[u]]);
+  }
 }
 
 // 实数峰值：峰在端点、峰顶是平的、区间离原点很远、区间只有一点。
@@ -157,7 +158,8 @@ void check_twins(mt19937_64& rng, int n)
   for (auto [u, v] : tree_edges(rng, n)) link(u, v), link(u + n, v + n);
   int x = rnd(rng, 1, n);
   link(x, n + (rnd(rng, 0, 1) ? x : rnd(rng, 1, n)));
-  CHECK(fast::TreeHash(g).distinct_subtrees() == TreeHash(g).distinct_subtrees());
+  CHECK(TreeHash(g, p[x]).distinct_subtrees() ==
+        TreeHash(g, p[x + n]).distinct_subtrees());
 }
 
 void test()
@@ -169,8 +171,8 @@ void test()
     CHECK(fast::centroid_pairs({}, 5) == 0 &&
           fast::centroid_pairs(WeightedGraph(2), 5) == 0);
     CHECK(boruvka(0, {}) == 0 && boruvka(1, {}) == 0 && !boruvka(2, {}));
-    CHECK(fast::TreeHash({}).distinct_subtrees() == vector<int>{0});
-    CHECK(fast::TreeHash({{}, {}}).distinct_subtrees() == vector<int>({0, 1}));
+    CHECK(TreeHash({}).distinct_subtrees() == vector<int>{0});
+    CHECK(TreeHash({{}, {}}).distinct_subtrees() == vector<int>({0, 1}));
   }
   mt19937_64 rng(20261224);
   check_peaks();
@@ -218,7 +220,7 @@ void test()
            CHECK(l <= a && a <= r && abs(a - b) <= 1e-12L * m);
          });
   stress("fast_pairs", [](auto& rng) { check_pairs(rng, rnd(rng, 0, 25)); });
-  stress("fast_hash",
+  stress("hash_reroot",
          [](auto& rng)
          {
            check_hash(rng, rnd(rng, 0, 24));
