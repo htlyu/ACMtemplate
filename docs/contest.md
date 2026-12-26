@@ -65,4 +65,4 @@ python3 tools/duel.py --generator 'python3 examples/misc_construct/data.py' \
     --checker 'python3 examples/misc_construct/checker.py' --seed 7 --rounds 20
 ```
 
-提交前核对题目范围、多测清空、数组占位、闭开区间、相等时的选择、无解输出和浮点精度。先做手算样例，再对拍小数据，最后跑最大规模与退化形状。队友等待评测时可以准备边界数据或核对证明。原附图保留在 [vuqa.png](../vuqa.png)。
+提交前核对题目范围、多测清空、数组占位、闭开区间、相等时的选择、无解输出和浮点精度。先做手算样例，再对拍小数据，最后跑最大规模与退化形状。队友等待评测时可以准备边界数据或核对证明。

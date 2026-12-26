@@ -103,8 +103,4 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 | `make docs-check` | 无需 TeX，核对当前源码、生成文档与 PDF 指纹 |
 | `make check` | 按顺序执行格式和文档核对、全量测试、对拍、安全检查、基准与排版 |
 
-## 保留资料
-
-[独立 Python 指南](Python-Guide.tex) · [bitset 笔记](bitset.txt) · [Nemesis](Nemesis.pdf) · [SSerxhs 的 ICPC 模板](SSerxhs%20的%20ICPC%20模板.pdf) · [原附图一](image.png) · [原附图二](vuqa.png)
-
 本模板仅供学习和竞赛使用。
