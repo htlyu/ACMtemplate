@@ -7,9 +7,7 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/string/kmp_fast.hpp"
 #include "algo/string/palindrome_tree_fast.hpp"
-#include "algo/string/prefix_function_fast.hpp"
 #include "algo/string/z_function_fast.hpp"
 } // namespace fast
 
@@ -41,9 +39,17 @@ void test()
              for (string* p : {&s, &t})
                for (char& c : *p) c = c == 'a' ? char(0) : char(200 + c - 'a');
            record_case(s, t);
-           CHECK(fast::prefix_function(s) == prefix_function(s));
-           CHECK(fast::kmp(s, t) == kmp(s, t));
-           CHECK(fast::kmp(s, s) == kmp(s, s));
+           vector<int> starts;
+           for (int i = 0; i + ssize(t) <= ssize(s); ++i)
+             if (s.compare(i, t.size(), t) == 0) starts.push_back(i);
+           CHECK(kmp(s, t) == starts);
+           auto pi = prefix_function(s);
+           for (int i = 0; i < ssize(s); ++i)
+           {
+             int j = i;
+             while (j && s.compare(0, j, s, i + 1 - j, j)) --j;
+             CHECK(pi[i] == j);
+           }
            CHECK(fast::z_function(s) == z_function(s));
            CHECK(fast::z_function(s, {}) == z_function(s, {}));
            string_view head = string_view(s).substr(0, s.size() / 2);

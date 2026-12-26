@@ -55,11 +55,11 @@ tree/subtree_modes tree/hld
 tree/virtual_cut tree/hld
 tree/virtual_tree tree/hld
 data_structure/box_sum_fast data_structure/scan_axes
-data_structure/offline_connectivity_fast data_structure/rollback_dsu_fast
+data_structure/offline_connectivity_fast data_structure/rollback_dsu
 data_structure/offline_rectangle_sum_fast data_structure/radix_sort
 data_structure/path_distinct_fast data_structure/tree_mo_fast data_structure/ranks
 data_structure/rectangle_sum_fast data_structure/scan_axes
-data_structure/tree_mo_fast tree/hld_fast data_structure/mo_order_fast
+data_structure/tree_mo_fast tree/hld data_structure/mo_order_fast
 dp/top_k_penalty_fast data_structure/radix_sort
 geometry/angle_sweep geometry/point
 geometry/circle geometry/point
@@ -85,11 +85,10 @@ graph/steiner_tree graph/weighted_graph
 linear_algebra/gauss_mod linear_algebra/solution math/exgcd
 linear_algebra/matrix_inverse math/exgcd
 linear_algebra/matrix_tree linear_algebra/determinant
-math/crt_fast math/exgcd_fast
 math/dirichlet_sieve math/sieve
 math/lucas math/exgcd
 math/primitive_root math/pollard_rho
-math/sieve_fast math/divisors_fast
+math/sieve_fast math/divisors
 poly/ntt poly/mod_poly
 poly/berlekamp_massey poly/mod_poly
 poly/convolution_any poly/ntt
@@ -107,13 +106,12 @@ poly/poly_power poly/ntt poly/poly_inverse poly/poly_log poly/poly_exp
 poly/poly_sqrt poly/ntt poly/poly_inverse
 poly/taylor_shift poly/ntt
 string/generalized_sam_fast string/suffix_automaton_fast string/trie_fast
-string/kmp_fast string/prefix_function_fast
 string/runs string/sais string/kasai data_structure/block_rmq
 tree/centroid_pairs_fast graph/weighted_arc
-tree/subtree_modes_fast tree/hld_fast
+tree/subtree_modes_fast tree/hld
 tree/tree_difference tree/lca_rmq
-tree/virtual_cut_fast tree/hld_fast
-tree/virtual_tree_fast tree/hld_fast
+tree/virtual_cut_fast tree/hld
+tree/virtual_tree_fast tree/hld
 tree/kruskal data_structure/dsu
 examples/data_structure_affine.cpp data_structure/link_cut_tree
 examples/data_structure_assign.cpp data_structure/binary_assign_tree

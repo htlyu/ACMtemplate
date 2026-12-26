@@ -1,5 +1,5 @@
-#ifndef ACM_TREE_HLD_FAST
-#define ACM_TREE_HLD_FAST
+#ifndef ACM_TREE_HLD
+#define ACM_TREE_HLD
 // 重链剖分：给点重新编号，把子树和路径变成若干段连续编号。
 struct Hld
 {
@@ -73,23 +73,29 @@ struct Hld
     if (!ok(u)) return 0;
     // 链顶的父亲还满足，就整条链跳过去。
     while (parent[top[u]] && ok(parent[top[u]])) u = parent[top[u]];
-    // 答案在当前链上。这段从上到下是先不满足、后满足，用二分。
-    return *partition_point(rev.begin() + in[top[u]], rev.begin() + in[u],
-                            [&](int x) { return !ok(x); });
+    // 答案在当前链上，从链顶到 u 二分第一个满足的点。
+    int l = in[top[u]], r = in[u];
+    while (l < r)
+    {
+      int mid = (l + r) / 2;
+      if (ok(rev[mid])) r = mid;
+      else l = mid + 1;
+    }
+    return rev[l];
   }
   // 把 u 到 v 的路径拆成几段编号区间，逐段调用 f，返回 LCA。
-  // 边权存在较深端点上时，让 edges 为 true。
+  // 换题改这里：区间操作写在 f 里，边权让 edges 为 true。
   int path(int u, int v, auto f, bool edges = false) const
   {
-    while (true)
+    // 不同链时，链顶较深的一端处理整段，再跳到链顶的父亲。
+    while (top[u] != top[v])
     {
-      // 让 v 是编号较大的一端，不同链时总是跳 v。
-      if (in[u] > in[v]) swap(u, v);
-      if (top[u] == top[v]) break;
-      f(in[top[v]], in[v]);
-      v = parent[top[v]];
+      if (depth[top[u]] < depth[top[v]]) swap(u, v);
+      f(in[top[u]], in[u]);
+      u = parent[top[u]];
     }
-    // 已在同一条链上，u 就是 LCA。边权模式从 u 的下一个点开始。
+    // 已在同一条链上，靠上的 u 就是 LCA。边权模式不算 u 这个点。
+    if (in[u] > in[v]) swap(u, v);
     if (in[u] + edges <= in[v]) f(in[u] + edges, in[v]);
     return u;
   }

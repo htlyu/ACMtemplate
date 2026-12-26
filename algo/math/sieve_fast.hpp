@@ -1,5 +1,5 @@
-#ifndef ACM_MATH_DIVISORS_FAST
-#define ACM_MATH_DIVISORS_FAST
+#ifndef ACM_MATH_DIVISORS
+#define ACM_MATH_DIVISORS
 // 由质因子列表生成全部约数，相同的质因子要挨在一起。
 inline vector<int> divisors_from_factors(const vector<int>& factors)
 {

@@ -16,7 +16,6 @@ namespace fast
 #include "algo/data_structure/li_chao_fast.hpp"
 #include "algo/data_structure/offline_connectivity_fast.hpp"
 #include "algo/data_structure/range_knapsack_fast.hpp"
-#include "algo/data_structure/rollback_dsu_fast.hpp"
 #include "algo/data_structure/sparse_table_2d_fast.hpp"
 #include "algo/data_structure/sparse_table_fast.hpp"
 } // namespace fast
@@ -253,27 +252,6 @@ void test()
            if (rnd(rng, 0, 19)) return;
            big_forest<false>(rng);
            big_forest<true>(rng);
-         });
-  stress("fast_rollback_dsu",
-         [](auto& rng)
-         {
-           int n = rnd(rng, 1, 30);
-           RollbackDsu a(n);
-           fast::RollbackDsu b(n);
-           for (int q = 0; q < 60; ++q)
-           {
-             int x = rnd(rng, 1, n), y = rnd(rng, 1, n);
-             record_case(n, x, y);
-             if (rnd(rng, 0, 7)) CHECK(a.unite(x, y) == b.unite(x, y));
-             else
-             {
-               int t = rnd(rng, 0, a.snapshot());
-               a.rollback(t), b.rollback(t);
-             }
-             CHECK(a.snapshot() == b.snapshot() && a.pairs == b.pairs);
-             x = rnd(rng, 1, n), y = rnd(rng, 1, n);
-             CHECK(a.same(x, y) == b.same(x, y) && a.size(x) == b.size(x));
-           }
          });
   stress("fast_offline_connectivity",
          [](auto& rng)

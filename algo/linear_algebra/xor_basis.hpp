@@ -3,18 +3,19 @@
 // 线性基：用至多 64 个数代表一堆数能异或出的所有值。
 struct XorBasis
 {
-  // p[b] 是最高位的 1 在第 b 位的那个数，0 表示还没有。
-  // p[b] 不为 0 时，别的数在第 b 位上都是 0。
-  array<u64, 64> p{};
-  // rank 是 p 里存了几个数。
+  // row 的前 rank 个数有效，按最高位的 1 从低到高排。
+  // 每行最高位的 1 叫主元，其他行在这一位上都是 0。
+  array<u64, 64> row{};
   int rank = 0;
   // 放进来的数里，能否选出至少一个使异或和为 0。
   bool dependent = false;
-  // 把 x 能消的位都消成 0。最后剩 0，说明能异或出 x。
-  // x 的第 b 位是 1，异或 p[b] 才会变小，所以取 min。
+  // 把 x 在各主元位上的 1 都消掉，剩 0 说明能异或出 x。
+  // x 在某行的主元位上是 1，异或那行才会变小，所以取 min。
   u64 reduce(u64 x) const
   {
-    for (int b = bit_width(x) - 1; b >= 0; --b) x = min(x, x ^ p[b]);
+    // 已存满 64 个数，什么都能异或出来，不用再算。
+    if (rank == 64) return 0;
+    for (int i = 0; i < rank; ++i) x = min(x, x ^ row[i]);
     return x;
   }
   bool insert(u64 x)
@@ -25,39 +26,30 @@ struct XorBasis
       dependent = true;
       return false;
     }
-    // x 归第 t 位管，把更高的那些数在第 t 位上的 1 消掉。
-    int t = bit_width(x) - 1;
-    for (int b = t + 1; b < 64; ++b) p[b] = min(p[b], p[b] ^ x);
-    p[t] = x;
+    // 主元更高的行后移一格给 x 让位，顺便消掉它们在 x 主元位的 1。
+    int i = rank;
+    for (; i && row[i - 1] > x; --i) row[i] = min(row[i - 1], row[i - 1] ^ x);
+    row[i] = x;
     ++rank;
     return true;
   }
   bool contains(u64 x) const { return !reduce(x); }
-  // 从高位到低位，异或后变大就异或。
-  // 换题改这里：想让结果最小，把 max 换成 min。
-  u64 max_xor(u64 seed = 0) const
-  {
-    for (int b = 63; b >= 0; --b) seed = max(seed, seed ^ p[b]);
-    return seed;
-  }
+  // 全部取反后，求最大就变成求最小。
+  u64 max_xor(u64 seed = 0) const { return ~reduce(~seed); }
   optional<u64> min_xor() const { return kth(1); }
   optional<u64> kth(u128 index, bool allow_empty = false) const
   {
     // 能取到 0 时它排第一，减 1 后，编号 0 就对应 0。
     if (!index) return nullopt;
     index -= allow_empty || dependent;
-    // 这时 k 最大是 2 的 rank 次方减 1，超过就没有。
     if (index >> rank) return nullopt;
     // 满秩且允许 0 时有 2^64 种，扣掉 0 后的编号才一定放得进 u64。
     u64 k = index;
-    // k 的二进制从低到高，依次决定 p 里从小到大的数选不选。
+    // k 的二进制第 i 位是 1，就选 row[i]。
+    // countr_zero 找最低位的 1，k &= k - 1 把它去掉。
+    // 只看是 1 的位，比逐位判断快几倍。
     u64 x = 0;
-    for (int b = 0; k; ++b)
-    {
-      if (!p[b]) continue;
-      if (k & 1) x ^= p[b];
-      k >>= 1;
-    }
+    for (; k; k &= k - 1) x ^= row[countr_zero(k)];
     return x;
   }
 };

@@ -3,10 +3,7 @@
 #include "algo/linear_algebra/determinant.hpp"
 #include "algo/linear_algebra/matrix.hpp"
 #include "algo/linear_algebra/range_xor.hpp"
-#include "algo/linear_algebra/xor_basis.hpp"
 #include "algo/linear_algebra/xor_walk.hpp"
-#include "algo/math/exgcd.hpp"
-#include "algo/math/crt.hpp"
 #include "algo/math/divisors.hpp"
 #include "algo/math/sieve.hpp"
 
@@ -16,11 +13,7 @@ namespace fast
 #include "algo/linear_algebra/determinant_fast.hpp"
 #include "algo/linear_algebra/matrix_fast.hpp"
 #include "algo/linear_algebra/range_xor_fast.hpp"
-#include "algo/linear_algebra/xor_basis_fast.hpp"
 #include "algo/linear_algebra/xor_walk_fast.hpp"
-#include "algo/math/exgcd_fast.hpp"
-#include "algo/math/crt_fast.hpp"
-#include "algo/math/divisors_fast.hpp"
 #include "algo/math/sieve_fast.hpp"
 } // namespace fast
 
@@ -108,25 +101,6 @@ void test()
            CHECK(fast::range_xor_max(a, qs) == range_xor_max(a, qs));
            CHECK(fast::range_xor_max({0}, {}).empty());
          });
-  stress("fast_xor_basis",
-         [](auto& rng)
-         {
-           int b = array{1, 4, 20, 62, 64}[rnd(rng, 0, 4)], n = rnd(rng, 0, 90);
-           XorBasis x;
-           fast::XorBasis y;
-           for (int i = 0; i <= n; ++i)
-           {
-             u64 v = bits(rng, b), s = bits(rng, b);
-             record_case(v, s);
-             CHECK(x.contains(v) == y.contains(v) && x.reduce(v) == y.reduce(v));
-             CHECK(x.max_xor() == y.max_xor() && x.max_xor(s) == y.max_xor(s));
-             int k = rnd(rng, 1, x.rank < 63 ? (1LL << x.rank) + 2 : LLONG_MAX);
-             CHECK(x.min_xor() == y.min_xor());
-             CHECK(x.kth(k) == y.kth(k) && x.kth(k, true) == y.kth(k, true));
-             CHECK(x.insert(v) == y.insert(v));
-             CHECK(x.rank == y.rank && x.dependent == y.dependent);
-           }
-         });
   stress("fast_xor_walk",
          [](auto& rng)
          {
@@ -139,64 +113,6 @@ void test()
            int s = rnd(rng, 1, n), t = rnd(rng, 1, n);
            CHECK(fast::max_xor_walk(n, e, s, t) == max_xor_walk(n, e, s, t));
            CHECK(fast::max_xor_walk(n, e, s, s) == max_xor_walk(n, e, s, s));
-         });
-  stress("fast_crt",
-         [](auto& rng)
-         {
-           int v = array{6, 60, 1000, 1000000000}[rnd(rng, 0, 3)], m = 1;
-           int r = rnd(rng, 0, 1000000000000);
-           bool planted = rnd(rng, 0, 2);
-           vector<pair<int, int>> q;
-           for (int i = rnd(rng, 0, 7); i--;)
-           {
-             int n = rnd(rng, 1, v), l = n / gcd(m, n);
-             // 最小公倍数不超过 4e18，满足约定。
-             if (l > inf / m) break;
-             m *= l;
-             int a = planted ? r % n : rnd(rng, 0, n - 1);
-             // 余数可以是负数，也可以超过模数。
-             q.emplace_back(n, a + n * rnd(rng, -2, 2));
-           }
-           record_case(q);
-           auto x = crt(q);
-           auto y = fast::crt(q);
-           CHECK(x.has_value() == y.has_value());
-           if (x) CHECK(x->residue == y->residue && x->modulus == y->modulus);
-           // 单个模数就到 10¹⁸，靠公因数大让最小公倍数不超过 4e18。
-           int g = rnd(rng, 1, 1000000000000000000);
-           int lim = min(sqrtl(inf / g), 1e9L), n1 = rnd(rng, 1, lim) * g;
-           int n2 = rnd(rng, 1, lim) * g, t = rnd(rng, 0, inf);
-           // 一半的组余数差 1，g 大于 1 时无解。
-           q = {{n1, t % n1}, {n2, (t + rnd(rng, 0, 1)) % n2}, {g, t % g}};
-           record_case(q);
-           x = crt(q);
-           y = fast::crt(q);
-           CHECK(x.has_value() == y.has_value());
-           if (x) CHECK(x->residue == y->residue && x->modulus == y->modulus);
-         });
-  stress("fast_exgcd",
-         [](auto& rng)
-         {
-           int v = array<int, 4>{3, 100, 1000000000, 1000000000000000000}[rnd(rng, 0, 3)];
-           int a = rnd(rng, -v, v), b = rnd(rng, -v, v);
-           record_case(a, b);
-           for (auto [p, q] : {pair{a, b}, {b, a}, {a, a}, {a, 0LL}, {0LL, b}, {a, 1LL}})
-           {
-             auto [d, x, y] = exgcd(p, q);
-             auto [e, z, w] = fast::exgcd(p, q);
-             CHECK(d == e && x == z && y == w);
-           }
-         });
-  stress("fast_divisors",
-         [](auto& rng)
-         {
-           vector<int> f;
-           int s = 1;
-           for (int p : {2, 3, 5, 7, 999999937})
-             for (int k = rnd(rng, 0, 12); k-- && s <= 1000000000000000000 / p; s *= p)
-               f.push_back(p);
-           record_case(f);
-           CHECK(fast::divisors_from_factors(f) == divisors_from_factors(f));
          });
   stress("fast_sieve",
          [](auto& rng)

@@ -1,21 +1,21 @@
 #include "tests/test.hpp"
-#include "algo/data_structure/path_distinct.hpp"
-#include "algo/data_structure/tree_mo.hpp"
+#include "algo/data_structure/ranks.hpp"
 #include "algo/tree/hld.hpp"
 #include "algo/tree/subtree_modes.hpp"
 #include "algo/tree/virtual_cut.hpp"
 #include "algo/tree/virtual_tree.hpp"
 
-// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
+// 两版共用 Hld。先定义 fast 版，防止 ADL 同时找到全局的 tree_mo。
 namespace fast
 {
 #include "algo/data_structure/path_distinct_fast.hpp"
 #include "algo/data_structure/tree_mo_fast.hpp"
-#include "algo/tree/hld_fast.hpp"
 #include "algo/tree/subtree_modes_fast.hpp"
 #include "algo/tree/virtual_cut_fast.hpp"
 #include "algo/tree/virtual_tree_fast.hpp"
 } // namespace fast
+#include "algo/data_structure/path_distinct.hpp"
+#include "algo/data_structure/tree_mo.hpp"
 
 // 随机树：链、菊花、浅树、深树、完全二叉树都会出现，编号再打乱。
 vector<vector<int>> shape(mt19937_64& rng, int n)
@@ -52,10 +52,7 @@ void test_hld(mt19937_64& rng)
 {
   int n = rnd(rng, 1, 40), root = rnd(rng, 1, n);
   auto g = shape(rng, n);
-  Hld a(g, root);
-  fast::Hld b(g, root);
-  CHECK(a.n == b.n && a.root == b.root && a.parent == b.parent && a.depth == b.depth);
-  CHECK(a.size == b.size && a.heavy == b.heavy && a.top == b.top);
+  Hld b(g, root);
   for (int u = 1; u <= n; ++u)
   {
     CHECK(b.rev[b.in[u]] == u && b.out[u] == b.in[u] + b.size[u] - 1);
@@ -64,27 +61,28 @@ void test_hld(mt19937_64& rng)
   }
   for (int q = 0; q < 20; ++q)
   {
-    int u = rnd(rng, 1, n), v = rnd(rng, 1, n), k = rnd(rng, 0, n);
-    CHECK(a.lca(u, v) == b.lca(u, v) && a.is_ancestor(u, v) == b.is_ancestor(u, v));
-    CHECK(a.kth_ancestor(u, k) == b.kth_ancestor(u, k));
-    auto ok = [&](int x) { return a.depth[x] >= k; };
-    CHECK(a.highest_ancestor(u, ok) == b.highest_ancestor(u, ok));
-    // 两边编号不同，所以比较路径上的原点。
-    for (bool edges : {false, true})
+    int u = rnd(rng, 1, n), v = rnd(rng, 1, n);
+    int x = u, y = v;
+    vector<int> expected;
+    while (x != y)
     {
-      vector<int> x, y;
-      auto collect = [&](const auto& h, vector<int>& to)
+      if (b.depth[x] < b.depth[y]) swap(x, y);
+      expected.push_back(x);
+      x = b.parent[x];
+    }
+    CHECK(b.lca(u, v) == x);
+    for (bool edges : {true, false})
+    {
+      if (!edges) expected.push_back(x);
+      vector<int> got;
+      auto collect = [&](int l, int r)
       {
-        return [&](int l, int r)
-        {
-          CHECK(l <= r);
-          for (int i = l; i <= r; ++i) to.push_back(h.rev[i]);
-        };
+        for (int i = l; i <= r; ++i) got.push_back(b.rev[i]);
       };
-      CHECK(a.path(u, v, collect(a, x), edges) == b.path(u, v, collect(b, y), edges));
-      ranges::sort(x);
-      ranges::sort(y);
-      CHECK(x == y);
+      CHECK(b.path(u, v, collect, edges) == x);
+      ranges::sort(expected);
+      ranges::sort(got);
+      CHECK(got == expected);
     }
   }
 }
@@ -96,7 +94,7 @@ void test_mo(mt19937_64& rng)
   int m = rnd(rng, 0, rnd(rng, 0, 1) ? 80 : 3), root = rnd(rng, 1, n);
   auto g = shape(rng, n);
   Hld a(g, root);
-  fast::Hld b(g, root);
+  const auto& b = a;
   vector<pair<int, int>> q(m);
   for (auto& [u, v] : q) u = rnd(rng, 1, n), v = rnd(rng, 1, n);
   int lim = array{1, 3, 1000000000}[rnd(rng, 0, 2)];
@@ -131,8 +129,7 @@ void test_modes(mt19937_64& rng)
   }
   int root = rnd(rng, 1, n);
   record_case(root, color);
-  CHECK(subtree_modes(Hld(g, root), color) ==
-        fast::subtree_modes(fast::Hld(g, root), color));
+  CHECK(subtree_modes(Hld(g, root), color) == fast::subtree_modes(Hld(g, root), color));
 }
 
 void test_virtual(mt19937_64& rng)
@@ -140,7 +137,7 @@ void test_virtual(mt19937_64& rng)
   int n = rnd(rng, 1, 40), root = rnd(rng, 1, n);
   auto g = shape(rng, n);
   Hld a(g, root);
-  fast::Hld b(g, root);
+  const auto& b = a;
   auto keys = points(rng, n, rnd(rng, 0, 20));
   record_case(root, keys);
   VirtualTree s(a, keys);
@@ -178,14 +175,14 @@ void test()
 {
   // 没有点的树，和正常版一样都能建。
   Hld none(vector<vector<int>>{});
-  fast::Hld empty(vector<vector<int>>{});
-  CHECK(empty.n == none.n && empty.root == none.root && fast::Hld().n == 0);
+  Hld empty(vector<vector<int>>{});
+  CHECK(empty.n == none.n && empty.root == none.root && Hld().n == 0);
   CHECK(fast::VirtualTree(empty, {}).node == VirtualTree(none, {}).node);
   CHECK(fast::virtual_cut(empty, {}, {}) == 0);
   CHECK(fast::path_distinct(empty, {0}, {}).empty());
   CHECK(fast::subtree_modes(empty, {0}) == subtree_modes(none, {0}));
   // 两条 10⁹ 的边都要断，总和超过 32 位。
-  fast::Hld star({{}, {2, 3}, {1}, {1}});
+  Hld star({{}, {2, 3}, {1}, {1}});
   CHECK(fast::virtual_cut(star, {0, 0, 1000000000, 1000000000}, {3, 2}) == 2000000000);
   CHECK(fast::virtual_cut(star, {0, 1, 1, 1}, {3, 1}) == inf);
 
@@ -196,7 +193,7 @@ void test()
     int n = 1000;
     auto g = shape(rng, n);
     Hld a(g);
-    fast::Hld b(g);
+    const auto& b = a;
     vector<pair<int, int>> q(m);
     for (auto& [u, v] : q) u = rnd(rng, 1, n), v = rnd(rng, 1, n);
     vector<int> color(n + 1);
@@ -226,7 +223,7 @@ void test()
     }
   }
 
-  stress("fast_hld", test_hld);
+  stress("hld_intervals", test_hld);
   stress("fast_tree_mo", test_mo);
   stress("fast_subtree_modes", test_modes);
   stress("fast_virtual", test_virtual);

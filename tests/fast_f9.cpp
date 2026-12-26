@@ -1,7 +1,6 @@
 #include "tests/test.hpp"
 #include "algo/graph/block_cut_paths.hpp"
 #include "algo/graph/cactus.hpp"
-#include "algo/graph/min_cycle.hpp"
 #include "algo/graph/triangles.hpp"
 
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
@@ -9,7 +8,6 @@ namespace fast
 {
 #include "algo/graph/block_cut_paths_fast.hpp"
 #include "algo/graph/cactus_fast.hpp"
-#include "algo/graph/min_cycle_fast.hpp"
 #include "algo/graph/triangles_fast.hpp"
 } // namespace fast
 
@@ -105,16 +103,6 @@ void test_cactus(mt19937_64& rng)
   }
 }
 
-void test_cycle(mt19937_64& rng)
-{
-  int n = rnd(rng, 0, 9) ? rnd(rng, 0, 9) : rnd(rng, 0, 40);
-  vector<array<int, 3>> e;
-  for (auto [u, v] : graph(rng, n, rnd(rng, 0, n * rnd(rng, 1, 4))))
-    e.push_back({u, v, weight(rng)});
-  record_case(n, e);
-  CHECK(fast::min_cycle(n, e) == min_cycle(n, e));
-}
-
 void test_triangles(mt19937_64& rng)
 {
   int n = rnd(rng, 0, 3) ? rnd(rng, 0, 12) : rnd(rng, 60, 200);
@@ -138,6 +126,5 @@ void test()
   CHECK(fast::Cactus(3, {{1, 2, 5}}).distance(1, 3) == inf);
   stress("fast_block_cut_paths", test_block_cut);
   stress("fast_cactus", test_cactus);
-  stress("fast_min_cycle", test_cycle);
   stress("fast_triangles", test_triangles);
 }

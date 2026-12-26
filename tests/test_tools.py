@@ -69,7 +69,9 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(code, environment() + snippet(names))
         self.assertEqual(code.count("struct Hld\n"), 1)
         self.assertNotIn("signed main", code)
-        for args in (["--full", *names], [names[0], names[1] + "_fast"]):
+        mixed = subprocess.check_output([*cmd, names[0], names[1] + "_fast"], cwd=ROOT, text=True)
+        self.assertEqual(mixed.count("struct Hld\n"), 1)
+        for args in (["--full", *names], [names[0], names[0] + "_fast"]):
             p = subprocess.run([*cmd, *args], cwd=ROOT, capture_output=True)
             self.assertNotEqual(p.returncode, 0)
             self.assertEqual(p.stdout, b"")

@@ -11,8 +11,6 @@ namespace fast
 {
 #include "algo/misc/inversions_fast.hpp"
 #include "algo/misc/kth_smallest_fast.hpp"
-#include "algo/misc/ternary_search_fast.hpp"
-#include "algo/tree/boruvka_fast.hpp"
 #include "algo/tree/centroid_pairs_fast.hpp"
 #include "algo/tree/tree_hash_fast.hpp"
 } // namespace fast
@@ -110,25 +108,6 @@ void check_pairs(mt19937_64& rng, int n)
 }
 
 // 点连同若干多余的边。permit 为真时可能不连通。
-vector<array<int, 3>> edges(mt19937_64& rng, int n, bool permit)
-{
-  int m = array{0LL, 3LL, big}[rnd(rng, 0, 2)], extra = rnd(rng, 0, 2 * n);
-  vector<array<int, 3>> e;
-  for (auto [u, v] : tree_edges(rng, n)) e.push_back({u, v, rnd(rng, -m, m)});
-  if (permit && n > 1)
-    for (int k = rnd(rng, 1, 3); k-- && !e.empty();) e.pop_back();
-  while (n && extra--) e.push_back({rnd(rng, 1, n), rnd(rng, 1, n), rnd(rng, -m, m)});
-  shuffle(e.begin(), e.end(), rng);
-  return e;
-}
-
-void check_edges(mt19937_64& rng, int n)
-{
-  auto e = edges(rng, n, rnd(rng, 0, 1));
-  if (n <= 12) record_case(n, e);
-  CHECK(fast::boruvka(n, e) == boruvka(n, e));
-}
-
 void check_hash(mt19937_64& rng, int n)
 {
   vector<vector<int>> g(n + 1);
@@ -163,7 +142,7 @@ void check_peaks()
             CHECK(l <= t && t <= r);
             return t < x ? t - x : min(0.0L, y - t);
           };
-          auto a = fast::argmax_real(l, r, f);
+          auto a = argmax_real(l, r, f);
           auto eps = 1e-14L * (abs(l) + abs(r));
           CHECK(l <= a && a <= r && x - eps <= a && a <= y + eps && calls <= 138);
         }
@@ -189,8 +168,7 @@ void test()
     CHECK(!fast::kth_smallest(one, 1, 0, 0) && !fast::kth_smallest(one, 1, 0, 1));
     CHECK(fast::centroid_pairs({}, 5) == 0 &&
           fast::centroid_pairs(WeightedGraph(2), 5) == 0);
-    CHECK(fast::boruvka(0, {}) == 0 && fast::boruvka(1, {}) == 0 &&
-          !fast::boruvka(2, {}));
+    CHECK(boruvka(0, {}) == 0 && boruvka(1, {}) == 0 && !boruvka(2, {}));
     CHECK(fast::TreeHash({}).distinct_subtrees() == vector<int>{0});
     CHECK(fast::TreeHash({{}, {}}).distinct_subtrees() == vector<int>({0, 1}));
   }
@@ -216,7 +194,7 @@ void test()
     for (int k = 0; k < 6; ++k) check_array(rng, n), check_pairs(rng, n);
   for (int n : {1000, 4000})
   {
-    check_edges(rng, n), check_hash(rng, n);
+    check_hash(rng, n);
   }
   check_array(rng, 100000);
   check_pairs(rng, 20000);
@@ -227,7 +205,7 @@ void test()
            check_array(rng, rnd(rng, 0, 60));
            if (!rnd(rng, 0, 9)) check_array(rng, rnd(rng, 100, 600));
          });
-  stress("fast_search",
+  stress("golden_search",
          [](auto& rng)
          {
            int m = rnd(rng, 0, 1) ? 30 : big;
@@ -236,11 +214,10 @@ void test()
            int x = rnd(rng, -m, m), k = rnd(rng, 1, 5);
            long double c = x + 0.25L;
            auto g = [&](long double t) { return t < c ? k * (t - c) : c - t; };
-           auto a = fast::argmax_real(l, r, g), b = argmax_real(l, r, g);
+           auto a = argmax_real(l, r, g), b = clamp(c, (long double)l, (long double)r);
            CHECK(l <= a && a <= r && abs(a - b) <= 1e-12L * m);
          });
   stress("fast_pairs", [](auto& rng) { check_pairs(rng, rnd(rng, 0, 25)); });
-  stress("fast_edges", [](auto& rng) { check_edges(rng, rnd(rng, 0, 14)); });
   stress("fast_hash",
          [](auto& rng)
          {

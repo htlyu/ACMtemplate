@@ -14,50 +14,44 @@ struct Hld
   {
     size[0] = 0;
     if (!n) return;
-    // 第一遍：一层层往下找点，求父亲和深度。order 里父亲在孩子前面。
-    vector<int> order{root};
-    order.reserve(n);
-    for (int i = 0; i < n; ++i)
+    // 一层层往下找点，rev 暂存访问顺序，保证父亲排在孩子前面。
+    int m = 1;
+    rev[1] = root;
+    for (int i = 1; i <= m; ++i)
     {
-      int u = order[i];
+      int u = rev[i];
       for (int v : g[u])
         if (v != parent[u])
         {
           parent[v] = u;
           depth[v] = depth[u] + 1;
-          order.push_back(v);
+          rev[++m] = v;
         }
     }
-    // 第二遍：倒着走，孩子都已算完，累加子树大小，选出重儿子。
-    for (int i = n - 1; i > 0; --i)
+    // 倒着走时孩子都已算完，累加子树大小，顺便选出重儿子。
+    for (int i = n; i > 1; --i)
     {
-      int u = order[i], p = parent[u];
+      int u = rev[i], p = parent[u];
       size[p] += size[u];
       if (size[u] > size[heavy[p]]) heavy[p] = u;
     }
-    // 第三遍：给孩子分编号。u 用掉 in[u]，后面的号依次分给各子树。
-    in[root] = 1;
-    top[root] = root;
-    for (int u : order)
+    // 给每棵子树分一整段编号。重儿子紧跟父亲，同链编号才连续。
+    // 其他孩子从父亲那段的右端拿，out[p] 暂存还没分掉的右端。
+    out[0] = n;
+    for (int i = 1; i <= n; ++i)
+    {
+      int u = rev[i], p = parent[u];
+      bool light = heavy[p] != u;
+      if (light) out[p] -= size[u];
+      top[u] = light ? u : top[p];
+      in[u] = (light ? out[p] : in[p]) + 1;
+      out[u] = in[u] + size[u] - 1;
+    }
+    // 编号分完，rev 改存最终含义，并恢复被借用的 out。
+    for (int u = 1; u <= n; ++u)
     {
       rev[in[u]] = u;
       out[u] = in[u] + size[u] - 1;
-      int id = in[u] + 1;
-      // 重儿子最先分，编号紧跟 u，链顶也和 u 相同。
-      if (int v = heavy[u])
-      {
-        in[v] = id;
-        top[v] = top[u];
-        id += size[v];
-      }
-      // 其他孩子各自是一条新链的链顶。
-      for (int v : g[u])
-        if (v != parent[u] && v != heavy[u])
-        {
-          in[v] = id;
-          top[v] = v;
-          id += size[v];
-        }
     }
   }
 

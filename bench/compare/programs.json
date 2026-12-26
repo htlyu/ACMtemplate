@@ -137,7 +137,7 @@
   "frequency": {
     "programs": {
       "data_structure_mass_change": "b8f94c0bdabcdf5ca7a00730990d7023ddd02a49a44995cf3a7ba5865769f934",
-      "data_structure_modes": "febf6624a2a6de4c04208f5e9e3f8349de3dca342978a5d9b6628f92a2de6428"
+      "data_structure_modes": "cec9cf8c737a10e35d4b3fc19a2fd59a2729043fc5201700e22cbfa0345fa8e9"
     },
     "rounds": 1000,
     "runs": {
@@ -250,7 +250,7 @@
   "mo": {
     "programs": {
       "offline_colors": "2ca292fb735f324cf32b770350073bcbc42733e70625347354b51112f7e55899",
-      "offline_tree_colors": "4c0b4d5b89ddccb3808ed44cab6e6d696393822ce6800c3033c6d9fb12b39f33"
+      "offline_tree_colors": "5c3580ac40b25e02c3bdbe63daf09d717cfb11a031969039a87fd316fc84ed70"
     },
     "rounds": 1000,
     "runs": {
@@ -346,7 +346,7 @@
   "sat": {
     "programs": {
       "graph_colored_matching": "69867e8ebd7880384a747165af071c7d63969236aa93ea2ee058c6448b041933",
-      "graph_coprime_cards": "5c8583eb9cbc4e32b76cdaa4fc9245758a4044c147e89a1fde7a9831f6219833",
+      "graph_coprime_cards": "68ae4a60c88bafca2e81bd78a1236eaddd4728b59fb8b2793fbe28136e5d6e99",
       "graph_group_sat": "70d18f791269aff8bc37babf4b4688c5974f9195397d04e642d56f6229ddc781",
       "graph_spaced_cover": "1dffb6463b8b56f6302ab30fc327d1fabd205b24b01118980cd9f3702555aa8c"
     },
@@ -387,8 +387,8 @@
   "segment": {
     "programs": {
       "data_structure_assign": "451495340227aaae9d88fde4c568c264ee44ccbaa288ff48c98402960f323ff5",
-      "tree_hld": "e9a82e019a6d7cc24b3b37a5cf66b1cb0706103290b308ccc6b77673765c6d87",
-      "tree_qtree": "e0ba78fbf2205b5871edf97ada0fc5e7f24f279e47f666ff0b9a734c9a5b83db"
+      "tree_hld": "405bc9371449bc3696f1e557ff7efd2015669671a6cec2e10e844c569e804413",
+      "tree_qtree": "71b31426b05b29a57b4e3ac90b8d17263ea1f8b18d6296a2e2ecbfdef0c482c0"
     },
     "rounds": 1000,
     "runs": {
@@ -503,7 +503,7 @@
   },
   "virtual": {
     "programs": {
-      "tree_cut": "c76f503f659b227a36329c67dbfde53b2d3f0e2b57bb9e57722e0fbc8ed5169b"
+      "tree_cut": "09f8b69064a6c3915686b5d9c390e206724dfb74b8eaad11a7f95207268853db"
     },
     "rounds": 1000,
     "runs": {
