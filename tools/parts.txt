@@ -57,7 +57,7 @@ tree/virtual_tree tree/hld
 data_structure/box_sum_fast data_structure/scan_axes
 data_structure/offline_rectangle_sum_fast data_structure/radix_sort
 data_structure/rectangle_sum_fast data_structure/scan_axes
-data_structure/tree_mo_fast tree/hld data_structure/mo_order_fast
+data_structure/tree_mo_fast tree/hld data_structure/mo_order
 dp/top_k_penalty_fast data_structure/radix_sort
 geometry/angle_sweep geometry/point
 geometry/circle geometry/point

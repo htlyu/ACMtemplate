@@ -9,8 +9,6 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/misc/inversions_fast.hpp"
-#include "algo/misc/kth_smallest_fast.hpp"
 #include "algo/tree/centroid_pairs_fast.hpp"
 } // namespace fast
 
@@ -65,14 +63,26 @@ void check_array(mt19937_64& rng, int n)
   auto a = random_array(rng, n);
   if (n <= 60) record_case(a);
   auto b = a, c = a;
-  CHECK(fast::count_inversions(b) == count_inversions(c));
+  sort(c.begin() + 1, c.end());
+  vector<int> bit(n + 1);
+  int inv = 0;
+  for (int i = n; i; --i)
+  {
+    int j = lower_bound(c.begin() + 1, c.end(), a[i]) - c.begin();
+    for (int u = j - 1; u; u -= u & -u) inv += bit[u];
+    for (int u = j; u <= n; u += u & -u) ++bit[u];
+  }
+  CHECK(count_inversions(b) == inv);
   CHECK(b == c);
   if (!n) return;
   int l = rnd(rng, 1, n), r = rnd(rng, l, n);
   if (rnd(rng, 0, 1)) l = 1, r = n;
   int k = rnd(rng, 0, r - l + 2), m = l + k - 1;
   b = c = a;
-  auto x = fast::kth_smallest(b, l, r, k), y = kth_smallest(c, l, r, k);
+  auto x = kth_smallest(b, l, r, k);
+  sort(c.begin() + l, c.begin() + r + 1);
+  optional<int> y;
+  if (l <= m && m <= r) y = c[m];
   CHECK(x == y);
   if (!x) CHECK(b == a);
   else
@@ -166,8 +176,8 @@ void test()
 {
   {
     vector<int> none, one{7};
-    CHECK(!fast::count_inversions(none) && !fast::count_inversions(one));
-    CHECK(!fast::kth_smallest(one, 1, 0, 0) && !fast::kth_smallest(one, 1, 0, 1));
+    CHECK(!count_inversions(none) && !count_inversions(one));
+    CHECK(!kth_smallest(one, 1, 0, 0) && !kth_smallest(one, 1, 0, 1));
     CHECK(fast::centroid_pairs({}, 5) == 0 &&
           fast::centroid_pairs(WeightedGraph(2), 5) == 0);
     CHECK(boruvka(0, {}) == 0 && boruvka(1, {}) == 0 && !boruvka(2, {}));
@@ -188,10 +198,10 @@ void test()
       for (int k : {1LL, 2LL, n / 3, n / 2, n - 1, n})
       {
         auto c = a;
-        CHECK(fast::kth_smallest(c, 1, n, k) == b[k]);
+        CHECK(kth_smallest(c, 1, n, k) == b[k]);
       }
     }
-  // 各处换做法的规模：插入排序 48，抽样 128，基数排序 512。
+  // 覆盖相邻规模和二次幂附近的边界。
   for (int n : {47, 48, 49, 127, 128, 129, 255, 256, 511, 512, 513, 3000})
     for (int k = 0; k < 6; ++k) check_array(rng, n), check_pairs(rng, n);
   for (int n : {1000, 4000})

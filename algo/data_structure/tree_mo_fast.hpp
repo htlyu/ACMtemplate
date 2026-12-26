@@ -106,9 +106,9 @@ struct Hld
 };
 #endif
 
-#ifndef ACM_DATA_STRUCTURE_MO_ORDER_FAST
-#define ACM_DATA_STRUCTURE_MO_ORDER_FAST
-// 给莫队的询问排处理顺序，不用比较排序。
+#ifndef ACM_DATA_STRUCTURE_MO_ORDER
+#define ACM_DATA_STRUCTURE_MO_ORDER
+// 给莫队的询问排处理顺序，两端都在 0..n。key(i) 要能重复调用。
 // 返回块长、每块的第一问 head、每问的下一问 next，-1 为没有。
 inline auto mo_order(int n, int m, auto key, bool roll = false)
 {
@@ -128,7 +128,8 @@ inline auto mo_order(int n, int m, auto key, bool roll = false)
     while (i >= 0)
     {
       // j 是同一桶的下一问。next[i] 从现在起改记同一块的下一问。
-      int j = next[i], k = key(i).first / b;
+      auto [x, y] = key(i);
+      int j = next[i], k = x / b;
       next[i] = exchange(head[k], i);
       i = j;
     }

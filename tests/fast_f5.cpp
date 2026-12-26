@@ -3,12 +3,6 @@
 #include "algo/data_structure/sequence_treap.hpp"
 #include "algo/data_structure/splay_sequence.hpp"
 
-// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
-namespace fast
-{
-#include "algo/data_structure/splay_sequence_fast.hpp"
-} // namespace fast
-
 template <class T>
 concept HasAffine = requires(T& t) { t.path_affine(1, 2, 3, 4); };
 static_assert(HasAffine<LinkCutTree<>> && !HasAffine<LinkCutXor> &&
@@ -59,17 +53,16 @@ void test()
     mt19937_64 rng(5);
     vector<int> a(n + 1);
     iota(a.begin(), a.end(), 0LL);
-    SplaySequence s(a);
-    fast::SplaySequence t(a);
-    s.reverse(1, n), t.reverse(1, n);
+    SplaySequence t(a);
+    std::reverse(a.begin() + 1, a.end()), t.reverse(1, n);
     for (int i = 1; i <= n; ++i) CHECK(t.at(i) == n + 1 - i);
     for (int q = 0; q < 5000; ++q)
     {
       int l = rng() % n + 1, r = rng() % n + 1;
       if (l > r) swap(l, r);
-      s.reverse(l, r), t.reverse(l, r);
+      std::reverse(a.begin() + l, a.begin() + r + 1), t.reverse(l, r);
     }
-    CHECK(s.values() == t.values());
+    CHECK(a == t.values());
   }
   {
     // 整段加 2×10⁵ 次才下传，加的总量乘点数超过 long long。
@@ -155,7 +148,7 @@ void test()
     mt19937_64 rng(13);
     vector<int> a(n + 1);
     for (int i = 1; i <= n; ++i) a[i] = (int)(rng() % 2000000001) - 1000000000;
-    fast::SplaySequence t(a);
+    SplaySequence t(a);
     for (int q = 0; q < 20000; ++q)
     {
       int l = rng() % n + 1, r = min<int>(n, l + rng() % 5), i = rng() % 9 + 1;
@@ -190,18 +183,17 @@ void test()
            vector<int> a(n + 1);
            for (int i = 1; i <= n; ++i) a[i] = rnd(rng, -V, V);
            record_case(a);
-           SplaySequence s(a);
-           fast::SplaySequence t(a);
-           CHECK(s.values() == t.values());
+           SplaySequence t(a);
+           CHECK(a == t.values());
            for (int q = 0; n && q < 40; ++q)
            {
              int l = rnd(rng, 1, n), r = rnd(rng, l, n), i = rnd(rng, 1, n);
              record_case(l, r, i);
-             s.reverse(l, r), t.reverse(l, r);
-             CHECK(s.at(i) == t.at(i));
-             if (q % 13 == 0) CHECK(s.values() == t.values());
+             std::reverse(a.begin() + l, a.begin() + r + 1), t.reverse(l, r);
+             CHECK(a[i] == t.at(i));
+             if (q % 13 == 0) CHECK(a == t.values());
            }
-           CHECK(s.values() == t.values());
+           CHECK(a == t.values());
          });
 
   stress("sequence_treap_seeds",

@@ -9,77 +9,64 @@ using namespace std;
 inline optional<vector<int>> least_assignment(int n, const vector<array<int, 3>>& edges,
                                               int base = 0)
 {
-  // 链式前向星，head[v] 串起所有以 v 为大的一方的约束。
-  int m = ssize(edges), tim = 0, cnt = 0;
-  vector<int> head(n + 1, -1), nxt(m);
-  for (int i = 0; i < m; ++i)
-  {
-    int v = edges[i][1];
-    nxt[i] = head[v];
-    head[v] = i;
-  }
-  // 第一步：从大的一方往小的一方走，用 Tarjan 求强连通分量。
-  // id[u] 是分量号，stk 是栈，order 按出栈的先后记点。
-  // cur[u] 是 u 下一条要看的约束，fa[u] 是 DFS 树上的父亲。
-  vector<int> dfn(n + 1), low(n + 1), id(n + 1), fa(n + 1), stk, order;
-  auto cur = head;
-  auto enter = [&](int u)
-  {
-    dfn[u] = low[u] = ++tim;
-    stk.push_back(u);
-  };
+  // low 为 0：没访问。负数：还没定值。1：已定值。
+  // 负数里偶数是自己的访问号，奇数表示能回到更早的点。
+  int m = ssize(edges), t = -2 * n - 2, top = 0;
+  // h[v] 是以 v 为大的一方的约束链表，也是 DFS 的进度。
+  // p 先存父亲，点走完后改存栈里的下一个点。
+  vector<int> h(n + 1, -1), nxt(m), low(n + 1), p(n + 1), x(n + 1, base);
+  for (int i = 0; i < m; ++i) nxt[i] = exchange(h[edges[i][1]], i);
   for (int s = 1; s <= n; ++s)
   {
-    if (dfn[s]) continue;
-    enter(s);
-    // 用循环代替递归，链很长也不会爆栈。u 是当前所在的点。
+    if (low[s]) continue;
     int u = s;
     while (u)
     {
-      int i = cur[u];
-      if (i >= 0)
+      if (!low[u])
       {
-        cur[u] = nxt[i];
-        int v = edges[i][0];
-        if (!dfn[v])
+        t += 2;
+        low[u] = t;
+      }
+      // i 是 u 下一条要看的约束，用引用，改它就是改 h[u]。
+      int& i = h[u];
+      if (i < 0)
+      {
+        // u 的约束看完了，记为 v，退回父亲。
+        int v = u;
+        u = p[v];
+        // 能回到更早的点，值还可能变大，先进栈等着。
+        if (low[v] & 1) p[v] = exchange(top, v);
+        else
         {
-          fa[v] = u;
-          enter(v);
-          u = v;
+          // v 是这一组最先访问的点，同组的变量都取它的值。
+          while (top && low[top] >= low[v])
+          {
+            x[top] = x[v];
+            low[top] = 1;
+            top = p[top];
+          }
+          low[v] = 1;
         }
-        else if (!id[v]) low[u] = min(low[u], dfn[v]);
         continue;
       }
-      // u 的约束看完了。u 是分量里最先访问的点，就整组出栈。
-      if (low[u] == dfn[u])
+      // 此处 u 是大的一方，v 是小的一方，和约束里的字母相反。
+      int v = edges[i][0], w = edges[i][2];
+      if (!low[v])
       {
-        ++cnt;
-        while (!id[u])
-        {
-          int v = stk.back();
-          stk.pop_back();
-          id[v] = cnt;
-          order.push_back(v);
-        }
+        // v 没算过，先去算。这条约束回来后会再看一次。
+        p[v] = u;
+        u = v;
+        continue;
       }
-      // 退回父亲。
-      int p = fa[u];
-      low[p] = min(low[p], low[u]);
-      u = p;
+      i = nxt[i];
+      // v 没定值说明与 u 在同一个环上，w 为正就矛盾。
+      if (w && low[v] < 0) return nullopt;
+      // 把末位变成 1，表示值来自别的点。已定值的 low 不影响结果。
+      low[u] = min(low[u], low[v] | 1);
+      x[u] = max(x[u], x[v] + w);
     }
   }
-  // 第二步：同组的变量都相等，f[c] 是第 c 组的值。
-  // 被依赖的组先出栈，编号更小，所以按 order 算一遍就行。
-  vector<int> f(cnt + 1, base), x(n + 1);
-  for (int v : order)
-    for (int i = head[v]; i >= 0; i = nxt[i])
-    {
-      int u = edges[i][0], w = edges[i][2];
-      // 换题改这里：同组内 w 为正就矛盾，不同组就取最大值。
-      if (id[u] != id[v]) f[id[v]] = max(f[id[v]], f[id[u]] + w);
-      else if (w > 0) return nullopt;
-    }
-  for (int v = 1; v <= n; ++v) x[v] = f[id[v]];
+  x[0] = 0;
   return x;
 }
 

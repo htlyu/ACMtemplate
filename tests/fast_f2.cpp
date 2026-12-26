@@ -9,7 +9,6 @@
 namespace fast
 {
 #include "algo/data_structure/mo_frequency_fast.hpp"
-#include "algo/data_structure/mo_order_fast.hpp"
 #include "algo/data_structure/range_mode_fast.hpp"
 } // namespace fast
 
@@ -55,24 +54,24 @@ void test()
            for (bool roll : {false, true})
            {
              auto key = [&](int i) { return q[i]; };
-             auto [b, head, next] = mo_order(n, m, key, roll);
-             auto [c, first, after] = fast::mo_order(n, m, key, roll);
-             CHECK(b == c && head.size() == first.size() && after.size() == next.size());
-             // 不要求 roll 时，优化版只按宽为 w 的桶排，同桶内次序不限。
+             auto [b, first, after] = mo_order(n, m, key, roll);
+             CHECK(b == (int)(n / sqrt(m + 1)) + 1 && ssize(first) == n / b + 1 &&
+                   ssize(after) == m);
              int w = roll ? 1 : (int)bit_floor(u64(n / (m + 1))) * 2;
              w = max<int>(w, 1);
              vector<char> done(m);
-             for (int k = 0; k < ssize(head); ++k)
+             for (int k = 0; k < ssize(first); ++k)
              {
                vector<int> x, y;
-               for (int i = head[k]; i >= 0; i = next[i]) x.push_back(q[i].second);
+               for (auto [l, r] : q)
+                 if (l / b == k) x.push_back(r);
                for (int i = first[k]; i >= 0; i = after[i])
                {
                  CHECK(!done[i] && q[i].first / b == k);
                  done[i] = 1;
                  y.push_back(q[i].second);
                }
-               if (roll) CHECK(x == y);
+               if (roll) CHECK(ranges::is_sorted(y));
                for (int j = 1; j < ssize(y); ++j)
                  CHECK(!roll && k % 2 ? y[j] < y[j - 1] + w : y[j] > y[j - 1] - w);
                ranges::sort(x);
@@ -172,8 +171,7 @@ void test()
            record_case(n, q);
            for (bool roll : {false, true})
            {
-             auto [b, head, next] =
-                 fast::mo_order(n, m, [&](int i) { return q[i]; }, roll);
+             auto [b, head, next] = mo_order(n, m, [&](int i) { return q[i]; }, roll);
              int seen = 0;
              for (int k = 0; k < ssize(head); ++k)
                for (int i = head[k], last = 0; i >= 0; i = next[i], ++seen)

@@ -10,54 +10,54 @@ using u64 = unsigned long long;
 inline optional<u64> max_xor_walk(int n, const vector<array<int, 3>>& edges, int source,
                                   int target)
 {
-  // 邻接表：u 的邻居放在 to[st[u]] 到 to[st[u+1]-1]，存 {点, 边权}。
-  // 先数每个点有几条边，加成前缀和，再从每段末尾往前填。
-  vector<int> st(n + 2);
-  for (auto [u, v, w] : edges)
-  {
-    ++st[u];
-    ++st[v];
-  }
-  for (int i = 1; i <= n + 1; ++i) st[i] += st[i - 1];
-  vector<pair<int, int>> to(2 * edges.size());
-  for (auto [u, v, w] : edges)
-  {
-    to[--st[u]] = {v, w};
-    to[--st[v]] = {u, w};
-  }
-  // 从起点 BFS，d[u] 是搜索树上起点到 u 的路径异或和。
+  // 带权并查集。p 为负表示是代表，绝对值是组大小，否则是上级。
+  // d[u] 是 u 到上级的路径异或和，find 之后就是到代表的。
+  vector<int> p(n + 1, -1);
   vector<u64> d(n + 1);
-  vector<char> vis(n + 1);
-  vector<int> que{source};
-  vis[source] = 1;
-  for (int k = 0; k < ssize(que); ++k)
+  auto find = [&](auto&& self, int u) -> int
   {
-    int u = que[k];
-    for (int i = st[u]; i < st[u + 1]; ++i)
-    {
-      auto [v, w] = to[i];
-      if (vis[v]) continue;
-      vis[v] = 1;
-      d[v] = d[u] ^ w;
-      que.push_back(v);
-    }
+    if (p[u] < 0) return u;
+    int v = p[u];
+    p[u] = self(self, v);
+    d[u] ^= d[v];
+    return p[u];
+  };
+  // 第一遍：能连起两组的边当树边。全图连通就提前停。
+  for (auto [u, v, w] : edges)
+  {
+    int a = find(find, u), b = find(find, v);
+    if (a == b) continue;
+    // 人数存成负数，p 更小的组更大。让 a 是大组，b 接到 a 下面。
+    if (p[a] > p[b]) swap(a, b);
+    p[a] += p[b];
+    p[b] = a;
+    // 这样 u 沿树走到 v 的异或和正好是 w。
+    d[b] = d[u] ^ d[v] ^ w;
+    if (p[a] == -n) break;
   }
   // 两点不连通就走不到。
-  if (!vis[target]) return nullopt;
-  // 线性基：b[i] 是最高位的 1 在第 i 位的数，0 表示还没有。
-  array<u64, 64> b{};
+  int s = find(find, source);
+  if (find(find, target) != s) return nullopt;
+  // 让 d[u] 都变成到代表的异或和，并让代表的上级是自己。
+  for (int u = 1; u <= n; ++u) find(find, u);
+  p[s] = s;
+  // 第二遍：一条边加上树上的路围成环，把环的异或和放进线性基。
+  // 树边会得到 0。只看起点所在的连通块。
+  vector<u64> row;
   for (auto [u, v, w] : edges)
-  {
-    if (!vis[u]) continue;
-    // 这条边加上树上的路围成环，x 是环的异或和。树边得到 0。
-    u64 x = d[u] ^ d[v] ^ w;
-    // x 的第 i 位是 1 时，异或 b[i] 才会变小，所以取 min。
-    for (int i = bit_width(x) - 1; i >= 0; --i) x = min(x, x ^ b[i]);
-    if (x) b[bit_width(x) - 1] = x;
-  }
-  // 换题改这里：先取树上的路，再从高位到低位，变大就异或。
-  u64 ans = d[target];
-  for (int i = 63; i >= 0; --i) ans = max(ans, ans ^ b[i]);
+    if (p[u] == s)
+    {
+      u64 x = d[u] ^ d[v] ^ w;
+      if (!x) continue;
+      // 异或后变小，说明消掉了 y 最高位上的那个 1。
+      for (u64 y : row) x = min(x, x ^ y);
+      if (x) row.push_back(x);
+      // 存满 64 个数就什么都能异或出来，答案是全 1。
+      if (row.size() == 64) return ~0ULL;
+    }
+  // 先取树上那条路，再逐个试着异或，变大就要。
+  u64 ans = d[source] ^ d[target];
+  for (u64 x : row) ans = max(ans, ans ^ x);
   return ans;
 }
 

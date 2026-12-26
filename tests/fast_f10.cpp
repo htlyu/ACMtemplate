@@ -8,12 +8,6 @@
 #include "algo/math/divisors.hpp"
 #include "algo/math/sieve.hpp"
 
-// 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
-namespace fast
-{
-#include "algo/linear_algebra/xor_walk_fast.hpp"
-} // namespace fast
-
 // 模数：很小的、2 的幂、常用质数、10⁹、允许的上限 2×10⁹。
 int pick_mod(mt19937_64& rng)
 {
@@ -151,8 +145,21 @@ void test()
              u = rnd(rng, 1, n), v = rnd(rng, 1, n), w = bits(rng, b);
            record_case(n, e);
            int s = rnd(rng, 1, n), t = rnd(rng, 1, n);
-           CHECK(fast::max_xor_walk(n, e, s, t) == max_xor_walk(n, e, s, t));
-           CHECK(fast::max_xor_walk(n, e, s, s) == max_xor_walk(n, e, s, s));
+           vector<optional<u64>> d(n + 1);
+           d[s] = 0;
+           for (int j = 1; j < n; ++j)
+             for (auto [u, v, w] : e)
+             {
+               if (d[u] && !d[v]) d[v] = *d[u] ^ w;
+               if (d[v] && !d[u]) d[u] = *d[v] ^ w;
+             }
+           XorBasis basis;
+           for (auto [u, v, w] : e)
+             if (d[u]) basis.insert(*d[u] ^ *d[v] ^ w);
+           optional<u64> ans;
+           if (d[t]) ans = basis.max_xor(*d[t]);
+           CHECK(max_xor_walk(n, e, s, t) == ans);
+           CHECK(max_xor_walk(n, e, s, s) == basis.max_xor());
          });
   stress("sieve_trial",
          [](auto& rng)

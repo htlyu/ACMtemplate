@@ -11,8 +11,6 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/graph/difference_constraints_fast.hpp"
-#include "algo/graph/signed_paths_fast.hpp"
 #include "algo/graph/sparse_graph_fast.hpp"
 } // namespace fast
 
@@ -60,6 +58,22 @@ vector<int> layers(const WeightedGraph& g, int s, int k)
   return d;
 }
 
+optional<vector<int>> reference_assignment(int n, const vector<array<int, 3>>& e,
+                                           int base)
+{
+  vector<int> x(n + 1, base);
+  x[0] = 0;
+  for (int i = 0; i < n; ++i)
+  {
+    bool changed = false;
+    for (auto [u, v, w] : e)
+      if (x[v] < x[u] + w) x[v] = x[u] + w, changed = true;
+    if (!changed) return x;
+    if (i + 1 == n) return nullopt;
+  }
+  return x;
+}
+
 void test()
 {
   stress("fast_nonnegative_paths",
@@ -87,7 +101,6 @@ void test()
   stress("fast_signed_paths",
          [](auto& rng)
          {
-           // 边数两侧跨过 64、128，优化版在这些地方改变块长。
            int n = rnd(rng, 1, 25), m = rnd(rng, 0, rnd(rng, 0, 1) ? 2 * n : 300);
            int s = rnd(rng, 0, n), top = rnd(rng, 0, 1) ? 5 : 500000000;
            bool wild = !rnd(rng, 0, 3);
@@ -106,7 +119,6 @@ void test()
            }
            record_case(n, s, e);
            auto want = bellman_ford(n, e, s);
-           CHECK(fast::bellman_ford(n, e, s) == want);
            CHECK(spfa(g, s) == want);
          });
   stress("fast_signed_chain",
@@ -124,7 +136,6 @@ void test()
            int s = rnd(rng, 0, 1);
            record_case(n, s, e);
            auto want = bellman_ford(n, e, s);
-           CHECK(fast::bellman_ford(n, e, s) == want);
            CHECK(spfa(g, s) == want);
          });
   stress("fast_difference_constraints",
@@ -146,9 +157,8 @@ void test()
              e.push_back({u, v, w});
            }
            record_case(n, base, e);
-           CHECK(least_assignment(n, e, base) == fast::least_assignment(n, e, base));
+           CHECK(least_assignment(n, e, base) == reference_assignment(n, e, base));
          });
-  // 点数多一些的图：扫边法会分满 64 块。
   stress("fast_larger",
          [](auto& rng)
          {
@@ -184,10 +194,9 @@ void test()
            for (int t : {0LL, s})
            {
              auto want = bellman_ford(n, se, t);
-             CHECK(want == fast::bellman_ford(n, se, t));
              CHECK(want == spfa(sg, t));
            }
-           CHECK(least_assignment(n, ce, 1) == fast::least_assignment(n, ce, 1));
+           CHECK(least_assignment(n, ce, 1) == reference_assignment(n, ce, 1));
          });
   // 没有点的图。
   CHECK(dijkstra(WeightedGraph(1), 1).order.empty());
@@ -205,7 +214,7 @@ void test()
       for (int i = 1; i <= n; ++i) CHECK(d[i] == max(0LL, i - 1 - k));
     }
   }
-  CHECK(*fast::bellman_ford(0, {}, 0) == vector<int>{inf});
+  CHECK(*bellman_ford(0, {}, 0) == vector<int>{inf});
   CHECK(*spfa(WeightedGraph(1), 0) == vector<int>{inf});
   CHECK(SegmentGraph(0).g.size() == 1);
   CHECK(fast::SparseGraph(0).g.size() == 1);

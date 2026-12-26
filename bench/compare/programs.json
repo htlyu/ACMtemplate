@@ -362,7 +362,7 @@
   },
   "scc": {
     "programs": {
-      "graph_candies": "511db162aaac266bf8180ba4310419feb3363d8703e701bd575b8d39210e6730",
+      "graph_candies": "31191c8af76621dea3c731ef194499709946ab840247807228da7755e171fea5",
       "graph_minimum_ones": "d4ff5b8e828da66b24b6fe503fc83eb22d8aeb1f1e5cba404ffc9f6b4121d88c"
     },
     "rounds": 1000,
@@ -442,7 +442,7 @@
   },
   "splay": {
     "programs": {
-      "data_structure_reverse": "700ff200af3c5c70a7a7b89674198bd87cd63e1d430cce0db76c6e47a673530c"
+      "data_structure_reverse": "56341d36ab1569b1cec4b2d55e7b0afb8e2d28aac73a95a9e99be6c2f9e8d52d"
     },
     "rounds": 1000,
     "runs": {
@@ -545,7 +545,7 @@
   "xor": {
     "programs": {
       "linear_algebra_range": "317b2f363d8eb12f5839aa8de9d4060ce7306b78affc6495bba48b0d6848a258",
-      "linear_algebra_walk": "3bd9d2ffd8e84eac152368ff98440ca6b4f613146740c59fef41bd66cf6f0f44"
+      "linear_algebra_walk": "4c21a6dcf71ae7504a0a7cdeda416ce7cdc959a40bf3ff40aebbf981b9970088"
     },
     "rounds": 1000,
     "runs": {
