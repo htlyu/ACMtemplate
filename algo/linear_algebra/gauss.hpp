@@ -20,15 +20,14 @@ inline LinearSolution<long double> gauss(vector<vector<long double>> a, int n,
   // m 是方程数，r 是已找到的主元（用来消去别行的系数）个数。
   int m = ssize(a) - 1, r = 0;
   // 每行除以最大的系数绝对值，免得各行大小悬殊。
-  // big 是缩放后最大的常数，至少取 1，判断无解时用。
-  long double big = 1;
+  // 第 0 列空着，借来记本行右端参与消元的量级，判无解时用。
   for (int i = 1; i <= m; ++i)
   {
     long double v = 0;
     for (int j = 1; j <= n; ++j) v = max(v, abs(a[i][j]));
     if (v)
       for (int j = 1; j <= n + 1; ++j) a[i][j] /= v;
-    big = max(big, abs(a[i][n + 1]));
+    a[i][0] = max(1.L, abs(a[i][n + 1]));
   }
   // col[i] 是第 i 行的主元在哪一列。
   vector<int> col(m + 1);
@@ -48,12 +47,13 @@ inline LinearSolution<long double> gauss(vector<vector<long double>> a, int n,
     {
       long double t = a[i][j] / a[r][j];
       if (!t) continue;
+      a[i][0] = max(a[i][0], abs(t) * a[r][0]);
       for (int k = j; k <= n + 1; ++k) a[i][k] -= t * a[r][k];
     }
   }
   // 剩下的行系数全当作 0，常数却明显不为 0，就是无解。
   for (int i = r + 1; i <= m; ++i)
-    if (abs(a[i][n + 1]) > eps * big) return {r, nullopt};
+    if (abs(a[i][n + 1]) > eps * a[i][0]) return {r, nullopt};
   // 从最后一个主元往回代，没有主元的未知量保持 0。
   vector<long double> x(n + 1);
   for (int i = r; i; --i)

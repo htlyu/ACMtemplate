@@ -93,7 +93,7 @@ static void check_euler(mt19937_64& rng)
         exists |= circuit ? dp.back()[v] >> v & 1 : dp.back()[v] != 0;
       auto check = [&](auto solve)
       {
-        auto a = solve(n, e, directed, circuit);
+        auto a = solve(n, e, directed, circuit, 0);
         CHECK(a.has_value() == exists);
         if (!a) return;
         CHECK(ssize(a->vertices) == m + 1 && ssize(a->edges) == m);

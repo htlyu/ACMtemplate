@@ -91,8 +91,11 @@ const auto angle_less = [](auto a, auto b)
   auto lower = [](auto p) { return p.y < 0 || (p.y == 0 && p.x < 0); };
   if (lower(a) != lower(b)) return lower(b);
   // 同在半边时夹角小于 180 度，叉积为正就是 a 的角度小。
-  // 直接比较两个乘积，不相减，小数误差才不会让 sort 出错。
-  return a.x * b.y > a.y * b.x;
+  // 浮点乘积舍入后相等时，用融合乘加取回各自的舍入残差。
+  auto x = a.x * b.y, y = a.y * b.x;
+  if constexpr (is_floating_point_v<decltype(x)>)
+    if (x == y) return fma(a.x, b.y, -x) > fma(a.y, b.x, -y);
+  return x > y;
 };
 #endif
 

@@ -431,6 +431,30 @@ void test()
 {
   extremes();
   check_real();
+  {
+    // 两条平行边都必须流满。单价差小于 eps，费用仍应按实际流量计算。
+    RealCostFlow f(2);
+    f.add_edge(1, 2, 1, 0);
+    f.add_edge(1, 2, H, 0x1p-30L);
+    auto a = f.send(1, 2);
+    CHECK(a && a->first == H + 1 && a->second == H * 0x1p-30L);
+  }
+  {
+    // 单价和容量至多 1e9，单批费用达到正负 1e19，最终费用正好为 0。
+    MinCostFlow<> f(20);
+    for (int j : {0, 9})
+    {
+      int u = 1;
+      for (int i = 2; i <= 11; ++i)
+      {
+        int v = i == 11 ? 20 : i + j;
+        f.add_edge(u, v, H, j ? H : -H);
+        u = v;
+      }
+    }
+    auto a = f.send(1, 20);
+    CHECK(a && a->first == 2 * H && a->second == 0);
+  }
   MinCostFlow<> f(7);
   for (int i = 1; i < 7; ++i) f.add_edge(i, i + 1, H, i <= 3 ? H : -H);
   auto a = f.send(1, 7);

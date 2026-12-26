@@ -28,7 +28,7 @@ signed main() {
         for (auto& v : b)
             for (int& x : v) cin >> x;
         auto ans = offline_rectangle_sum(a, b);
-        assert(ssize(ans) == q);
+        if (ssize(ans) != q) abort();
         for (int x : ans) cout << x << '\n';
     }
 }
@@ -112,7 +112,7 @@ signed main() {
         }
         for (auto [s, t] : {pair{1LL, n + 1}, pair{n + 1, 1LL}}) {
             auto z = f.send(s, t, cap);
-            assert(z && z->first == cap);
+            if (!z || z->first != cap) abort();
             cout << z->second << ' ';
         }
         cout << '\n';

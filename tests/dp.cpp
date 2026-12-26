@@ -9,6 +9,9 @@
 
 void test()
 {
+  // 禁用组不能和负费用相加，否则 inf 会被减小。
+  CHECK(min_partition_cost({0, -1, inf, inf}) == inf);
+  CHECK(min_partition_cost({0, inf, -1, inf, 0, inf, inf, inf}) == inf);
   const int H = 1e9, L = -inf;
   for (int n : {1023, 1024, 1025, 2047, 2048, 2049, 4099})
   {
@@ -46,6 +49,10 @@ void test()
   knapsack_group(zero, {{0, 4}, {0, 8}});
   CHECK(zero[0] == 8);
   CHECK(range_knapsack({{0, 0}}, {}).empty());
+  // 单点的巨大容量不必开表，零体积的物品在容量为零时也能选。
+  CHECK(
+      range_knapsack({{}, {0, 3}, {4, -1}}, {{1, 1, 1000000000}, {2, 2, 4}, {1, 2, 0}}) ==
+      vector<int>({3, 0, 3}));
   {
     const int A = 1e9;
     vector<pair<int, int>> a = {{},     {1, A}, {1, A}, {1, 0},

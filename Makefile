@@ -9,7 +9,7 @@ SOURCES := $(shell find algo tests examples bench -type f \( -name '*.hpp' -o -n
 ONLY = $(if $(TEST),--only "$(TEST)")
 export CXX
 
-.PHONY: test headers examples sync stress sanitize bench compare trace research research-check verify problems paste demo submit format format-check docs docs-check print-check check clean
+.PHONY: test headers examples sync stress sanitize bench compare trace research research-check verify problems paste single offline demo submit format format-check docs docs-check print-check check clean
 
 test:
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py'
@@ -49,6 +49,12 @@ verify:
 paste:
 	@$(PYTHON) tools/paste.py $(if $(filter 1,$(FULL)),--full) $(NAME)
 
+single:
+	@$(PYTHON) tools/paste.py --standalone $(NAME)
+
+offline:
+	$(PYTHON) tools/offline.py
+
 demo:
 	@$(PYTHON) tools/paste.py --demo "$(NAME)"
 
@@ -68,9 +74,11 @@ format-check:
 
 docs:
 	$(PYTHON) tools/docs.py --xelatex "$(XELATEX)"
+	$(PYTHON) tools/offline.py
 
 docs-check:
 	$(PYTHON) tools/docs.py --check
+	$(PYTHON) tools/offline.py --check
 
 print-check: docs-check
 	$(PYTHON) tools/print_check.py --jobs $(JOBS)

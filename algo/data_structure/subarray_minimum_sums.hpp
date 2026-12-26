@@ -10,7 +10,8 @@ inline vector<int> subarray_minimum_sums(const vector<int>& a,
   // 询问还没回答时，ans[i] 借来存链表里的下一个询问。
   for (int i = 0; i < ssize(queries); ++i) ans[i] = exchange(head[queries[i].second], i);
   // pre[i] 是 [1,i] 内所有子数组的最小值之和，suf[i] 是 [i,n] 内的。
-  vector<int> pre(n + 2), suf(n + 2);
+  // 各部分贡献相消前可能溢出。只保留低 64 位，返回的答案仍为有符号数。
+  vector<u64> pre(n + 2), suf(n + 2);
   // 先从右往左算 suf，再从左往右算 pre，并顺便回答询问。
   for (int d : {-1, 1})
   {
@@ -25,7 +26,7 @@ inline vector<int> subarray_minimum_sums(const vector<int>& a,
       up[i] = j;
       // 加上以 i 为一端的子数组：没碰到 j 的，最小值是 a[i]。
       // 碰到 j 的，最小值与以 j 为一端时相同。
-      s[i] = s[i - d] + a[i] * abs(i - j);
+      s[i] = s[i - d] + (u64)a[i] * abs(i - j);
       if (j != end) s[i] += s[j] - s[j - d];
       if (d < 0) continue;
       for (int k = head[i], next; k >= 0; k = next)
@@ -38,9 +39,9 @@ inline vector<int> subarray_minimum_sums(const vector<int>& a,
         // p 左边有 x 个数，右边有 y 个数。子数组分三部分：
         // 全在 p 左边的，全在 p 右边的，跨过 p 的。
         int x = p - l, y = i - p;
-        int left = suf[l] - suf[p] - x * (suf[p] - suf[p + 1]);
-        int right = pre[i] - pre[p] - y * (pre[p] - pre[p - 1]);
-        ans[k] = left + right + a[p] * (x + 1) * (y + 1);
+        u64 left = suf[l] - suf[p] - x * (suf[p] - suf[p + 1]);
+        u64 right = pre[i] - pre[p] - y * (pre[p] - pre[p - 1]);
+        ans[k] = left + right + (u64)a[p] * (x + 1) * (y + 1);
       }
     }
   }

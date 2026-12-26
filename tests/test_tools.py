@@ -62,6 +62,18 @@ class TemplateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             independent('#include "contest.hpp"\nsigned main() {}', "hidden prefix")
 
+    def test_standalone(self):
+        names = ["tree/virtual_tree", "tree/subtree_modes"]
+        cmd = [sys.executable, "tools/paste.py", "--standalone"]
+        code = subprocess.check_output([*cmd, *names], cwd=ROOT, text=True)
+        self.assertEqual(code, environment() + snippet(names))
+        self.assertEqual(code.count("struct Hld\n"), 1)
+        self.assertNotIn("signed main", code)
+        for args in (["--full", *names], [names[0], names[1] + "_fast"]):
+            p = subprocess.run([*cmd, *args], cwd=ROOT, capture_output=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertEqual(p.stdout, b"")
+
     def test_demo(self):
         for name in ("graph/dinic", "tree/virtual_cut", "misc/pbds"):
             entry = next(e for e in catalog() if e.name == name)
@@ -85,6 +97,13 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(sum(s.startswith(r"\MainStart") for s in printed), len(entries))
         for data in arrange(environment()):
             self.assertEqual(printed.count(row(*data[:3])), 1, data)
+
+    def test_pdf_notes(self):
+        from docs import pdf_notes
+
+        line = 'auto a = "//⋯・";'
+        self.assertEqual(pdf_notes(line + " // ⋯・"), line + " // …·")
+        self.assertEqual(pdf_notes("// ⋯\n" + line + "\f// ・"), "// …\n" + line + "\f// ·")
 
     def test_printed_code(self):
         from docs import printed

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ACMtemplate · 竞赛模板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafbf9;color:#19312d;font:15px/1.65 system-ui,"PingFang SC","Microsoft Yahei",sans-serif}
+header,.row,nav{display:flex;align-items:center;gap:10px}header{height:66px;background:#102e29;color:white;padding:0 2.4vw;gap:20px}
+header b{font-size:21px;letter-spacing:-.6px}header b span{color:#94e5c4;margin-right:12px}
+header small{color:#b4d6c9}header a,header a:visited{color:#f8fffd;text-decoration:none;font-size:14px}
+.grow{flex:1}#grid{display:grid;grid-template-columns:325px minmax(0,1fr);height:calc(100dvh - 66px)}
+aside{background:#fff;display:flex;flex-direction:column;border-right:1px solid #dbe4df;min-height:0}
+.filters{padding:20px 18px 10px}input,select,button,.download{background:white;padding:8px 12px;border:1px solid #cad7d1;border-radius:7px;font:inherit;color:inherit;cursor:pointer}
+input{width:100%;cursor:text;margin-bottom:10px}select{min-width:0;flex:1;font-size:14px}input:focus,select:focus,button:focus-visible{outline:2px solid #43b491}
+#hits{font-size:13px;color:#61736e;padding:14px 1px 0}#list{padding:0 10px 28px;overflow:auto}
+.entry{text-align:left;display:block;width:100%;border:0;padding:10px 13px;font-weight:550;line-height:1.45}
+.entry small,.mono,pre,code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.entry small{display:block;font-size:12px;color:#54736a;font-weight:400;margin-top:4px;overflow-wrap:anywhere}
+button:hover,.download:hover{background:#f0f6f3}.entry[aria-current=true]{background:#dbf2e8;color:#05583f;box-shadow:inset 3px 0 #167557}
+main{overflow:auto;scrollbar-gutter:stable}article{margin:auto;padding:32px clamp(20px,4vw,66px) 80px;max-width:1200px}
+#crumb,.mono{color:#55726a;font-size:14px;overflow-wrap:anywhere}h1{margin:8px 0 5px;font-size:clamp(25px,2.4vw,36px);letter-spacing:-.04em;line-height:1.32}p{margin:14px 0}
+nav{gap:20px;border-bottom:1px solid #d7e1de;margin:24px 0 18px}
+nav button{padding:10px 1px;border:0;background:none;color:#4a625c;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{border-color:#137152;color:#08613f;font-weight:650}
+#copy{background:#0b654b;border-color:#0b654b;color:white;font-weight:600}#copy:hover{background:#114938}
+.download{color:#0b6049;text-decoration:none}#bar{font-size:14px;flex-wrap:wrap}#note{color:#55726a;flex:1;min-width:160px}
+pre{background:#fff;border:1px solid #dce6df;padding:18px 20px;overflow:auto;line-height:1.6;font-size:14px;border-radius:8px;tab-size:2}
+.comment{color:#477767}.word{color:#804298;font-weight:550}.literal{color:#95502a}
+h2{font-size:17px;margin:20px 0 5px;color:#10654b}#info p{margin:4px 0}code{background:#edf3ef;padding:1px 4px;overflow-wrap:anywhere}
+[hidden]{display:none!important}#menu{display:none}
+@media(max-width:800px){header{height:55px;padding:0 14px;gap:12px}header small,header b span{display:none}header b{font-size:17px}
+#grid{height:calc(100dvh - 55px);display:block}main,aside{height:100%}#menu{display:block;border:none;padding:3px;background:none;color:white}
+aside{display:none}.open aside{display:flex}.open main{display:none}article{padding:23px 16px 64px}nav{gap:14px;font-size:14px}
+#note{flex-basis:100%}pre{padding:12px;font-size:13px}#crumb{font-size:13px}#name{font-size:12px}}
+</style>
+<header><button id="menu" aria-label="切换目录">☰ 目录</button><b><span>&lt;/&gt;</span>ACMtemplate</b><small>GNU++20　·　离线检索</small><i class="grow"></i><a href="Algorithm-template.pdf">手册 PDF ↗</a></header>
+<div id="grid">
+<aside><div class="filters">
+<input type="search" id="q" placeholder="算法、题型或文件名　/" aria-label="搜索模板">
+<div class="row"><select id="cat" aria-label="分类"><option value="">全部分类</option></select>
+<select id="ver" aria-label="版本"><option value="">全部版本</option><option>普通版</option><option>优化版</option></select></div>
+<div id="hits" aria-live="polite"></div></div><div id="list"></div></aside>
+<main><article>
+<div id="crumb"></div><h1 id="title"></h1><div class="mono" id="name"></div><p id="summary"></p>
+<nav><button>独立代码</button><button>最小示例</button><button>调用与限制</button></nav>
+<div id="bar" class="row"><span id="note" aria-live="polite"></span><button id="copy">复制代码</button><a class="download" id="save">下载</a></div>
+<pre id="source" tabindex="0"></pre><div id="info" hidden></div>
+</article></main></div>
+<script id="seed" type="application/json">@@DATA@@</script>
+<script>
+const $=id=>document.getElementById(id);
+const {env,rows}=JSON.parse($('seed').textContent);
+const tabs=[...document.querySelectorAll('nav button')],main=document.querySelector('main');
+const node=(tag,s)=>{let a=document.createElement(tag);a.textContent=s;return a};
+const norm=s=>s.toLowerCase().replace(/[\s._/-]/g,'');
+const version=r=>r.name.endsWith('_fast')?'优化版':'普通版';
+for(const k of new Set(rows.map(r=>r.category)))$('cat').add(new Option(k,k));
+for(const r of rows)r.key=norm([r.title,r.name,r.category,r.no,...r.fields[0][1],...r.fields[1][1]].join(' '));
+let item,tab=0,chosen,text='',url,filtered=[];
+function rich(parent,s){
+  parent.replaceChildren();
+  s.split('\x60').forEach((p,i)=>parent.append(i%2?node('code',p):p));
+}
+function list(){
+  const terms=$('q').value.trim().split(/\s+/).map(norm);
+  filtered=rows.filter(r=>(!$('cat').value||$('cat').value===r.category)&&(!$('ver').value||$('ver').value===version(r))&&terms.every(w=>r.key.includes(w)));
+  const needle=norm($('q').value);
+  const score=r=>[r.title,r.name,r.name.split('/')[1]].some(k=>norm(k)===needle)?0:norm(r.title+r.name).includes(needle)?1:2;
+  if(needle)filtered.sort((a,b)=>score(a)-score(b));
+  $('hits').textContent=filtered.length+' / '+rows.length+' 份模板';
+  const f=document.createDocumentFragment();
+  for(const r of filtered){
+    let a=node('button',r.title);
+    a.className='entry';a.append(node('small',r.no+'  '+r.name));
+    a.setAttribute('aria-current',r===item);
+    if(r===item)chosen=a;
+    a.onclick=()=>openItem(r,a);
+    f.append(a);
+  }
+  if(!filtered.length)f.append(node('p','未找到模板，请调整搜索词或版本。'));
+  $('list').replaceChildren(f);$('list').scrollTop=0;
+}
+function openItem(r,button){
+  item=r;chosen?.setAttribute('aria-current',false);chosen=button;button?.setAttribute('aria-current',true);
+  $('grid').classList.remove('open');
+  $('crumb').textContent=[r.category,r.no,version(r)].join('　 /　');
+  $('title').textContent=r.title;$('name').textContent=r.name;
+  rich($('summary'),r.fields[0][1].join(' '));
+  $('info').replaceChildren();
+  for(const [label,lines] of r.fields.slice(1)){
+    $('info').append(node('h2',label));
+    for(const s of lines){const p=node('p','');rich(p,s);$('info').append(p)}
+  }
+  main.scrollTop=0;
+  show(tab);
+}
+function show(i){
+  tab=i;tabs.forEach((t,k)=>t.setAttribute('aria-pressed',k===i));
+  $('bar').hidden=$('source').hidden=i===2;$('info').hidden=i!==2;
+  if(i===2)return;
+  text=env+item.source+(i?'\n'+item.main:'');
+  $('note').textContent=i?'含最小调用，可直接编译运行':'已含头文件和依赖，只需补 signed main()';
+  $('source').replaceChildren();
+  const parts=text.split(/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:if|else|return|for|auto|int|void|template|bool|struct|const|while|class|using|vector|inline|long|double|unsigned|signed|break|continue|constexpr|static)\b)/g);
+  const frag=document.createDocumentFragment();
+  parts.forEach((s,k)=>{if(k%2){const el=node('span',s);el.className=s.startsWith('//')?'comment':/^['"]/.test(s)?'literal':'word';frag.append(el)}else frag.append(s)});
+  $('source').append(frag);$('source').scrollLeft=0;
+  if(url)URL.revokeObjectURL(url);
+  $('save').href=url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  $('save').download=item.name.split('/')[1]+(i?'.cpp':'.hpp');
+}
+tabs.forEach((a,i)=>a.onclick=()=>show(i));
+$('q').oninput=$('cat').onchange=$('ver').onchange=list;
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) $('list').querySelector('button')?.click()};
+$('menu').onclick=()=>{if($('grid').classList.toggle('open'))$('q').focus()};
+document.onkeydown=e=>{
+  if(e.key==='/'&&e.target!==$('q')){e.preventDefault();$('grid').classList.add('open');$('q').focus();$('q').select()}
+  if(e.key==='Escape')$('grid').classList.remove('open');
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text);$('note').textContent='已复制到剪贴板'}
+  catch{let s=getSelection();s.selectAllChildren($('source'));$('note').textContent='已选中代码，请按 Ctrl+C 或 ⌘C'}
+};
+openItem(rows[0]);list();
+</script>
+</html>

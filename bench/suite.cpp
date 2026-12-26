@@ -451,6 +451,9 @@ signed main(signed argc, char** argv)
     rusage usage{};
     if (getrusage(RUSAGE_SELF, &usage)) return 1;
     peak = usage.ru_maxrss;
+#ifdef __APPLE__
+    peak /= 1024; // macOS 的 ru_maxrss 返回字节，输出统一用 KiB。
+#endif
   }
   cerr << fixed << setprecision(3) << elapsed.count() << ' ' << peak << ' ' << checksum
        << '\n';

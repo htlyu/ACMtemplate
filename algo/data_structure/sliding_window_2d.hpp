@@ -39,16 +39,23 @@ vector<vector<int>> window_extreme_2d(const vector<vector<int>>& a, int h, int w
   {
     for (int j = 1; j < ssize(x); ++j) x[j] = minimum ? min(x[j], y[j]) : max(x[j], y[j]);
   };
-  // 再竖着做，每 h 行分成一块。pre[i] 是从块首行到第 i 行的最值。
-  auto pre = b;
-  for (int i = 2; i <= n; ++i)
-    if ((i - 1) % h) merge(pre[i], pre[i - 1]);
-  // 从下往上，b[i] 变成从第 i 行到块尾行的最值。
-  for (int i = n - 1; i >= 1; --i)
-    if (i % h) merge(b[i], b[i + 1]);
-  // 窗口 i 到 i+h-1 行：上半段是 b[i]，下半段是 pre[i+h-1]。
+  // 每 h 行一块。上一块已算好后缀最值，这一块从上到下算前缀。
+  // 以第 i 行为底的跨块窗口，正好是上一块的后缀加上这个前缀。
+  for (int l = 1; h > 1 && l <= n; l += h)
+  {
+    if (l > 1)
+    {
+      b[0] = b[l];
+      for (int i = l; i <= n && i < l + h - 1; ++i)
+      {
+        if (i > l) merge(b[0], b[i]);
+        merge(b[i - h + 1], b[0]);
+      }
+    }
+    // 当前块从下往上算后缀。最后不足 h 行时不会再用到。
+    for (int i = l + h - 2; i < n && i >= l; --i) merge(b[i], b[i + 1]);
+  }
   b.resize(n - h + 2);
-  for (int i = 1; i <= n - h + 1; ++i) merge(b[i], pre[i + h - 1]);
   b[0].assign(b[1].size(), 0);
   return b;
 }

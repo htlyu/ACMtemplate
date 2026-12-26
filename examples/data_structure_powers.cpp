@@ -11,8 +11,11 @@ const int inf = 4e18;
 
 // 用随机平衡的二叉树存序列，中序遍历（左、根、右）就是序列顺序。
 // K 是求和时位置权重的最高次数，区间加和翻转只有 K=0 能用。
-template <int K = 0> struct SequenceTreap
+// Sum 为加权和的返回类型，默认 int，需要大整数时指定 i128。
+template <int K = 0, class Sum = int> struct SequenceTreap
 {
+  // 加权和只涉及加减乘，未取模时用无符号数保留低位，避免中间抵消前溢出。
+  using U = make_unsigned_t<Sum>;
   // ls、rs 是左右孩子，fa 是父亲，siz 是子树点数，删掉的点 siz 为 0。
   // pri 是随机优先级，大的在上。val 是本项的值，mx 是子树最大值。
   // add、rev 是懒标记：本点已改好，两个孩子还欠着加 add、欠着翻转。
@@ -20,7 +23,7 @@ template <int K = 0> struct SequenceTreap
   struct Node
   {
     int ls, rs, fa, siz, pri, val, mx, add, rev;
-    array<int, K + 1> s;
+    array<U, K + 1> s;
   };
   // 编号 0 是空点，最大值为负无穷。
   vector<Node> tr{{.mx = -inf}};
@@ -59,7 +62,7 @@ template <int K = 0> struct SequenceTreap
   }
   int size() const { return tr[root].siz; }
   // mod 为 0 表示不取模。x 为负时结果也可能是负的，返回答案前再补正。
-  int norm(int x) const { return mod ? x % mod : x; }
+  U norm(U x) const { return mod ? (Sum)x % mod : x; }
   // 新建一个点，返回编号。
   int make(int v)
   {
@@ -70,9 +73,9 @@ template <int K = 0> struct SequenceTreap
   // 子树 p 整体后移 d 位，即位置 j 变成 d+j，求新的 k 次和。
   // v 是紧挨在 p 前面那一项的值，它的位置是 d，会一起算进去。
   // 用二项式定理展开 (d+j)ᵏ：每轮先把已有的乘 d，再加下一项。
-  int shift(int p, int d, int k, int v = 0) const
+  U shift(int p, int d, int k, int v = 0) const
   {
-    int ans = norm(tr[p].s[0] + v);
+    U ans = norm(tr[p].s[0] + v);
     for (int i = 1; i <= k; ++i) ans = norm(ans * d + C[k][i] * tr[p].s[i]);
     return ans;
   }
@@ -224,21 +227,21 @@ template <int K = 0> struct SequenceTreap
   int maximum(int l, int r) { return maximum(root, l, r); }
   int at(int i) { return maximum(i, i); }
   // 子树 p 的第 j 项在询问里排第 j-l+1，所以整棵子树后移 1-l 位。
-  int weighted_sum(int p, int l, int r, int k)
+  U weighted_sum(int p, int l, int r, int k)
   {
     if (!p || r < 1 || tr[p].siz < l) return 0;
     if (l <= 1 && tr[p].siz <= r) return shift(p, 1 - l, k);
     push(p);
     int m = tr[tr[p].ls].siz + 1;
-    int ans = weighted_sum(tr[p].ls, l, r, k) + weighted_sum(tr[p].rs, l - m, r - m, k);
+    U ans = weighted_sum(tr[p].ls, l, r, k) + weighted_sum(tr[p].rs, l - m, r - m, k);
     // 0 是空点，只算当前根这一项，它排第 m-l+1。
     if (l <= m && m <= r) ans += shift(0, m - l + 1, k, tr[p].val);
     return norm(ans);
   }
   // 区间内第 1、2、3 项依次乘 1ᵏ、2ᵏ、3ᵏ，再求和。
-  int weighted_sum(int l, int r, int k = 0)
+  Sum weighted_sum(int l, int r, int k = 0)
   {
-    int ans = weighted_sum(root, l, r, k);
+    Sum ans = weighted_sum(root, l, r, k);
     return mod && ans < 0 ? ans + mod : ans;
   }
 };
@@ -273,7 +276,7 @@ signed main()
   cin >> n >> q;
   vector<int> a(n + 1);
   for (int i = 1; i <= n; ++i) cin >> a[i];
-  SequenceTreap<10> tree(a);
+  SequenceTreap<10, i128> tree(a);
   while (q--)
   {
     char op;

@@ -12,24 +12,32 @@ struct Assignment
   int weight;
   vector<int> right;
 };
-// 左右各 n 个点全部配对，求最大总权。行是左点，列是右点。
+// 左边 n 个点全部配对，右边 m 个点可空，求最大总权。行是左点，列是右点。
 // w[i][j] 是左点 i 配右点 j 的权，不能配对就填 -inf。
 inline optional<Assignment> maximum_assignment(const vector<vector<int>>& w)
 {
   int n = max<int>(0, ssize(w) - 1);
+  int m = n ? ssize(w[1]) - 1 : 0;
+  if (n > m) return nullopt;
   // row[j] 是列 j 配的行，0 表示空。p[j] 是换到列 j 之前的那一列。
   // price[j] 是列 j 的标价，d[j] 是换到列 j 时总权至少要少多少。
-  vector<int> row(n + 1), p(n + 1), id(n + 1), price(n + 1, -inf), d(n + 1);
+  vector<int> row(m + 1), p(m + 1), id(m + 1), price(m + 1), d(m + 1);
   iota(id.begin(), id.end(), 0);
-  // 标价先取每列最大值。标价总和就是总权的上限。
-  for (int i = 1; i <= n; ++i)
-    for (int j = 1; j <= n; ++j) price[j] = max(price[j], w[i][j]);
   int ans = 0;
-  for (int j = 1; j <= n; ++j)
+  // 有空列时，列价从 0 开始。第一步损失可能为负，不能见 0 就停。
+  if (n < m) d[0] = -inf;
+  else
   {
-    // 这一列和谁都不能配对，无解。
-    if (price[j] == -inf) return nullopt;
-    ans += price[j];
+    ranges::fill(price, -inf);
+    // 标价先取每列最大值。标价总和就是总权的上限。
+    for (int i = 1; i <= n; ++i)
+      for (int j = 1; j <= n; ++j) price[j] = max(price[j], w[i][j]);
+    for (int j = 1; j <= n; ++j)
+    {
+      // 这一列和谁都不能配对，无解。
+      if (price[j] == -inf) return nullopt;
+      ans += price[j];
+    }
   }
   for (int i = 1; i <= n; ++i)
   {
@@ -37,7 +45,7 @@ inline optional<Assignment> maximum_assignment(const vector<vector<int>>& w)
     row[0] = i;
     // id 是列的排列：前 h 个是空列，k 之后是已确定距离的列。
     // y 是刚确定距离的列，z 是它的距离。
-    int y = 0, k = n, h = n + 1 - i, z;
+    int y = 0, k = m, h = m + 1 - i, z;
     while (true)
     {
       int x = row[y], at = 0;
@@ -72,9 +80,9 @@ inline optional<Assignment> maximum_assignment(const vector<vector<int>>& w)
       swap(id[at], id[k]);
       --k;
     }
-    // 加入这一行，上限再降 z。然后给已确定的列加价，供下一行使用。
+    // 加入这一行，扣去损失 z。然后给已确定的列加价，供下一行使用。
     ans -= z;
-    for (int t = k + 1; t <= n; ++t)
+    for (int t = k + 1; t <= m; ++t)
     {
       int j = id[t];
       price[j] += z - d[j];

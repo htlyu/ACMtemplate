@@ -37,16 +37,16 @@ template <class Info = int> struct PersistentSegmentTree
   }
 
   // 在版本 p 的第 i 项上加 x，cover 为 true 就改成 x。返回新版本。
-  int update(int p, int i, const Info& x, bool cover = false)
+  int update(int p, int i, Info x, bool cover = false)
   {
     int root = t.size(), L = 1, R = n;
     // 从根走到第 i 项，把路过的节点各抄一份，其余的和旧版本共用。
-    // 路上每一段都含第 i 项，所以抄的时候直接加 x。
+    // 增量可直接加。覆盖时只复制路径，避免对旧段做一次非法拼接。
     while (true)
     {
       t.push_back(t[p]);
       Node& o = t.back();
-      o.v = o.v + x;
+      if (!cover) o.v = o.v + x;
       if (L == R) break;
       // 下一个新节点的编号是 q。先记下旧孩子，再把孩子换成 q。
       int m = (L + R) / 2, q = t.size();

@@ -11,13 +11,13 @@ void test()
   vector<int> a(n + 1);
   for (int i = 1; i <= n; ++i) a[i] = i % 2;
   LinkCutTree<> t(a);
-  for (int i = 2; i <= n; ++i) assert(t.link(i - 1, i));
+  for (int i = 2; i <= n; ++i) CHECK(t.link(i - 1, i));
   CHECK(t.path_affine(1, n, w - 1, 0));
   CHECK(t.path_affine(1, n, -w - 1, M));
   CHECK(t.query(1, n) == L * (n / 2 + 1) + M * (n / 2));
   CHECK(t.query(2, 10) == M * 5 + L * 4);
   CHECK(t.path_affine(n, 1, 0, 0));
-  for (int i = 0; i < 13; ++i) assert(t.path_affine(1, n, 3, 0));
+  for (int i = 0; i < 13; ++i) CHECK(t.path_affine(1, n, 3, 0));
   CHECK(t.path_add(1, n, M));
   CHECK(t.query(2, 17) == 16 * M);
   CHECK(t.cut(n / 2, n / 2 + 1));

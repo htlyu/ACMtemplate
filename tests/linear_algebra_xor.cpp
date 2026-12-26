@@ -18,6 +18,7 @@ void test()
   CHECK(full.min_xor() == 0 && full.kth(LLONG_MAX) == LLONG_MAX - 1);
   CHECK(full.kth(LLONG_MAX, true) == LLONG_MAX - 1);
   CHECK(full.insert(1ULL << 63));
+  CHECK(full.min_xor() == 0 && full.kth(1234) == 1233);
   CHECK(full.max_xor() == ULLONG_MAX && !full.insert(ULLONG_MAX));
   CHECK(WideXorBasis(0).max_xor().empty());
   CHECK(!max_xor_walk(2, {}, 1, 2));

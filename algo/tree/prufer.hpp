@@ -30,12 +30,12 @@ inline vector<int> prufer_encode(int n, const vector<array<int, 2>>& edges)
   return code;
 }
 // Prufer 序列转回树，返回 n-1 条边。
-inline vector<array<int, 2>> prufer_decode(int n, vector<int> code)
+inline vector<array<int, 2>> prufer_decode(int n, const vector<int>& code)
 {
-  // 补上最后的 n。left 是每个点在序列剩余部分出现几次，0 次就是叶子。
-  code.push_back(n);
+  // 只数有效项，视作末尾还补了一个 n，0 次就是叶子。
   vector<int> left(n + 1);
-  for (int x : code) ++left[x];
+  for (int i = 1; i <= n - 2; ++i) ++left[code[i]];
+  ++left[n];
   vector<array<int, 2>> edges;
   edges.reserve(n);
   // 剪叶子的顺序和上面一样，第 k 个剪掉的叶子连向 code[k]。
@@ -43,7 +43,7 @@ inline vector<array<int, 2>> prufer_decode(int n, vector<int> code)
   for (int i = 1; i < n; ++i)
     for (int u = i; u <= i && left[u] == 0;)
     {
-      int p = code[++k];
+      int p = ++k == n - 1 ? n : code[k];
       edges.push_back({u, p});
       --left[p];
       u = p;

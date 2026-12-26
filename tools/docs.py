@@ -457,6 +457,13 @@ def examples_md():
     return "\n".join(out) + "\n"
 
 
+def pdf_notes(text):
+    # 部分 Noto CJK 字体让两对标点共用字形。只还原行注释，保留代码和字面量。
+    return re.sub(r'(?:"(?:\\.|[^"\\\n])*"|\x27(?:\\.|[^\x27\\\n])*\x27)|//[^\n\f]*',
+                  lambda m: m[0].replace("⋯", "…").replace("・", "·")
+                  if m[0].startswith("//") else m[0], text)
+
+
 def inspect_pdf(pdf, items):
     env = dict(os.environ, LC_ALL="C")
     info = subprocess.check_output(["pdfinfo", pdf], env=env)
@@ -497,7 +504,7 @@ def inspect_pdf(pdf, items):
     for x in (0, 595):
         cmd = ["pdftotext", "-raw", "-f", str(start + 1), "-r", "144", "-x", str(x),
                "-y", "69", "-W", "595", "-H", "1572", pdf, "-"]
-        columns.append(subprocess.check_output(cmd).decode().split("\f"))
+        columns.append(pdf_notes(subprocess.check_output(cmd).decode()).split("\f"))
     # PDF 阅读器会重建空白，逐段按正文顺序核对其余字符。
     chunks = ["".join(col.split()) for pair in zip(*columns, strict=True) for col in pair]
     cuts = [0]

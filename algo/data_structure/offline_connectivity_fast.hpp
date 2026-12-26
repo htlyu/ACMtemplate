@@ -67,9 +67,11 @@ struct OfflineConnectivity
     if (l <= r) edges.push_back({l, r, x, y});
   }
   // 按时刻 1 到 times 依次调用 visit(时刻, 并查集)。
-  void run(auto visit) const
+  void run(auto visit) const { run(RollbackDsu(n), ref(visit), n - 1); }
+  // 自定义状态提供 snapshot、unite、rollback，存档号非负。
+  // 只有普通连通性在成功合并 n-1 次后可以忽略余边。
+  void run(auto&& d, auto visit, int stop = -1) const
   {
-    RollbackDsu d(n);
     // 下面会打乱边的顺序，所以用一份副本。
     auto e = edges;
     // 处理时刻 L 到 R。可能还要用的边都在 e 的前 m 条里。
@@ -90,9 +92,9 @@ struct OfflineConnectivity
         }
       }
       // 左右两半都只需看前 k 条。左半只会打乱它们的顺序，不会弄丢。
-      // 成功合并 n-1 次说明已全部连通，剩下的边不用再看。
+      // 只有指定的终止存档可以跳过剩余边。
       // 不用再分时，这一段里每个时刻的连通情况都一样，逐个回答。
-      if (k && d.snapshot() + 1 < n)
+      if (k && d.snapshot() != stop)
       {
         int mid = (L + R) / 2;
         self(self, L, mid, k);

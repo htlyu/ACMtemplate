@@ -41,12 +41,15 @@ struct XorBasis
     return seed;
   }
   optional<u64> min_xor() const { return kth(1); }
-  optional<u64> kth(int k, bool allow_empty = false) const
+  optional<u64> kth(u128 index, bool allow_empty = false) const
   {
-    // 能取到 0 时它排第一，减 1 后，k = 0 就对应 0。
-    k -= allow_empty || dependent;
+    // 能取到 0 时它排第一，减 1 后，编号 0 就对应 0。
+    if (!index) return nullopt;
+    index -= allow_empty || dependent;
     // 这时 k 最大是 2 的 rank 次方减 1，超过就没有。
-    if (k >> rank) return nullopt;
+    if (index >> rank) return nullopt;
+    // 满秩且允许 0 时有 2^64 种，扣掉 0 后的编号才一定放得进 u64。
+    u64 k = index;
     // k 的二进制从低到高，依次决定 p 里从小到大的数选不选。
     u64 x = 0;
     for (int b = 0; k; ++b)

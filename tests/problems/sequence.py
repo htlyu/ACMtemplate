@@ -38,8 +38,8 @@ def check(run, seed):
                 output.append(max(a[l - 1 : r]))
     run(PROGRAMS[0], "\n".join(lines) + "\n", " ".join(map(str, output)))
     n = rng.randint(1, 23)
-    # 权重最大约 35^10，数取到 300，答案才在 long long 内。
-    a = [rng.randint(-300, 300) for _ in range(n)]
+    # 权重最高为 35^10，取到 10^9 可覆盖超过 long long 的答案。
+    a = [rng.randint(L, M) for _ in range(n)]
     lines = [f"{n} {q}", " ".join(map(str, a))]
     output = []
     for i in range(q):
@@ -61,7 +61,7 @@ def check(run, seed):
             lines.append(f"Q {l} {r} {k}")
             output.append(sum(v * (j + 1) ** k for j, v in enumerate(a[l - 1 : r])))
         else:
-            v = rng.randint(-300, 300)
+            v = rng.randint(L, M)
             lines.append(f"{op} {l} {v}")
             if op == "I":
                 a.insert(l - 1, v)

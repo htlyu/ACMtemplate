@@ -14,6 +14,7 @@ struct SegmentBeats
   struct Tag
   {
     int add = 0, peak = 0;
+    bool empty() const { return !add && !peak; }
     // 已有这个标记，后面又来一个 x。
     void apply(const Tag& x)
     {
@@ -82,6 +83,7 @@ struct SegmentBeats
   void push(int p)
   {
     Node &t = tr[p], &a = tr[2 * p], &b = tr[2 * p + 1];
+    if (!t.caps && t.hi.empty() && t.lo.empty() && t.mid.empty()) return;
     // 孩子还没改，所以这就是父亲打标记之前的最大值和最小值。
     int mx = max(a.mx, b.mx), mn = min(a.mn, b.mn);
     // 孩子里的 x 在父亲那里属于哪一组，就用哪一组的标记。
@@ -167,6 +169,7 @@ struct SegmentBeats
   }
   void chmin(int l, int r, int v)
   {
+    if (tr[1].mx <= v) return;
     auto f = [&](Node& t)
     {
       if (t.mx <= v) return true;
@@ -182,6 +185,7 @@ struct SegmentBeats
   }
   void chmax(int l, int r, int v)
   {
+    if (tr[1].mn >= v) return;
     auto f = [&](Node& t)
     {
       if (t.mn >= v) return true;

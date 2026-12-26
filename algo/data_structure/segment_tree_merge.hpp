@@ -95,7 +95,7 @@ template <class Info> struct SegTreeMerge
   // 从小到大累加信息，返回第一个让 ok(累加结果) 成立的键。
   int find(int p, auto ok) const
   {
-    Info s;
+    Info s{};
     while (t[p].a)
     {
       Info w = s + t[t[p].a].v;

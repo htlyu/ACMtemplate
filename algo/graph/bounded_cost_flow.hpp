@@ -38,8 +38,11 @@ template <class Cost = int> struct MinCostFlow
   {
     // total、spent 是本次流量和费用，last 是上一轮最短路的单价。
     int total = 0;
-    Cost spent = 0, last = 0;
-    if (s == t) return pair{total, spent};
+    // 正负批次抵消前，整数费用可能超出 long long。
+    using Sum = conditional_t<is_floating_point_v<Cost>, Cost, i128>;
+    Sum spent = 0;
+    Cost last = 0;
+    if (s == t) return pair{total, Cost(0)};
     // d[v] 是 s 到 v 的最低单价，p[v] 是走进 v 的弧，0 表示走不到。
     vector<Cost> d(n + 1);
     vector<int> p(n + 1);
@@ -82,20 +85,24 @@ template <class Cost = int> struct MinCostFlow
       // cur[u] 是 u 正在试第几条弧。
       bool same = max(last - d[t], d[t] - last) <= eps;
       vector<int> cur;
-      int before = total, u = t;
+      int u = t;
       while (u)
       {
         if (u == t)
         {
           // 到了 t：x 取沿路最小的残量，整条路送 x。
           int x = limit - total;
+          Cost unit = 0;
           for (int v = t; v != s; v = arc[p[v] ^ 1].to)
           {
             p[v] = abs(p[v]);
             x = min(x, arc[p[v]].cap);
+            // 有容差时，同一批路的单价未必相等，沿实际弧计费。
+            if (eps) unit += price(p[v]);
           }
           for (int v = t; v != s; v = arc[p[v] ^ 1].to)
             arc[p[v]].cap -= x, arc[p[v] ^ 1].cap += x;
+          spent += Sum(x) * (eps ? unit : d[t]);
           total += x;
           if (total == limit || !same) break;
           cur.resize(n + 1);
@@ -119,10 +126,8 @@ template <class Cost = int> struct MinCostFlow
         }
       }
       last = d[t];
-      // 费用加上流量乘单价。
-      spent += (total - before) * last;
     }
-    return pair{total, spent};
+    return pair{total, Cost(spent)};
   }
 };
 #endif

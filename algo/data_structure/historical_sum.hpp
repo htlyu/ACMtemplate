@@ -9,7 +9,8 @@ struct HistoricalSum
   // 最后当前值加 add。
   struct Node
   {
-    int sum, his, add, times, hadd;
+    // 只用加减乘，按 2^64 取低位。查询答案需要能用有符号整数表示。
+    u64 sum, his, add, times, hadd;
   };
   int n;
   vector<Node> tr;
@@ -17,7 +18,7 @@ struct HistoricalSum
   // 换题改这里：长 len 的整段收到标记 (a, t, h) 后怎么变。
   // 三个数依次对应 add、times、hadd。
   // 历史值要用旧的当前值算，所以先改 his、hadd，再改 sum、add。
-  void apply(int p, int len, int a, int t, int h)
+  void apply(int p, int len, u64 a, u64 t, u64 h)
   {
     auto& x = tr[p];
     x.his += x.sum * t + h * len;
@@ -56,10 +57,11 @@ struct HistoricalSum
     if (m < r) update(2 * p + 1, m + 1, R, l, r, a, t);
     pull(p);
   }
-  pair<int, int> query(int p, int L, int R, int l, int r)
+  pair<u64, u64> query(int p, int L, int R, int l, int r)
   {
     if (l <= L && R <= r) return {tr[p].sum, tr[p].his};
-    int m = (L + R) / 2, sum = 0, his = 0;
+    int m = (L + R) / 2;
+    u64 sum = 0, his = 0;
     push(p, m - L + 1, R - m);
     if (l <= m) tie(sum, his) = query(2 * p, L, m, l, r);
     if (m < r)

@@ -4,6 +4,7 @@
 using namespace std;
 
 #define int long long
+using u64 = unsigned long long;
 const int inf = 4e18;
 
 // 区间加、区间赋值，查当前最大值和历史最大值。
@@ -110,7 +111,7 @@ struct HistoricalMax
 
   // 下面是平时调用的函数，下标从 1 开始，a[0] 不用。
   explicit HistoricalMax(const vector<int>& a)
-      : n(ssize(a) - 1), tr(2 * bit_ceil(a.size()))
+      : n(ssize(a) - 1), tr(2 * bit_ceil(u64(max(n, 0LL))))
   {
     if (n > 0) build(1, 1, n, a);
   }

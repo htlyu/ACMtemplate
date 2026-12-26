@@ -1,9 +1,10 @@
 #ifndef ACM_STRING_KASAI
 #define ACM_STRING_KASAI
 // 由后缀数组求名次 rank 和相邻两名的最长公共前缀长度。
-vector<int> kasai(string_view s, vector<int>& rank, vector<int> sa)
+vector<int> kasai(const auto& s, vector<int>& rank, vector<int> sa)
 {
-  int n = s.size();
+  // sa 必须与 s 同长。这样字符串字面量的末尾零也不会被算入。
+  int n = sa.size();
   rank.resize(n);
   for (int i = 0; i < n; ++i) rank[sa[i]] = i;
   if (n) sa[0] = 0;

@@ -6,7 +6,7 @@ import subprocess
 
 from check import Builder, sample_checks
 from compare import lock
-from docs import ROOT, TITLE, catalog, number, printed
+from docs import ROOT, TITLE, catalog, number, pdf_notes, printed
 from paste import environment, order, parts, sync
 
 
@@ -20,7 +20,7 @@ def recover(pdf, expected):
             text = re.sub(" +", " ", text)
         return text.rstrip() + mark + note.replace(" ", "")
 
-    rows = [s.strip() for s in raw.splitlines()
+    rows = [s.strip() for s in pdf_notes(raw).splitlines()
             if s.strip() and not re.match(r"^ACM / ICPC GNU\+\+20 .*回到目录 \d+$", s)]
     lines = [key(s) for s in rows]
     out = {}
@@ -48,7 +48,7 @@ def combine(blocks, checks):
             raise ValueError(f"无法分离印刷依赖与调用 {name}")
         cores[name] = code[len(prefix):]
         if name in checks:
-            calls.append(f"[] {{\n{usage[:-2]}assert(({checks[name]}));\n}}();\n")
+            calls.append(f"[] {{\n{usage[:-2]}if (!({checks[name]})) abort();\n}}();\n")
     return "".join(cores.values()) + "signed main()\n{\n" + "".join(calls) + "}\n"
 
 
@@ -74,7 +74,7 @@ def main():
     builder = Builder(False, args.jobs)
 
     def test(name):
-        builder.generated("print/" + name, env + blocks[name], expected=outputs.get(name, b""))
+        builder.generated("print/" + name, env + blocks[name], expected=outputs.get(name))
 
     with lock(False):
         builder.parallel(test, blocks)

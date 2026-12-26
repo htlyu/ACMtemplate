@@ -21,18 +21,33 @@ struct FastIo
     if (pos == len) pos = 0, len = fread(input, 1, capacity, in);
     return pos == len ? EOF : input[pos++];
   }
-  // 读一个整数到 x。数据读完了返回 false，x 不变。
-  bool read(int& x)
+  // 跳过空白。读单字符操作符时也可直接调 next()。
+  int next()
   {
     int c = get();
-    // 跳过空格、换行等分隔符。
     while (c != EOF && c <= ' ') c = get();
+    return c;
+  }
+  bool read(string& s)
+  {
+    int c = next();
+    if (c == EOF) return false;
+    s.clear();
+    for (; c > ' '; c = get()) s.push_back(c);
+    return true;
+  }
+  // 只读有符号 64 位整数，读到文件末尾时 x 不变。
+  bool read(int& x)
+  {
+    int c = next();
     if (c == EOF) return false;
     bool neg = c == '-';
     if (neg || c == '+') c = get();
     // 从左到右拼数字，遇到分隔符或结尾就停。
-    for (x = 0; c > ' '; c = get()) x = x * 10 + (c - '0');
-    if (neg) x = -x;
+    // 负号也在无符号域处理，可以读 -2^63。
+    u64 v = 0;
+    for (; c > ' '; c = get()) v = v * 10 + (c - '0');
+    x = neg ? -v : v;
     return true;
   }
   // 把攒着的输出真正写出去。

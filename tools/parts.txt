@@ -92,7 +92,7 @@ math/primitive_root math/pollard_rho
 math/sieve_fast math/divisors_fast
 poly/ntt poly/mod_poly
 poly/berlekamp_massey poly/mod_poly
-poly/convolution_any poly/ntt poly/fft
+poly/convolution_any poly/ntt
 poly/counting_series poly/ntt poly/poly_inverse poly/poly_log poly/poly_exp poly/taylor_shift math/binomial
 poly/fast_interpolation poly/ntt poly/poly_inverse poly/multipoint_evaluation
 poly/lagrange poly/mod_poly

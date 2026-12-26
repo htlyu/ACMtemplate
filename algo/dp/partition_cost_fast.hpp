@@ -23,10 +23,12 @@ inline int min_partition_cost(const vector<int>& cost)
       // rest 是编号比 m 的最大编号小、又不在 m 里的元素。
       int rest = 2 * bit_floor((u64)m) - 1 - m;
       // t 是 rest 的子集，已经分完，再加上 m 这一组。
-      for (int t = rest; t; t = (t - 1) & rest) f[m | t] = min(f[m | t], f[t] + cost[m]);
+      for (int t = rest; t; t = (t - 1) & rest)
+        if (f[t] != inf) f[m | t] = min(f[m | t], f[t] + cost[m]);
     }
     // m 之外的元素（含编号最大的）合成最后一组。
-    ans = min(ans, f[m] + cost[all ^ m]);
+    int a = f[m], b = cost[all ^ m];
+    ans = min(ans, a == inf || b == inf ? inf : a + b);
   }
   return ans;
 }

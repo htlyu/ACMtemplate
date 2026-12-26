@@ -39,6 +39,12 @@ void test()
       s.back() = 'b';
       CHECK(wildcard_match(s, p) == (k <= n ? V{n - k} : V{}));
     }
+  // 只有一个候选，右移后需要回到左边相邻的块。
+  {
+    string s(400, 'a'), p(150, 'a');
+    s[128] = p[63] = 'b';
+    CHECK(wildcard_match(s, p) == V{65});
+  }
   // 编号 0 和 127 的字符，以及编号最大的字符当通配符。
   {
     string s{0, 127, 'a', 0, 'b'}, p{0, 'b'};

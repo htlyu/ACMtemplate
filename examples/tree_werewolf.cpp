@@ -14,6 +14,13 @@ struct Fenwick
   vector<int> bit;
   explicit Fenwick(int n) : n(n), bit(n + 1) {}
 
+  // 用 a[1..n] 线性建树。按下标递增，把每格的整段和交给父格。
+  explicit Fenwick(vector<int> a) : n(max<int>(0, ssize(a) - 1)), bit(move(a))
+  {
+    for (int i = 1; i <= n; ++i)
+      if (int j = i + (i & -i); j <= n) bit[j] += bit[i];
+  }
+
   void add(int i, int v)
   {
     // i & -i 取出最低位的 1，加上它就到下一个包含 i 的格子。

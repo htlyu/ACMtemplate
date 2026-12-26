@@ -58,6 +58,8 @@ void test()
 {
   CHECK(prufer_encode(1, {}) == vector<int>{0});
   CHECK(prufer_decode(1, {0}).empty());
+  // 第 0 项只占位，不能把它算进叶子的出现次数。
+  CHECK(prufer_decode(3, {1, 2}) == PruferEdges({{1, 2}, {2, 3}}));
   check_prufer(1, {});
   check_prufer(2, {{2, 1}});
   CHECK(prufer_encode(4, {{1, 3}, {2, 3}, {3, 4}}) == vector<int>{0, 3, 3});

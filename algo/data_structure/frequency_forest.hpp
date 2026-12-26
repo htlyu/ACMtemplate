@@ -175,6 +175,18 @@ template <bool Persistent = false> struct FrequencyForest
     go(go, p, 1, n);
     return {cnt, tr[q].mx, mode_key(q, false)};
   }
+  // 按重数从小到大找第 k 个键，k 越界返回 0。
+  int kth(int p, int k) const
+  {
+    if (k < 1 || k > total(p)) return 0;
+    while (!tr[p].key)
+    {
+      int c = total(tr[p].ls);
+      if (k <= c) p = tr[p].ls;
+      else k -= c, p = tr[p].rs;
+    }
+    return tr[p].key;
+  }
   // 从小到大访问每个数，调用 visit(数, 出现次数)。
   void for_each(int p, auto&& visit) const
   {

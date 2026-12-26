@@ -1,5 +1,4 @@
 #include "tests/test.hpp"
-#include "algo/graph/bipartite_coloring.hpp"
 #include "algo/graph/block_cut_paths.hpp"
 #include "algo/graph/cactus.hpp"
 #include "algo/graph/min_cycle.hpp"
@@ -8,7 +7,6 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/graph/bipartite_coloring_fast.hpp"
 #include "algo/graph/block_cut_paths_fast.hpp"
 #include "algo/graph/cactus_fast.hpp"
 #include "algo/graph/min_cycle_fast.hpp"
@@ -47,23 +45,6 @@ int weight(mt19937_64& rng)
 {
   int k = rnd(rng, 0, 3);
   return k == 0 ? 1000000000 : k == 1 ? rnd(rng, 0, 1000000000) : rnd(rng, 0, 4);
-}
-
-void test_bipartite(mt19937_64& rng)
-{
-  int n = size(rng, 0);
-  auto e = graph(rng, n, rnd(rng, 0, 2 * n));
-  // 一半的数据改成只连奇偶不同的点，保证有解，再打乱编号。
-  if (rnd(rng, 0, 1))
-  {
-    vector<int> id(n + 1);
-    iota(id.begin(), id.end(), 0LL);
-    shuffle(id.begin() + 1, id.end(), rng);
-    erase_if(e, [](auto a) { return (a[0] + a[1]) % 2 == 0; });
-    for (auto& [u, v] : e) u = id[u], v = id[v];
-  }
-  record_case(n, e);
-  CHECK(fast::bipartite_coloring(n, e) == bipartite_coloring(n, e));
 }
 
 void test_block_cut(mt19937_64& rng)
@@ -155,7 +136,6 @@ void test()
 {
   // 3 号点单独一块，走不到。
   CHECK(fast::Cactus(3, {{1, 2, 5}}).distance(1, 3) == inf);
-  stress("fast_bipartite_coloring", test_bipartite);
   stress("fast_block_cut_paths", test_block_cut);
   stress("fast_cactus", test_cactus);
   stress("fast_min_cycle", test_cycle);

@@ -12,6 +12,8 @@
 \setCJKsansfont{Noto Sans CJK SC}
 \setCJKmonofont{Noto Sans CJK SC}
 \xeCJKsetup{CJKecglue={\hskip 0.13em plus 0.05em minus 0.04em}}
+% 让注释中的中点和省略号使用西文字体，避免部分 CJK 字体回读时将二者映射成其他码位。
+\xeCJKDeclareCharClass{Default}{"00B7,"2026}
 \linespread{1}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}

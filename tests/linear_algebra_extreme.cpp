@@ -209,7 +209,7 @@ static void binary_systems(mt19937_64& g)
   rank = n - countr_zero((u64)count);
   auto solve = [&](auto fn, const auto& rows)
   {
-    auto ans = fn(rows, n);
+    auto ans = fn(rows, n, nullptr);
     CHECK(ans.rank == rank && ans.x.has_value() == (first >= 0));
     CHECK(ans.unique() == (first >= 0 && rank == n));
     if (first >= 0)

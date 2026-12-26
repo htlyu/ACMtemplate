@@ -8,8 +8,11 @@ int slow_sqrt_mod(int c)
 {
   if (qpow(c, mod / 2) != 1) return -1;
   int a = 0, w;
-  do w = (++a * a + mod - c) % mod;
-  while (qpow(w, mod / 2) == 1);
+  do
+  {
+    ++a;
+    w = (a * a + mod - c) % mod;
+  } while (qpow(w, mod / 2) == 1);
   // 数 (x, y) 表示 x + y√w，求 (a + √w) 的 (mod+1)/2 次方
   auto mul = [&](pair<int, int> p, pair<int, int> q) -> pair<int, int>
   {

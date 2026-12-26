@@ -91,8 +91,11 @@ const auto angle_less = [](auto a, auto b)
   auto lower = [](auto p) { return p.y < 0 || (p.y == 0 && p.x < 0); };
   if (lower(a) != lower(b)) return lower(b);
   // 同在半边时夹角小于 180 度，叉积为正就是 a 的角度小。
-  // 直接比较两个乘积，不相减，小数误差才不会让 sort 出错。
-  return a.x * b.y > a.y * b.x;
+  // 浮点乘积舍入后相等时，用融合乘加取回各自的舍入残差。
+  auto x = a.x * b.y, y = a.y * b.x;
+  if constexpr (is_floating_point_v<decltype(x)>)
+    if (x == y) return fma(a.x, b.y, -x) > fma(a.y, b.x, -y);
+  return x > y;
 };
 #endif
 
@@ -101,7 +104,7 @@ const auto angle_less = [](auto a, auto b)
 // 面积的 2 倍，不会出现小数。顶点逆时针给出时为正，顺时针为负。
 template <class T> T polygon_area2(const vector<Point<T>>& p)
 {
-  T s = 0;
+  conditional_t<is_integral_v<T>, i128, T> s = 0;
   // 从 p[0] 连出的线把多边形切成三角形，叉积是三角形面积的 2 倍。
   for (int i = 2; i < ssize(p); ++i) s += cross(p[0], p[i - 1], p[i]);
   return s;
@@ -111,19 +114,26 @@ template <class T> T polygon_area2(const vector<Point<T>>& p)
 template <class T> Point<double> polygon_centroid(const vector<Point<T>>& p)
 {
   // c 是各三角形的加权和，s 是分量的总和。
-  Point<double> c;
-  double s = 0;
+  using W = conditional_t<is_integral_v<T>, i128, double>;
+  Point<W> c;
+  W s = 0;
   for (int i = 2; i < ssize(p); ++i)
   {
     // 坐标都先减 p[0]，数更小，更准。w 是这个三角形占的分量。
     Point<T> a = p[i - 1] - p[0], b = p[i] - p[0];
-    double w = cross(a, b);
+    W w = cross(a, b);
     c.x += (a.x + b.x) * w;
     c.y += (a.y + b.y) * w;
     s += w;
   }
   // 三角形重心是三个顶点的平均，所以要除以 3，最后把 p[0] 加回来。
-  return {c.x / s / 3 + p[0].x, c.y / s / 3 + p[0].y};
+  // 整数点先把原点移回去，避免最后一次加法也发生抵消。
+  auto coord = [&](W x, T origin)
+  {
+    if constexpr (is_integral_v<T>) return double(x + 3 * s * origin) / (3 * s);
+    else return double(x / s / 3 + origin);
+  };
+  return {coord(c.x, p[0].x), coord(c.y, p[0].y)};
 }
 
 // q 在多边形外返回 0，在内部返回 1，在边或顶点上返回 2。

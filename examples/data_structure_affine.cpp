@@ -244,6 +244,22 @@ template <LinkCutKind K = LinkCutKind::Sum> struct LinkCutTree
     return x;
   }
   int path_size(int x, int y) { return split(x, y) ? tr[y].siz : 0; }
+  // 从 x 到 y 的第 k 个点，端点也算。断开或越界返回 0。
+  int path_kth(int x, int y, int k)
+  {
+    if (!split(x, y) || k < 1 || k > tr[y].siz) return 0;
+    int p = y;
+    while (true)
+    {
+      push(p);
+      int i = tr[tr[p].ch[0]].siz + 1;
+      if (k == i) break;
+      if (k < i) p = tr[p].ch[0];
+      else k -= i, p = tr[p].ch[1];
+    }
+    splay(p);
+    return p;
+  }
   int component_size(int x)
   {
     access(x);

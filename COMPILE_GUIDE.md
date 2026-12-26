@@ -26,6 +26,8 @@ make docs-check
 
 `make docs` 先从源码生成 `.build/docs/manual.tex`，再以 [Algorithm-template.tex](Algorithm-template.tex) 为入口编译，禁用 shell escape。正文使用 Noto Sans CJK SC、DejaVu Sans 与 DejaVu Sans Mono，无需额外的 Python 高亮包。工具会等待交叉引用稳定，检查缺字、溢出、纸张、页眉和书签。核对章书签与首项落点，确认短示例没有跨栏。再分栏提取 PDF 中的代码，忽略阅读器重建的空白后逐段对照源码。编译日志在 `.build/docs/pass-*.log`。
 
+手册生成后也会更新 [ACMtemplate.html](ACMtemplate.html)，由 `make docs-check` 一并核验。只更新离线索引时运行 `make offline`，不需要安装 TeX。
+
 ## 复制、组合与提交
 
 ```sh
@@ -100,7 +102,17 @@ python3 tools/bench.py --repeat 6 --record
 
 ## 复核逐项优化
 
-[选型表](docs/optimization.md)以原 179 份模板为索引。正式结果、备选实验和额外测试分开重放，日常 `make check` 无须重跑历史计时。完整的测试源、选型说明与复现条件见[实验方法](docs/experiments/method.md)。
+[历史选型记录](docs/research.tsv)以原 179 份模板为索引。[实验方法](docs/experiments/method.md)说明当时怎样运行候选和记录结果。
+
+当前公共环境比历史快照多了 `const int inf = 4e18;`。旧清单还有已删除或改名的路径，且仓库缺少 `bench/compare/results.json.xz` 和选型汇总页。因此 `make research-check` 目前无法通过。日常验证用 `make test`、`make stress`、`make sanitize` 和 `make print-check`。整题记录可单独核对，命令如下。
+
+```sh
+python3 tools/problems.py --list
+make problems GROUPS="splay recent" ROUNDS=1000
+python3 tools/problems.py --check
+```
+
+以下是历史实验的命令。涉及缺失快照的操作需要先找回对应版本的资料。
 
 ```sh
 make research-check
@@ -110,9 +122,6 @@ make compare IDS="123 123h 123k"
 make trace IDS="123 123h 123k"
 python3 tools/verify.py --list
 make verify GROUPS="budget-released interval-roots"
-python3 tools/problems.py --list
-make problems GROUPS="splay recent" ROUNDS=1000
-python3 tools/problems.py --check
 ```
 
 - `make research-check` 校验各份实际导出、迁移记录、程序及负载指纹、逐字记录和实验页。使用与格式化相同的 clang-format 版本。重新计时整题还需 Linux 的 `/usr/bin/time`。

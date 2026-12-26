@@ -32,6 +32,14 @@ void test()
     CHECK(same.tr.size() == 1025 && same.total(p[0]) == ssize(p));
     CHECK(same.occurrences("z") == vector<int>(p.size()));
   }
+  {
+    // 总和是 0，读到一半时权值和是 10¹⁹。
+    int n = 100000;
+    vector<string> p(2 * n, "a");
+    vector<int> w(2 * n, 1000000000);
+    for (int i = n; i < 2 * n; ++i) p[i] = "b", w[i] = -w[i];
+    CHECK(AhoCorasick(p, w).total(string(n, 'a') + string(n, 'b')) == 0);
+  }
   stress("aho_weighted_extremes",
          [](mt19937_64& rng)
          {

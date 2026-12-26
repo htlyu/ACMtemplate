@@ -91,18 +91,23 @@ const auto angle_less = [](auto a, auto b)
   auto lower = [](auto p) { return p.y < 0 || (p.y == 0 && p.x < 0); };
   if (lower(a) != lower(b)) return lower(b);
   // 同在半边时夹角小于 180 度，叉积为正就是 a 的角度小。
-  // 直接比较两个乘积，不相减，小数误差才不会让 sort 出错。
-  return a.x * b.y > a.y * b.x;
+  // 浮点乘积舍入后相等时，用融合乘加取回各自的舍入残差。
+  auto x = a.x * b.y, y = a.y * b.x;
+  if constexpr (is_floating_point_v<decltype(x)>)
+    if (x == y) return fma(a.x, b.y, -x) > fma(a.y, b.x, -y);
+  return x > y;
 };
 #endif
 
 #ifndef ACM_GEOMETRY_MIN_CIRCLE
 #define ACM_GEOMETRY_MIN_CIRCLE
 // 求能盖住所有点的最小的圆，返回圆心和半径。
-pair<Point<double>, double> min_circle(vector<Point<double>> p)
+pair<Point<double>, double>
+min_circle(vector<Point<double>> p,
+           u64 seed = chrono::steady_clock::now().time_since_epoch().count())
 {
-  // 打乱顺序，这样圆很少需要重算。
-  shuffle(p.begin(), p.end(), mt19937_64(712));
+  // 固定种子能被逆洗牌还原为坏顺序。复现时可显式传 seed。
+  shuffle(p.begin(), p.end(), mt19937_64(seed));
   // 先把 p[0] 平移到原点。坐标很大而圆很小时，不平移会算不准。
   Point<double> o = p[0], c;
   for (auto& q : p) q = q - o;

@@ -17,42 +17,54 @@ int qpow(int a, int b = mod - 2)
 
 #ifndef ACM_POLY_NTT
 #define ACM_POLY_NTT
-// 要反复乘的数 w。q 是 w · 2³² / mod 取整，用它估出商，乘的时候就不用除法。
-struct Twiddle
+// 默认模数 998244353。附加参数 P 也可用 469762049、167772161。
+// 要反复乘的数 w。q 是 w · 2³² / P 取整，用它估出商，乘的时候就不用除法。
+template <int P> struct NttRoot
 {
   u32 w, q;
-  Twiddle(u64 w) : w(w), q((w << 32) / mod) {}
-  // 结果与 w · x 同余，在 0 到 2mod 之间。
-  u32 operator*(u32 x) { return x * w - u32((u64)x * q >> 32) * mod; }
+  NttRoot(u64 w) : w(w), q((w << 32) / P) {}
+  // 结果与 w · x 模 P 同余，在 0 到 2P 之间。
+  u32 operator*(u32 x) { return x * w - u32((u64)x * q >> 32) * P; }
 };
+using Twiddle = NttRoot<mod>;
 // 变换的基本一步：正变换算 a + wb 和 a - wb，逆变换倒着做。
-// 中途不化到最简，正变换的数都小于 4mod，逆变换的数都小于 2mod。
-template <bool inv> void butterfly(u32& a, u32& b, Twiddle w)
+// 中途不化到最简，正变换的数都小于 4P，逆变换的数都小于 2P。
+template <bool inv, int P> void butterfly(u32& a, u32& b, NttRoot<P> w)
 {
-  const u32 M = 2 * mod;
+  const u32 M = 2 * P;
   u32 x = a, y = b;
   // min(x, x - M)：x 够减才减 M，不够减时 x - M 会绕成很大的数。
   if (inv) a = min(x + y, x + y - M), b = w * (x - y + M);
   else x = min(x, x - M), y = w * y, a = x + y, b = x - y + M;
 }
 // 单位根表，第 k 段用 ntt_w[k]，不够长时自动翻倍。
-Poly ntt_w{1};
+template <int P> Poly& ntt_roots()
+{
+  // 全局预计算也可能调用卷积，第一次用时再建表。
+  static Poly w{1};
+  return w;
+}
+auto& ntt_w = ntt_roots<mod>();
 // ntt(f) 是正变换，得到次序打乱的点值；intt(f) 把它们还原成系数。
 // f 的长度必须是 2 的幂。
-template <bool inv = false> void ntt(Poly& f)
+template <bool inv = false, int P = mod> void ntt(Poly& f)
 {
+  auto& ntt_w = ntt_roots<P>();
   int n = f.size(), odd = countr_zero((u64)n) % 2;
+  ntt_w.reserve(n / 2);
   while (ssize(ntt_w) < n / 2)
   {
-    int m = ntt_w.size(), g = qpow(3, mod / 4 / m);
-    for (int i = 0; i < m; ++i) ntt_w.push_back(ntt_w[i] * g % mod);
+    int m = ntt_w.size(), g = 1;
+    for (int a = 3, k = P / 4 / m; k; k /= 2, a = a * a % P)
+      if (k & 1) g = g * a % P;
+    for (int i = 0; i < m; ++i) ntt_w.push_back(ntt_w[i] * g % P);
   }
   // 把长 4h 的第 k 段一次做两层，数组少扫一半遍数。
   // u 是外层的根，v、w 是内层左右两段的根。
   auto two = [&](int k, int h)
   {
     u32* p = &f[4 * h * k];
-    Twiddle u = ntt_w[k], v = ntt_w[2 * k], w = ntt_w[2 * k + 1];
+    NttRoot<P> u = ntt_w[k], v = ntt_w[2 * k], w = ntt_w[2 * k + 1];
     for (int i = 0; i < h; ++i)
     {
       u32 a = p[i], b = p[i + h], c = p[i + 2 * h], d = p[i + 3 * h];
@@ -65,7 +77,7 @@ template <bool inv = false> void ntt(Poly& f)
   if (!inv)
   {
     // 层数是奇数时，最长的那层单独做。
-    for (int i = 0; i < odd * n / 2; ++i) butterfly<inv>(f[i], f[i + n / 2], 1);
+    for (int i = 0; i < odd * n / 2; ++i) butterfly<inv, P>(f[i], f[i + n / 2], 1);
     for (int h = n >> (2 + odd); h > 1; h /= 4)
       for (int k = 0; 4 * h * k < n; ++k) two(k, h);
   }
@@ -75,25 +87,42 @@ template <bool inv = false> void ntt(Poly& f)
   {
     for (int h = 4; 4 * h <= n; h *= 4)
       for (int k = 0; 4 * h * k < n; ++k) two(k, h);
-    for (int i = 0; i < odd * n / 2; ++i) butterfly<inv>(f[i], f[i + n / 2], 1);
+    for (int i = 0; i < odd * n / 2; ++i) butterfly<inv, P>(f[i], f[i + n / 2], 1);
     // 用的还是正变换的根，所以要翻转。
     reverse(f.begin() + 1, f.end());
   }
-  // 化到 0 至 mod - 1，逆变换还要除以 n。
-  // mod - (mod - 1) / n 就是 n 的逆元。
-  Twiddle g = inv ? mod - (mod - 1) / n : 1;
-  for (u32& x : f) x = g * x, x = min(x, x - (u32)mod);
+  // 化到 0 至 P - 1，逆变换还要除以 n。
+  // P - (P - 1) / n 就是 n 的逆元。
+  NttRoot<P> g = inv ? P - (P - 1) / n : 1;
+  for (u32& x : f) x = g * x, x = min(x, x - (u32)P);
 }
 const auto intt = ntt<true>;
-// 返回 a 与 b 的乘积。
-Poly convolve(Poly a, Poly b)
+// 返回线性卷积的前 limit 项，不补尾零。limit 非负。
+template <int P = mod> Poly convolve(Poly a, Poly b, int limit = inf)
 {
-  if (a.empty() || b.empty()) return {};
-  int m = a.size() + b.size() - 1, n = bit_ceil((u64)m);
+  if (a.size() < b.size()) a.swap(b);
+  if (!limit || b.empty()) return {};
+  if (ssize(a) > limit) a.resize(limit);
+  if (ssize(b) > limit) b.resize(limit);
+  int m = a.size() + b.size() - 1, k = min(m, limit);
+  if (b.size() <= 16)
+  {
+    // 从高到低覆盖 a。每项最多 16 个乘积，u64 装得下。
+    a.resize(k);
+    for (int i = k - 1; i >= 0; --i)
+    {
+      u64 s = 0;
+      for (int j = 0; j <= i && j < ssize(b); ++j) s += (u64)a[i - j] * b[j];
+      a[i] = s % P;
+    }
+    return a;
+  }
+  // 变换长度必须覆盖两段前缀的完整乘积，避免高次项绕回低位。
+  int n = bit_ceil((u64)m);
   a.resize(n), b.resize(n);
-  ntt(a), ntt(b);
-  for (int i = 0; i < n; ++i) a[i] = (int)a[i] * b[i] % mod;
-  intt(a), a.resize(m);
+  ntt<false, P>(a), ntt<false, P>(b);
+  for (int i = 0; i < n; ++i) a[i] = (int)a[i] * b[i] % P;
+  ntt<true, P>(a), a.resize(k);
   return a;
 }
 #endif
@@ -177,15 +206,23 @@ struct PointTree
         intt(b), b[0] = (b[0] + mod - 1) % mod;
         copy(b.begin(), b.end(), &M[l]);
       }
-      T.push_back(S);
+      T.push_back(move(S));
     }
   }
   // 返回 f 在每个点处的值。
   Poly eval(Poly f)
   {
+    int L = f.size();
+    // 点或系数很少时直接代入，省掉大变换。
+    if (min(n, L) <= 16)
+    {
+      Poly y(n);
+      for (int i = 0; i < n; ++i)
+        for (u32 x : views::reverse(f)) y[i] = ((int)y[i] * a[i] + x) % mod;
+      return y;
+    }
     // 求 f / M 展开后 X 的 -N 到 -1 次项，放进 f[0] 到 f[N-1]。
     // 倒着放系数，就变成普通的幂级数除法。
-    int L = f.size();
     Poly g(M.rbegin(), M.rend()), b, d;
     g.insert(g.begin(), 1), g.resize(L);
     reverse(f.begin(), f.end());
@@ -234,42 +271,56 @@ struct PointTree
 #ifndef ACM_POLY_FAST_INTERPOLATION
 #define ACM_POLY_FAST_INTERPOLATION
 // 求次数小于 n 且经过所有点 (x[i], y[i]) 的多项式，返回 n 个系数。
-// x 两两不同。
-Poly fast_interpolate(const Poly& x, const Poly& y)
+// x 两两不同。传入 x 或 move(t) 复用已有树，得到的函数可传多组 y。
+auto prepare_interpolation(PointTree t)
 {
-  PointTree t(x);
   int n = t.n, N = t.N;
   // M 是所有 (X - x[i]) 的乘积，d 先存 M 的导数，再换成它在各点的值。
   // 树里补了 N - n 个 0，所以 M 的系数往后错开了 N - n 项。
-  Poly d(n), p(N), q(n + 1, 1), b, c;
+  Poly d(n), q(n + 1, 1);
   for (int i = 1; i <= n; ++i) d[i - 1] = i * (i < n ? t.M[N - n + i] : 1) % mod;
-  d = t.eval(d);
+  d = t.eval(move(d));
   // q 是 d 的前缀积，v 是前缀积的逆元，这样只求一次逆元。
   for (int i = 0; i < n; ++i) q[i + 1] = (int)q[i] * d[i] % mod;
   for (int i = n - 1, v = qpow(q[n]); i >= 0; --i)
   {
-    // w 是 y[i] / d[i]，也就是第 i 项的倍数。l 是所在叶子的起点。
-    // e 从高位到低位，依次是叶子的乘积除以 (X - x[i]) 的各个系数。
-    int w = v * q[i] % mod * y[i] % mod, l = i / 16 * 16, e = 1;
-    for (int k = l + 15; k >= l; --k)
-    {
-      p[k] = (p[k] + w * e) % mod;
-      e = (e * x[i] + t.leaf[k]) % mod;
-    }
+    q[i] = v * q[i] % mod;
     v = v * d[i] % mod;
   }
-  // 从叶子往上合并：左边的和乘右边的乘积，加上右边的和乘左边的乘积。
-  for (int m = 16, k = 0; m < N; m *= 2, ++k)
-    for (int l = 0; l < n; l += 2 * m)
+  // q[i] 是 1 / d[i]。末项保留原总积，等于 0 说明有重合的点。
+  return [t = move(t), q = move(q)](const Poly& y)
+  {
+    int n = t.n, N = t.N;
+    if (!q[n] || ssize(y) != n) return Poly{};
+    Poly p(N), b, c;
+    for (int i = 0; i < n; ++i)
     {
-      u32* s = &t.T[k][2 * l];
-      b.assign(&p[l], &p[l] + m), b.resize(2 * m), ntt(b);
-      c.assign(&p[l + m], &p[l + m] + m), c.resize(2 * m), ntt(c);
-      for (int i = 0; i < 2 * m; ++i)
-        b[i] = ((int)b[i] * s[2 * m + i] + (int)c[i] * s[i]) % mod;
-      intt(b), copy(b.begin(), b.end(), &p[l]);
+      // w 是 y[i] / d[i]，也就是第 i 项的倍数。l 是所在叶子的起点。
+      // e 从高位到低位，依次是叶子的乘积除以 (X - x[i]) 的各个系数。
+      int w = (int)q[i] * y[i] % mod, l = i / 16 * 16, e = 1;
+      for (int k = l + 15; k >= l; --k)
+      {
+        p[k] = (p[k] + w * e) % mod;
+        e = (e * t.a[i] + t.leaf[k]) % mod;
+      }
     }
-  // 补的 0 让结果多乘了 X 的 N - n 次方，去掉前面这些项。
-  return Poly(p.end() - n, p.end());
+    // 从叶子往上合并：左边的和乘右边的乘积，加上右边的和乘左边的乘积。
+    for (int m = 16, k = 0; m < N; m *= 2, ++k)
+      for (int l = 0; l < n; l += 2 * m)
+      {
+        const u32* s = &t.T[k][2 * l];
+        b.assign(&p[l], &p[l] + m), b.resize(2 * m), ntt(b);
+        c.assign(&p[l + m], &p[l + m] + m), c.resize(2 * m), ntt(c);
+        for (int i = 0; i < 2 * m; ++i)
+          b[i] = ((int)b[i] * s[2 * m + i] + (int)c[i] * s[i]) % mod;
+        intt(b), copy(b.begin(), b.end(), &p[l]);
+      }
+    // 补的 0 让结果多乘了 X 的 N - n 次方，去掉前面这些项。
+    return Poly(p.end() - n, p.end());
+  };
+}
+Poly fast_interpolate(const Poly& x, const Poly& y)
+{
+  return prepare_interpolation(x)(y);
 }
 #endif

@@ -99,9 +99,14 @@ struct BipartiteCover
   // required_left、required_right 标记每个最大匹配都会用到的点。
   vector<char> left, right, required_left, required_right;
   BipartiteCover(int n, int m, const vector<array<int, 2>>& e)
-      : right(m + 1), required_left(n + 1), required_right(m + 1)
+      : BipartiteCover(BipartiteMatching(n, m, e), e)
   {
-    BipartiteMatching f(n, m, e);
+  }
+  // 已有同一张图的最大匹配时，不用再求一遍。
+  BipartiteCover(const BipartiteMatching& f, const vector<array<int, 2>>& e)
+      : right(f.right.size()), required_left(f.left.size()),
+        required_right(f.right.size())
+  {
     size = f.size;
     vector<int> next;
     // 处理一侧。side 是本侧在边里的下标，mate 是本侧各点的搭档，
@@ -131,7 +136,7 @@ struct BipartiteCover
     mark(1, f.right, f.left, required_right);
     // 每对搭档选一个：左点必须用就选左点，否则选右点。
     left = required_left;
-    for (int v = 1; v <= m; ++v) right[v] = f.right[v] && !left[f.right[v]];
+    for (int v = 1; v < ssize(right); ++v) right[v] = f.right[v] && !left[f.right[v]];
   }
 };
 

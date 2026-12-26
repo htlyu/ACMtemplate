@@ -28,6 +28,8 @@ inline void knapsack_unbounded(vector<int>& dp, int v, int w)
 // 多重背包：体积 v、价值 w 的物品最多取 count 件，用单调队列优化。
 inline void knapsack_bounded(vector<int>& dp, int v, int w, int count)
 {
+  if (!count) return;
+  if (count == 1) return knapsack_01(dp, v, w);
   int n = ssize(dp);
   // 件数上限不低于背包能装下的件数，等于不限次数。
   if (count >= (n - 1) / v) return knapsack_unbounded(dp, v, w);

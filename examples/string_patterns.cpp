@@ -3,15 +3,17 @@
 using namespace std;
 
 #define int long long
+using i128 = __int128_t;
 
 // AC 自动机：一次扫描文本，统计许多模式串的出现次数。
-struct AhoCorasick
+// 字母编码位于 [Base,Base+Sigma)，如 BasicAho<2,'0'> 匹配二进制串。
+template <int Sigma, int Base> struct BasicAho
 {
   struct Node
   {
     // go[x] 是读入第 x 个字母后到达的状态，0 是根。
     // 这张表很大，用 32 位整数省内存。
-    int32_t go[26]{};
+    int32_t go[Sigma]{};
     // 走到此状态时，所有刚好在此结束的模式串的权值和。
     int score = 0;
   };
@@ -22,9 +24,12 @@ struct AhoCorasick
   vector<int32_t> fail, order;
   vector<int> ends;
 
+  static int id(char c) { return (unsigned char)c - Base; }
+  int step(int u, char c) const { return tr[u].go[id(c)]; }
+
   // 只收录下标不小于 first 的词，平时用默认值 0 即可。
-  explicit AhoCorasick(const vector<string>& words, const vector<int>& weight = {},
-                       int first = 0)
+  explicit BasicAho(const vector<string>& words, const vector<int>& weight = {},
+                    int first = 0)
   {
     // 状态数最多是总长加一，先留好空间，省掉扩容时的双倍内存。
     // 重复的词很多时总长会偏大，所以最多先留 2·10⁶ 个。
@@ -37,7 +42,7 @@ struct AhoCorasick
       int u = 0;
       for (char c : words[i])
       {
-        int x = c - 'a';
+        int x = id(c);
         if (!tr[u].go[x])
         {
           tr[u].go[x] = tr.size();
@@ -51,7 +56,7 @@ struct AhoCorasick
     }
     build();
   }
-  // 第二步：按 BFS 序求 fail，并补上树上没有的转移。
+  // 仅构造时调用一次。按 BFS 序求 fail，补全转移后不能再当字典树。
   void build()
   {
     fail.resize(tr.size());
@@ -64,7 +69,7 @@ struct AhoCorasick
       auto &a = tr[u], &b = tr[fail[u]];
       // 换题改这里：a 从更短的后缀 b 那里继承什么。
       if (u) a.score += b.score;
-      for (int x = 0; x < 26; ++x)
+      for (int x = 0; x < Sigma; ++x)
       {
         // f 是 b 走 x 后到的状态。根的孩子的 fail 是根。
         int v = a.go[x], f = u ? b.go[x] : 0;
@@ -86,7 +91,7 @@ struct AhoCorasick
     cnt[0] = 1;
     for (char c : s)
     {
-      u = tr[u].go[c - 'a'];
+      u = step(u, c);
       ++cnt[u];
     }
     // 走到 u 时，它的后缀 fail[u] 也出现了。从深到浅往上加。
@@ -95,17 +100,21 @@ struct AhoCorasick
     return ans;
   }
   // 返回所有出现的权值之和。
-  int total(string_view s) const
+  i128 wide_total(string_view s) const
   {
-    int u = 0, ans = tr[0].score;
+    int u = 0;
+    i128 ans = tr[0].score;
     for (char c : s)
     {
-      u = tr[u].go[c - 'a'];
+      u = step(u, c);
       ans += tr[u].score;
     }
     return ans;
   }
+  int total(string_view s) const { return wide_total(s); }
 };
+
+using AhoCorasick = BasicAho<26, 'a'>;
 
 // 主程序
 signed main()

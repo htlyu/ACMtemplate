@@ -2,7 +2,8 @@
 #define ACM_DATA_STRUCTURE_SEQUENCE_TREAP_FAST
 // 用随机平衡的二叉树存序列，中序遍历（左、根、右）就是序列顺序。
 // K 是求和时位置权重的最高次数，区间加和翻转只有 K=0 能用。
-template <int K = 0> struct SequenceTreap
+// Sum 为加权和的返回类型，默认 int，需要大整数时指定 i128。
+template <int K = 0, class Sum = int> struct SequenceTreap
 {
   // 每个节点存序列里的一项，节点编号按创建先后从 1 开始，0 是空节点。
   struct Node
@@ -263,6 +264,6 @@ template <int K = 0> struct SequenceTreap
   int maximum(int l, int r) { return walk<'M'>(l, r); }
   int at(int i) { return maximum(i, i); }
   // 区间内第 1、2、3 项依次乘 1ᵏ、2ᵏ、3ᵏ，再求和。
-  int weighted_sum(int l, int r, int k = 0) { return walk<'S'>(l, r, k); }
+  Sum weighted_sum(int l, int r, int k = 0) { return walk<'S'>(l, r, k); }
 };
 #endif

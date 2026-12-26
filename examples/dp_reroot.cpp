@@ -3,14 +3,18 @@
 using namespace std;
 
 #define int long long
+using i128 = __int128_t;
 
 // 对每个点 u，求各点到 u 的距离乘点权之和。
-inline vector<int> reroot_distances(const vector<vector<int>>& g,
-                                    const vector<int>& w = {})
+// 邻接项是点号时边长为 1，带权时用含 to、weight 的边。
+template <class Edge = int>
+vector<int> reroot_distances(const vector<vector<Edge>>& g, const vector<int>& w = {})
 {
   int n = ssize(g) - 1;
-  vector<int> ans(n + 1);
-  if (!n) return ans;
+  if (!n) return {0};
+  constexpr bool plain = is_integral_v<Edge>;
+  vector<int> len(plain ? 0 : n + 1);
+  auto cost = [&](int u) { return plain ? 1LL : len[u]; };
   // fa 存父亲，order 按从根到叶的顺序存点，根是 1。
   // 用 32 位存点号，省内存也更快。
   vector<int32_t> fa(n + 1), order;
@@ -19,27 +23,34 @@ inline vector<int> reroot_distances(const vector<vector<int>>& g,
   for (int i = 0; i < ssize(order); i++)
   {
     int u = order[i];
-    for (int v : g[u])
-      if (v != fa[u])
-      {
-        fa[v] = u;
-        order.push_back(v);
-      }
+    for (auto e : g[u])
+    {
+      int v;
+      if constexpr (plain) v = e;
+      else v = e.to;
+      if (v == fa[u]) continue;
+      if constexpr (!plain) len[v] = e.weight;
+      fa[v] = u;
+      order.push_back(v);
+    }
   }
-  // siz[u]：u 子树的权值和，先放自己的权值，再从叶往根累加。
-  vector<int> siz = w.empty() ? vector<int>(n + 1, 1) : w;
+  // ans 先存子树权和，再从根向下改写成答案。
+  vector<int> ans = w.empty() ? vector<int>(n + 1, 1) : w;
+  ans[0] = 0;
+  i128 root = 0;
   for (int i = n - 1; i; i--)
   {
     int u = order[i];
-    siz[fa[u]] += siz[u];
-    // 换题改这里：u 子树的点去根都要经过 u 上方的边，边长是 1。
-    ans[1] += siz[u];
+    // 先宽加，C++20 缩回 64 位时保留同余值。读子树总和时它必须已能表示。
+    ans[fa[u]] += i128(ans[u]);
+    root += i128(ans[u]) * cost(u);
   }
+  int total = exchange(ans[1], root);
   for (int i = 1; i < n; i++)
   {
     int u = order[i];
-    // 换题改这里：中心从父亲移到 u，子树里的点近 1，其余的点远 1。
-    ans[u] = ans[fa[u]] - siz[u] + (siz[1] - siz[u]);
+    // 经过父边，子树内距离减边长，子树外反过来。
+    ans[u] = ans[fa[u]] + (total - i128(2) * ans[u]) * cost(u);
   }
   return ans;
 }

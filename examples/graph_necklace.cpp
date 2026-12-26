@@ -12,11 +12,12 @@ struct EulerPath
   vector<int> vertices, edges;
 };
 inline optional<EulerPath> euler_path(int n, const vector<array<int, 2>>& edges,
-                                      bool directed = false, bool circuit = false)
+                                      bool directed = false, bool circuit = false,
+                                      int start = 0)
 {
   int m = ssize(edges);
-  // 没有边：只经过点 1。连点也没有时，两个表都是空的。
-  if (!m) return EulerPath{vector<int>(n > 0, 1), {}};
+  // start 为 0 时自动选点。空边集只经过起点，没点时两个表都空。
+  if (!m) return EulerPath{vector<int>(n > 0, start ? start : 1), {}};
   // 第 i 条边正着走是弧 2*i，反着走是弧 2*i+1。
   // next 是同一起点的下一条弧。用 32 位存，省内存也更快。
   struct Arc
@@ -51,8 +52,13 @@ inline optional<EulerPath> euler_path(int n, const vector<array<int, 2>>& edges,
     ++odd;
     if (!directed || deg[u] == 1) s = u;
   }
-  // 换题改这里：题目指定起点时，在下一行之后检查并改 s。
   if (odd > (circuit ? 0 : 2)) return nullopt;
+  // 开路的起点必须出度多 1（有向）或度数为奇数（无向）。
+  if (start)
+  {
+    if (odd && (directed ? deg[start] != 1 : deg[start] % 2 == 0)) return nullopt;
+    s = start;
+  }
   // stk 存一路走来的弧。弧 0 是假的，当作走进起点的那条。
   arc[0].to = s;
   vector<int32_t> stk{0};

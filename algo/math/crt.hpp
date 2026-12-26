@@ -30,6 +30,8 @@ inline optional<Congruence> crt(const vector<pair<int, int>>& equations)
   int x = 0, m = 1;
   for (auto [n, a] : equations)
   {
+    // x 非负。只有 a-x 可能越过下界时，才先给 a 换一个同余代表。
+    if (a < LLONG_MIN + x) a = a % n + n;
     // 设答案是 x + m * k，要让它除以 n 余 a。
     // a - x 不是最大公因数 g 的倍数就无解。
     auto [g, u, v] = exgcd(m, n);

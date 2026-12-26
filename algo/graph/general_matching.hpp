@@ -19,6 +19,8 @@ struct GeneralMatching
       // 先贪心：两端都空着就直接配上。
       if (u != v && !mate[u] && !mate[v]) mate[u] = v, mate[v] = u, ++size;
     }
+    // 贪心就配满时，任何最大匹配都要用到所有点。
+    if (2 * size == n) return;
     // u 的邻居连续放在 to[start[u]] 到 to[start[u+1]-1]。
     partial_sum(start.begin(), start.end(), start.begin());
     // 搜索时把点分两种：白点能让出自己的搭档，黑点暂时不能。

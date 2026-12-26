@@ -91,8 +91,11 @@ const auto angle_less = [](auto a, auto b)
   auto lower = [](auto p) { return p.y < 0 || (p.y == 0 && p.x < 0); };
   if (lower(a) != lower(b)) return lower(b);
   // 同在半边时夹角小于 180 度，叉积为正就是 a 的角度小。
-  // 直接比较两个乘积，不相减，小数误差才不会让 sort 出错。
-  return a.x * b.y > a.y * b.x;
+  // 浮点乘积舍入后相等时，用融合乘加取回各自的舍入残差。
+  auto x = a.x * b.y, y = a.y * b.x;
+  if constexpr (is_floating_point_v<decltype(x)>)
+    if (x == y) return fma(a.x, b.y, -x) > fma(a.y, b.x, -y);
+  return x > y;
 };
 #endif
 
@@ -144,12 +147,13 @@ struct Line3
     return at(dot3(cross3(l.a - a, l.b - l.a), n) / dot3(n, n));
   }
   // 两条直线的距离，平行也可以。
-  double dist(Line3 l) const
+  double dist(Line3 l, double eps = 1e-14) const
   {
-    // 除以两个长度，得到夹角的正弦值，这样才能和固定的小误差比。
-    Point3<double> u = b - a, v = l.b - l.a;
-    bool parallel = !sgn(cross3(u, v).len() / u.len() / v.len());
-    return parallel ? dist(l.a) : l.dist(closest(l));
+    // 夹角正弦不超过 eps 时按平行处理，否则取公垂线上的投影长度。
+    auto u = b - a, v = l.b - l.a, w = cross3(u, v);
+    double d = w.len();
+    if (d <= eps * u.len() * v.len()) return dist(l.a);
+    return abs(dot3(w, l.a - a)) / d;
   }
 };
 
@@ -173,8 +177,10 @@ struct Plane3
   Line3 meet(Plane3 b) const
   {
     // 交线同时垂直于两个法向量。在本平面内垂直于它走，会碰到平面 b。
-    Point3<double> u = cross3(n, b.n), q = b.meet(Line3{o, o + cross3(n, u)});
-    return {q, q + u};
+    // 用方向直接解参数。极短的方向若先加到 o 上，可能被舍入吃掉。
+    auto u = cross3(n, b.n), v = cross3(n, u);
+    auto q = o + v * (dot3(b.n, b.o - o) / dot3(b.n, v));
+    return {q, q + u / u.len()};
   }
 };
 

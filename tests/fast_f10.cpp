@@ -120,13 +120,9 @@ void test()
              record_case(v, s);
              CHECK(x.contains(v) == y.contains(v) && x.reduce(v) == y.reduce(v));
              CHECK(x.max_xor() == y.max_xor() && x.max_xor(s) == y.max_xor(s));
-             // 约定数小于 2 的 63 次方时才能问第 k 小。
-             if (b < 63)
-             {
-               int k = rnd(rng, 1, (1LL << x.rank) + 2);
-               CHECK(x.min_xor() == y.min_xor());
-               CHECK(x.kth(k) == y.kth(k) && x.kth(k, true) == y.kth(k, true));
-             }
+             int k = rnd(rng, 1, x.rank < 63 ? (1LL << x.rank) + 2 : LLONG_MAX);
+             CHECK(x.min_xor() == y.min_xor());
+             CHECK(x.kth(k) == y.kth(k) && x.kth(k, true) == y.kth(k, true));
              CHECK(x.insert(v) == y.insert(v));
              CHECK(x.rank == y.rank && x.dependent == y.dependent);
            }

@@ -25,7 +25,8 @@ struct IntervalDp
         // 最优的 k 夹在两个短一格的区间的最优 k 之间。
         // 不满足四边形不等式时，改成 from = l，to = r - 1。
         int from = cut(l, r - 1), to = min(cut(l + 1, r), r - 1);
-        int best = inf, id = 0;
+        // 首个候选也可能大于全库的 inf。并列时保留最左切点。
+        int best = LLONG_MAX, id = from;
         for (int k = from; k <= to; ++k)
         {
           // 换题改这里：在 k 处分成两半的花费。

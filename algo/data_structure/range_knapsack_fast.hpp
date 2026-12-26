@@ -64,7 +64,7 @@ inline vector<int> range_knapsack(const vector<pair<int, int>>& items,
         for (int i = d > 0 ? hi : lo, most = 0; i != m; i -= d)
         {
           vol[i] = d > 0 ? V[i] - V[m] : V[m - 1] - V[i - 1];
-          keep[i] = min(need[i], vol[i] + 1);
+          keep[i] = min(need[i] - 1, vol[i]) + 1;
           total[d > 0] += keep[i];
           need[i] = most = max(most, need[i]);
         }
@@ -118,6 +118,6 @@ inline vector<int> range_knapsack(const vector<pair<int, int>>& items,
     }
     return std::move(ans);
   };
-  return free + cap * high <= UINT32_MAX ? solve(uint32_t{}) : solve(0LL);
+  return free + (i128)cap * high <= UINT32_MAX ? solve(uint32_t{}) : solve(0LL);
 }
 #endif

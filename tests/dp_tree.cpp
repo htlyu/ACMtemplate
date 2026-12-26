@@ -170,6 +170,21 @@ void test()
              CHECK(tree.best() == brute_independent(g, w));
            }
          });
+  {
+    // 三条长链。先加远处的正权再加近处的负权，根的中间和会超过 64 位。
+    int len = 140000, n = 3 * len + 1;
+    vector<vector<int>> g(n + 1);
+    vector<int> w(n + 1);
+    for (int u = 2; u <= n; ++u)
+    {
+      int d = (u - 2) % len + 1, p = d == 1 ? 1 : u - 1;
+      g[u].push_back(p);
+      g[p].push_back(u);
+      w[u] = d <= 84000 ? -1000000000 : 1000000000;
+    }
+    auto f = reroot_distances(g, w);
+    CHECK(f[1] == 8231958000000000000LL && f[n] == -9016014000000000000LL);
+  }
   const int n = 100000;
   vector<vector<int>> chain(n + 1);
   vector<int> weight(n + 1, 1);

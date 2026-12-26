@@ -5,8 +5,13 @@
 struct SlopeTrick
 {
   // L 是最低段左边的拐点，堆顶最大。R 是右边的拐点，堆顶最小。
-  priority_queue<int> L;
-  priority_queue<int, vector<int>, greater<>> R;
+  // 暴露只读堆数组，求和不要求按大小弹出。
+  template <class C> struct Heap : priority_queue<int, vector<int>, C>
+  {
+    const auto& data() const { return this->c; }
+  };
+  Heap<less<>> L;
+  Heap<greater<>> R;
   // low 是 f 的最小值。真实拐点 = 堆里的数 + 整堆的偏移 dl 或 dr。
   int low = 0, dl = 0, dr = 0;
 
@@ -45,13 +50,22 @@ struct SlopeTrick
     return {L.empty() ? -inf : L.top() + dl, R.empty() ? inf : R.top() + dr};
   }
   // 求 f(x)：从最低段走到 x，路过的每个拐点贡献它到 x 的距离。
-  // 边弹边看，所以复制一份堆，原来的不变。
   int at(int x) const
   {
     int s = low;
-    for (auto q = L; !q.empty() && q.top() + dl > x; q.pop()) s += q.top() + dl - x;
-    for (auto q = R; !q.empty() && q.top() + dr < x; q.pop()) s += x - q.top() - dr;
+    if (!L.empty() && x < L.top() + dl)
+      for (int p : L.data()) s += max(0LL, p + dl - x);
+    else if (!R.empty() && x > R.top() + dr)
+      for (int p : R.data()) s += max(0LL, x - (p + dr));
     return s;
+  }
+  // f += g。g 不变，合并时尽量把拐点少的函数作为参数。
+  void add(const SlopeTrick& g)
+  {
+    if (this == &g) return add(SlopeTrick(g));
+    low += g.low;
+    for (int p : g.L.data()) add_left(p + g.dl);
+    for (int p : g.R.data()) add_right(p + g.dr);
   }
 };
 // 把 a[1..n] 改成不降序列，每个数加 1 或减 1 花 1。
@@ -71,6 +85,6 @@ inline pair<int, vector<int>> make_nondecreasing(const vector<int>& a)
   }
   // 倒着定方案：不能超过后一个数，超过就压到和它一样。
   for (int i = n - 1; i >= 1; --i) b[i] = min(b[i], b[i + 1]);
-  return {cost, b};
+  return {cost, move(b)};
 }
 #endif

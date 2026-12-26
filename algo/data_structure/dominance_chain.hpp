@@ -30,7 +30,8 @@ inline optional<int> dominance_chain(vector<array<int, 5>> p)
   // 换题改这里：add 和 ask 决定怎么合并多个前驱。
   auto add = [&](int t, int v)
   {
-    for (; t <= n; t += t & -t) bit[t] = max(bit[t], v);
+    // 祖先覆盖这格，一定不比这格小。
+    for (; t <= n && bit[t] < v; t += t & -t) bit[t] = v;
   };
   auto ask = [&](int t)
   {
@@ -40,7 +41,8 @@ inline optional<int> dominance_chain(vector<array<int, 5>> p)
   };
   auto clear = [&](int t)
   {
-    for (; t <= n; t += t & -t) bit[t] = 0;
+    // 所有更新结束后才清空。碰到清过的格子，其上方也已清过。
+    for (; t <= n && bit[t]; t += t & -t) bit[t] = 0;
   };
   // 第二层分治。q 的 [l, r) 进来时按 y 排好，出去时按 z 排好。
   // 只用 id < mid 的点去更新 id >= mid 的点，所以 x 不用再管。
@@ -54,10 +56,11 @@ inline optional<int> dominance_chain(vector<array<int, 5>> p)
     // z 不超过 q[j] 的点先进树状数组，再查 t 不超过它的最大 dp。
     for (int j = m; j < r; j++)
     {
+      int u = q[j].id;
+      if (u < mid) continue;
       for (; i < m && q[i].z <= q[j].z; i++)
         if (q[i].id < mid) add(q[i].t, dp[q[i].id]);
-      int u = q[j].id;
-      if (u >= mid) dp[u] = max(dp[u], ask(q[j].t));
+      dp[u] = max(dp[u], ask(q[j].t));
     }
     // 只清掉刚才写过的格子，不必重置整个数组。
     while (i-- > l)

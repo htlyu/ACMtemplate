@@ -42,8 +42,17 @@ template <class Info, class Tag> struct LazySegmentTree
     }
   }
 
+  // 单点改成新信息。先下传旧标记，再覆盖叶子，最后更新祖先。
+  void set(int i, const Info& x)
+  {
+    int p = size + i;
+    for (int j = h; j; --j) push(p >> j);
+    t[p] = x;
+    while (p /= 2) pull(p);
+  }
   void update(int l, int r, const Tag& x)
   {
+    if (l > r) return;
     prepare(l, r);
     // 两端一起往上爬，夹在中间的兄弟节点整段修改。
     // a ^ b ^ 1 为 0 说明两端已是同一个父亲的左右孩子，可以停了。
@@ -61,9 +70,10 @@ template <class Info, class Tag> struct LazySegmentTree
   }
   Info query(int l, int r)
   {
+    if (l > r) return Info();
     prepare(l, r);
     // 左右分开累计，保证总是按从左到右的次序合并。
-    Info a, b;
+    Info a{}, b{};
     for (; l ^ r ^ 1; l /= 2, r /= 2)
     {
       if (l % 2 == 0) a = a + t[l + 1];
@@ -79,7 +89,7 @@ template <class Info, class Tag> struct LazySegmentTree
     l += size;
     for (int i = h; i; --i) push(l >> i);
     // s 是已经收下的部分，l 是接着要试的节点。
-    Info s;
+    Info s{};
     while (true)
     {
       // 左孩子换成父亲，起点不变，一次能试更长的一段。
@@ -107,7 +117,7 @@ template <class Info, class Tag> struct LazySegmentTree
   {
     r += size;
     for (int i = h; i; --i) push(r >> i);
-    Info s;
+    Info s{};
     while (true)
     {
       while (r % 2) r /= 2;

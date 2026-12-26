@@ -108,6 +108,12 @@ Table degenerate_table(int size, int seed)
 
 void test()
 {
+  // 多一条 x ≤ 1e9 的宽松限制，不能改变前两条限制的交集。
+  CHECK(close_to(simplex({{0, 1}, {999, 1000}, {1, 1}, {1e9, 1}}).first, 0.999));
+  CHECK(simplex({{0, 1}, {-1001, -1000}, {1, 1}, {1e9, 1}}).first == -inf);
+  CHECK(simplex({{0, 1}, {-1, -500}, {1, 501}, {1e9, 1}}).first == -inf);
+  // x 至多 1e9，但又必须比 1e9 至少大 0.01。
+  CHECK(simplex({{0, 0, 1}, {1e9, 1, 0}, {-1e9, -1, 1}, {-1, 0, -100}}).first == -inf);
   // 没有不等式。
   CHECK(simplex({{0, -1, 0}}).first == 0);
   CHECK(simplex({{0, 1}}).first == inf);

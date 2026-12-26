@@ -31,7 +31,7 @@ struct RadixHeap
     d[v] = x;
     // 把 x 和 last 写成十六进制，j 是最高的不同位（个位为 0），
     // digit 是 x 在这一位的数字。x 更大，所以 digit 不会是 0。
-    int j = (bit_width((u64)(last ^ x)) - 1) / 4;
+    int j = ((int)bit_width((u64)(last ^ x)) - 1) / 4;
     int digit = x >> (4 * j) & 15;
     b[x == last ? 0 : 15 * j + digit].push_back(v);
   }
@@ -52,7 +52,7 @@ struct RadixHeap
       while (i < 241 && b[i].empty()) ++i;
       if (i == 241) return last = 0;
       // 倒着扫，每个点只留最后放入的一份，旧的改成 0。同时求最小值。
-      last = inf;
+      last = LLONG_MAX;
       for (auto& v : b[i] | views::reverse)
       {
         if (in[v]) last = min(last, d[v]);

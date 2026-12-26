@@ -27,6 +27,6 @@ inline auto mo_order(int n, int m, auto key, bool roll = false)
       head[k] = i;
     }
   }
-  return tuple{b, head, next};
+  return tuple{b, move(head), move(next)};
 }
 #endif

@@ -79,6 +79,7 @@ inline vector<int> k_shortest_paths(int n, const vector<array<int, 3>>& edges, i
   auto p = dijkstra(g, t);
   auto& d = p.dist;
   if (d[s] == inf) return {};
+  if (k == 1) return {d[s]};
 
   // 左偏树的点。val 是走这条边比走最短路多花的长度，to 是边的终点。
   // dis 是一直往右走能经过几个点。编号用 32 位存，省内存也更快。

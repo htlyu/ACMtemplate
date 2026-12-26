@@ -57,6 +57,8 @@ void check_top(const vector<pair<int, int>>& a)
 
 void test()
 {
+  CHECK(fast::min_partition_cost({0, -1, inf, inf}) == inf);
+  CHECK(fast::min_partition_cost({0, inf, -1, inf, 0, inf, inf, inf}) == inf);
   // 空树、空输入。
   vector<vector<int>> empty(1);
   CHECK(fast::DynamicIndependentSet(empty, {0}).best() == 0);

@@ -4,9 +4,9 @@
 // 还能算出每个点当根时，子树共有几种形状。
 struct TreeHash
 {
-  // 以 1 为根时的父亲，以及从 1 开始的 BFS 顺序。
+  // 以 r 为根时的父亲，以及从 r 开始的 BFS 顺序。
   vector<int> parent, order;
-  // sub[u] 是以 1 为根时 u 子树的哈希，all[u] 是以 u 为根的整树哈希。
+  // sub[u] 是以 r 为根时 u 子树的哈希，all[u] 是以 u 为根的整树哈希。
   vector<u64> sub, all;
   // 把数打乱。seed 取自时间，防止别人针对性地造碰撞。
   static u64 mix(u64 x)
@@ -17,12 +17,17 @@ struct TreeHash
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
     return x ^ (x >> 31);
   }
-  explicit TreeHash(const vector<vector<int>>& g)
+  // color 可省略，传入时与 g 同为一基。
+  explicit TreeHash(const vector<vector<int>>& g, int r = 1,
+                    const vector<int>& color = {})
       : parent(g.size()), sub(g.size(), 1), all(g.size())
   {
     if (g.size() <= 1) return;
+    // 颜色可能取自另一棵树的哈希，旋转后再加，避免和孩子贡献直接互换。
+    if (!color.empty())
+      for (int i = 1; i < ssize(g); ++i) sub[i] = rotl(mix(color[i]), 31);
     order.reserve(g.size() - 1);
-    order.push_back(1);
+    order.push_back(r);
     for (int i = 0; i < ssize(order); ++i)
     {
       int u = order[i];
@@ -69,14 +74,14 @@ struct TreeHash
       a[u] = 0;
       // 形状重复：根落在小侧里时，答案多 1。
       // 小侧是 u 子树就给它加 1，否则全树加 1、u 子树减 1。
-      // a[1] 不修正是 n：整棵树算一种，每条边算一种。重复要减 1，
+      // 根处不修正是 n：整棵树算一种，每条边算一种。重复要减 1，
       // 但小侧在 p 这边时，刚好和全树加 1 抵消，不用改。
       // p 侧的不用进表：同形的都在 u 子树里，倒序时已处理完。
       if (v)
       {
         a[v] = 1;
         a[u] = up ? -1 : 1;
-        a[1] -= !up;
+        a[order[0]] -= !up;
       }
       else if (!up) v = u;
     }

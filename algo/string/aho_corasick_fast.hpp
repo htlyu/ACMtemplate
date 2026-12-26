@@ -1,13 +1,14 @@
 #ifndef ACM_STRING_AHO_CORASICK_FAST
 #define ACM_STRING_AHO_CORASICK_FAST
 // AC 自动机：一次扫描文本，统计许多模式串的出现次数。
-struct AhoCorasick
+// 字母编码位于 [Base,Base+Sigma)，如 BasicAho<2,'0'> 匹配二进制串。
+template <int Sigma, int Base> struct BasicAho
 {
   struct Node
   {
     // go[x] 是读入第 x 个字母后到达的状态，0 是根。
     // 这张表很大，用 32 位存，省内存也更快。
-    array<int32_t, 26> go{};
+    array<int32_t, Sigma> go{};
     // 走到此状态时，所有刚好在此结束的模式串的权值和。
     int score = 0;
   };
@@ -17,9 +18,12 @@ struct AhoCorasick
   // 状态编号都用 32 位存，省内存也更快。
   vector<int32_t> fail{0}, ends;
 
+  static int id(char c) { return (unsigned char)c - Base; }
+  int step(int u, char c) const { return tr[u].go[id(c)]; }
+
   // 只收录下标不小于 first 的词，平时用默认值 0 即可。
-  explicit AhoCorasick(const vector<string>& words, const vector<int>& weight = {},
-                       int first = 0)
+  explicit BasicAho(const vector<string>& words, const vector<int>& weight = {},
+                    int first = 0)
       : ends(words.size() - first)
   {
     // active 是还没走完的词。d 是当前层，即已读入的字母数。
@@ -45,7 +49,7 @@ struct AhoCorasick
         }
         // 编号小于 tr.size() 的转移是抄来的，说明真孩子还没建。
         // 抄来的旧值正好是新孩子的 fail。
-        auto& v = tr[u].go[words[i][d] - 'a'];
+        auto& v = tr[u].go[id(words[i][d])];
         if (v < ssize(tr))
         {
           cap += words[i].size() - d;
@@ -69,7 +73,7 @@ struct AhoCorasick
     cnt[0] = 1;
     for (char c : s)
     {
-      u = tr[u].go[c - 'a'];
+      u = step(u, c);
       ++cnt[u];
     }
     // 走到 i 时，它的后缀 fail[i] 也出现了。
@@ -79,15 +83,19 @@ struct AhoCorasick
     return ans;
   }
   // 返回所有出现的权值之和。
-  int total(string_view s) const
+  i128 wide_total(string_view s) const
   {
-    int u = 0, ans = tr[0].score;
+    int u = 0;
+    i128 ans = tr[0].score;
     for (char c : s)
     {
-      u = tr[u].go[c - 'a'];
+      u = step(u, c);
       ans += tr[u].score;
     }
     return ans;
   }
+  int total(string_view s) const { return wide_total(s); }
 };
+
+using AhoCorasick = BasicAho<26, 'a'>;
 #endif

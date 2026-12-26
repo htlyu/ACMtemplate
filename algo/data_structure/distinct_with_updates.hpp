@@ -81,6 +81,6 @@ inline vector<int> distinct_with_updates(vector<int> a, vector<array<int, 3>> op
   // 换题改这里：加入、删除一个值时，统计量怎么变。
   auto add = [&](int x) { sum += cnt[x]++ == 0; };
   auto del = [&](int x) { sum -= --cnt[x] == 0; };
-  return mo_updates(a, ops, add, del, [&] { return sum; });
+  return mo_updates(move(a), ops, add, del, [&] { return sum; });
 }
 #endif

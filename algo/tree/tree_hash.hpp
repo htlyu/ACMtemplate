@@ -4,9 +4,9 @@
 // 还能算出每个点当根时，子树共有几种形状。
 struct TreeHash
 {
-  // 以 1 为根时的父亲，以及从 1 开始的 DFS 顺序。
+  // 以 r 为根时的父亲，以及从 r 开始的 DFS 顺序。
   vector<int> parent, order;
-  // sub[u] 是以 1 为根时 u 子树的哈希，all[u] 是以 u 为根的整树哈希。
+  // sub[u] 是以 r 为根时 u 子树的哈希，all[u] 是以 u 为根的整树哈希。
   // up[u] 是去掉 u 子树后，以 u 的父亲为根，剩下那部分的哈希。
   vector<u64> sub, up, all;
   // 把数打乱。seed 取自时间，防止别人针对性地造碰撞。
@@ -18,14 +18,18 @@ struct TreeHash
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
     return x ^ (x >> 31);
   }
-  // 换题改这里：sub 的初值 1 是每个点自己的值，点有颜色就填颜色。
-  explicit TreeHash(const vector<vector<int>>& g)
+  // color 可省略，传入时与 g 同为一基。
+  explicit TreeHash(const vector<vector<int>>& g, int r = 1,
+                    const vector<int>& color = {})
       : parent(g.size()), sub(g.size(), 1), up(g.size()), all(g.size())
   {
     if (g.size() <= 1) return;
+    // 颜色可能取自另一棵树的哈希，旋转后再加，避免和孩子贡献直接互换。
+    if (!color.empty())
+      for (int i = 1; i < ssize(g); ++i) sub[i] = rotl(mix(color[i]), 31);
     // 用栈代替递归，取出点的顺序就是 DFS 顺序。
     order.reserve(g.size() - 1);
-    vector<int> stk{1};
+    vector<int> stk{r};
     while (!stk.empty())
     {
       int u = stk.back();
@@ -38,7 +42,7 @@ struct TreeHash
     int n = order.size();
     for (int i = n - 1; i; --i) sub[parent[order[i]]] += mix(sub[order[i]]);
     // 换根：父亲的整树去掉 u 这一支，剩下的当作 u 的新孩子。
-    all[1] = sub[1];
+    all[r] = sub[r];
     for (int i = 1; i < n; ++i)
     {
       int u = order[i];
@@ -57,8 +61,10 @@ struct TreeHash
     int mask = bit_ceil(4ULL * n) - 1;
     vector<pair<u64, int>> table(mask + 1);
     // 找到形状 h 的那一格，返回它的次数，可以直接修改。
+    int zero = 0;
     auto count = [&](u64 h) -> int&
     {
+      if (!h) return zero;
       // 位置被别的形状占了，就往后挪一格。
       int j = h & mask;
       while (table[j].first && table[j].first != h) j = (j + 1) & mask;
@@ -81,9 +87,9 @@ struct TreeHash
       if (times == 0) --kinds;
     };
     for (int i = 1; i < n; ++i) add(sub[order[i]]);
-    ans[1] = kinds;
+    ans[order[0]] = kinds;
     // root 是当前的根。根跨过一条边，只有这条边下面的子树会变。
-    int root = 1;
+    int root = order[0];
     for (int i = 1; i < n; ++i)
     {
       int u = order[i];

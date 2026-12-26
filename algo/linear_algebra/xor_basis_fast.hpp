@@ -37,16 +37,19 @@ struct XorBasis
   // 全部取反后，求最大就变成求最小。
   u64 max_xor(u64 seed = 0) const { return ~reduce(~seed); }
   optional<u64> min_xor() const { return kth(1); }
-  optional<u64> kth(int k, bool allow_empty = false) const
+  optional<u64> kth(u128 index, bool allow_empty = false) const
   {
-    // 能取到 0 时它排第一，减 1 后，k = 0 就对应 0。
-    k -= allow_empty || dependent;
-    if (k >> rank) return nullopt;
+    // 能取到 0 时它排第一，减 1 后，编号 0 就对应 0。
+    if (!index) return nullopt;
+    index -= allow_empty || dependent;
+    if (index >> rank) return nullopt;
+    // 满秩且允许 0 时有 2^64 种，扣掉 0 后的编号才一定放得进 u64。
+    u64 k = index;
     // k 的二进制第 i 位是 1，就选 row[i]。
     // countr_zero 找最低位的 1，k &= k - 1 把它去掉。
     // 只看是 1 的位，比逐位判断快几倍。
     u64 x = 0;
-    for (; k; k &= k - 1) x ^= row[countr_zero(u64(k))];
+    for (; k; k &= k - 1) x ^= row[countr_zero(k)];
     return x;
   }
 };

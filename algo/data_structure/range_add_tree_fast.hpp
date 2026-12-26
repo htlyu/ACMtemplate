@@ -7,7 +7,9 @@ struct RangeAddTree
   // g[0]、g[1] 是本段最大值比左、右半段最大值多多少。
   struct Node
   {
-    int loss, g[2];
+    // 和与最大值乘长度可各自合法，差却超出带符号范围。
+    u64 loss;
+    int g[2];
   };
   int n;
   // 整个数组的最大值。往下走时减去 g，就得到每一段的最大值。
@@ -16,7 +18,7 @@ struct RangeAddTree
   vector<Node> tr;
   explicit RangeAddTree(const vector<int>& a) : n(ssize(a) - 1), tr(a.size())
   {
-    int sum = 0;
+    u64 sum = 0;
     // 建一段并返回它的最大值，sum 顺便累加走过的数。
     auto build = [&](auto&& f, int L, int R) -> int
     {
@@ -25,9 +27,10 @@ struct RangeAddTree
         sum += a[L];
         return a[L];
       }
-      int before = sum, m = (L + R) / 2;
+      u64 before = sum;
+      int m = (L + R) / 2;
       int x = f(f, L, m), y = f(f, m + 1, R), z = max(x, y);
-      tr[m] = {z * (R - L + 1) - (sum - before), z - x, z - y};
+      tr[m] = {(u64)z * (R - L + 1) - (sum - before), z - x, z - y};
       return z;
     };
     if (n > 0) mx = build(build, 1, n);
@@ -53,7 +56,8 @@ struct RangeAddTree
       if (m < r) y = f(f, m + 1, R, y);
       int h = max(x, y);
       // 最大值从 z 变成 h，和增加了 v 乘以被改的个数。
-      u.loss += (h - z) * (R - L + 1) - v * (point ? 1 : min(r, R) - max(l, L) + 1);
+      int len = point ? 1 : min(r, R) - max(l, L) + 1;
+      u.loss += (u64)(h - z) * (R - L + 1) - (u64)v * len;
       u.g[0] = h - x, u.g[1] = h - y;
       return h;
     };
@@ -73,7 +77,8 @@ struct RangeAddTree
       {
         int m = (L + R) / 2;
         auto& u = tr[m];
-        if (l <= L && R <= r && accept(z * (R - L + 1) - u.loss, z)) return true;
+        if (l <= L && R <= r && accept((int)((u64)z * (R - L + 1) - u.loss), z))
+          return true;
         if (r <= m) R = m, z -= u.g[0];
         else
         {
@@ -90,7 +95,7 @@ struct RangeAddTree
   }
   int sum(int l, int r) const
   {
-    int s = 0;
+    u64 s = 0;
     walk(l, r, [&](int x, int) { return s += x, true; });
     return s;
   }

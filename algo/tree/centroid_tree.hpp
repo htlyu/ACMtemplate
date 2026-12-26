@@ -18,38 +18,44 @@ struct CentroidTree
   // 距离 d 记在第 d+1 个位置。开头空一格，让 l 不会是 0。
   vector<int> bit{0};
 
-  CentroidTree(const vector<vector<int>>& g, const vector<int>& a)
+  // 省略 a 时所有点权从 0 开始。
+  CentroidTree(const vector<vector<int>>& g, const vector<int>& a = {})
       : row(2 * bit_width(g.size()) + 2), at(ssize(g) * row)
   {
     int n = ssize(g) - 1;
     // fa 是本轮的父亲，siz 是子树大小，vis 标记已经删掉的重心。
-    vector<int> fa(n + 1), siz(n + 1), vis(n + 1);
-    // q 是 BFS 序，d[i] 是 q[i] 到重心的距离。
-    vector<int> q, d;
-    // 从 s 走遍它所在的块，建成一个小组，记在每个点的第 k 格。
-    // s 到重心的距离是 d0。返回这一块的重心。
-    auto build = [&](int s, int d0, int k)
+    vector<int32_t> fa(n + 1), siz(n + 1), q;
+    vector<char> vis(n + 1);
+    // 从 s 按距离分层，给每组直接建树状数组。分支组还要选下一个重心。
+    auto build = [&](int s, int d, int k) -> int
     {
       int l = ssize(bit);
+      bit.push_back(0);
+      if (d) bit.push_back(0); // 分支没有距离 0 的点。
       fa[s] = 0;
       q.assign(1, s);
-      d.assign(1, d0);
-      for (int i = 0; i < ssize(q); ++i)
+      for (int i = 0; i < ssize(q); ++d)
       {
-        int u = q[i];
-        siz[u] = 1;
-        at[u * row + k] = {(int32_t)l, (int32_t)d[i]};
-        for (int v : g[u])
-          if (v != fa[u] && !vis[v])
-          {
-            fa[v] = u;
-            q.push_back(v);
-            d.push_back(d[i] + 1);
-          }
+        int sum = bit.back(), end = ssize(q);
+        for (; i < end; ++i)
+        {
+          int u = q[i];
+          siz[u] = 1;
+          if (!a.empty()) sum += a[u];
+          at[u * row + k] = {(int32_t)l, (int32_t)d};
+          for (int v : g[u])
+            if (v != fa[u] && !vis[v])
+            {
+              fa[v] = u;
+              q.push_back(v);
+            }
+        }
+        bit.push_back(sum);
       }
-      // BFS 最后一个点最远，它的距离加一就是长度。内容先全是 0。
-      bit.push_back(d.back() + 1);
-      bit.resize(l + bit[l] + 1);
+      // 从后往前用前缀差取出每个树状数组节点覆盖的和。
+      for (int i = d; i; --i) bit[l + i] -= bit[l + (i & (i - 1))];
+      bit[l] = d;
+      if (!(k & 1)) return s;
       // 倒着累加子树大小，第一个占到一半的点就是重心。
       int i = ssize(q) - 1;
       while (siz[q[i]] * 2 < ssize(q))
@@ -68,9 +74,8 @@ struct CentroidTree
       for (int s : g[c])
         if (!vis[s]) self(self, build(s, 1, k + 1), k + 2);
     };
-    // 第一块任选点 1。小组建好后，把初始点权逐个加进去。
+    // 第一块任选点 1。
     solve(solve, 1, 0);
-    for (int i = 1; i <= n; ++i) add(i, a[i]);
   }
   // 点 u 的点权加上 x。p 依次指向 u 的每一条记录，l 为 0 就到头了。
   void add(int u, int x)

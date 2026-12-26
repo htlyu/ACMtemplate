@@ -8,7 +8,7 @@ inline vector<int> stable_matching(const vector<vector<int>>& a,
   int n = ssize(a) - 1, m = ssize(b) - 1;
   // rank[j][i] 是 i 在 j 的名单里排第几，数字越小越喜欢。
   // 单身（i = 0）和不在名单里的都记 n+1，比名单里的谁都差。
-  vector<vector<int>> rank(m + 1, vector<int>(n + 1, n + 1));
+  vector rank(m + 1, vector<int32_t>(n + 1, n + 1));
   for (int j = 1; j <= m; ++j)
     for (int k = 1; k < ssize(b[j]); ++k) rank[j][b[j][k]] = k;
   // to[j] 是 j 现在的对象，asked[i] 是 i 已经问到名单的第几位。

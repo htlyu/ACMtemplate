@@ -17,11 +17,16 @@ inline int min_partition_cost(const vector<int>& cost)
     // rest 是编号比 m 的最大编号小、又不在 m 里的元素。
     int rest = 2 * bit_floor((u64)m) - 1 - m;
     // t 已经分完，再加上 m 这一组。换题改这里：转移式和取 min 的方式。
-    for (int t = rest; t; t = (t - 1) & rest) f[m | t] = min(f[m | t], f[t] + cost[m]);
+    for (int t = rest; t; t = (t - 1) & rest)
+      if (f[t] != inf) f[m | t] = min(f[m | t], f[t] + cost[m]);
   }
   // 最后定全体里编号最大的元素：m 先分完，剩下的和它放一组。
   int ans = inf;
-  for (int m = 0; m < half; ++m) ans = min(ans, f[m] + cost[all ^ m]);
+  for (int m = 0; m < half; ++m)
+  {
+    int a = f[m], b = cost[all ^ m];
+    ans = min(ans, a == inf || b == inf ? inf : a + b);
+  }
   return ans;
 }
 #endif

@@ -53,6 +53,17 @@ int naive_circle(const vector<int>& a)
 
 void test()
 {
+  {
+    // 每堆 1.34 亿，代价为区间和的平方。分成两个等长区间时最优。
+    const int x = 134000000;
+    IntervalDp d(16,
+                 [&](int l, int r)
+                 {
+                   int sum = (r - l + 1) * x;
+                   return sum * sum;
+                 });
+    CHECK(d.cost(1, 16) == 480 * x * x && d.cut(1, 16) == 8);
+  }
   // 只有一堆，不用合并。
   CHECK(IntervalDp(1, [](int, int) { return 5; }).cost(1, 1) == 0);
   {

@@ -112,9 +112,38 @@ def render(names, graph, bodies, *, guarded=False):
     return "\n\n".join(chunks) + "\n" if chunks else ""
 
 
+def collisions(names, graph):
+    # 同名接口的两版不能混用。每个依赖保留一条最短来源链，便于定位。
+    paths = {n: [n] for n in names}
+    todo = list(paths)
+    for name in todo:
+        for dep in graph.get(name, []):
+            if dep not in paths:
+                paths[dep] = paths[name] + [dep]
+                todo.append(dep)
+    return [(paths[n], paths[n + "_fast"]) for n in paths if n + "_fast" in paths]
+
+
+def check_versions(names, graph, full=False):
+    conflicts = collisions(names, graph)
+    if not conflicts:
+        return
+    message = ["普通版和优化版重名，请统一以下依赖的版本"]
+    for a, b in conflicts:
+        message.append("  " + " → ".join(a) + "  /  " + " → ".join(b))
+    normal = list(dict.fromkeys(x.removesuffix("_fast") for x in names))
+    fast = [x + "_fast" if (ALGO / (x + "_fast.hpp")).is_file() else x for x in normal]
+    for roots in [normal] + ([fast] if fast != normal else []):
+        if not collisions(roots, graph):
+            message.append('  make paste NAME="' + " ".join(roots) + '"' + (" FULL=1" if full else ""))
+    raise ValueError("\n".join(message))
+
+
 def snippet(names, *, full=False):
     normalized = [source(n).relative_to(ALGO).with_suffix("").as_posix() for n in names]
-    code = render(normalized, parts(), body)
+    graph = parts()
+    check_versions(normalized, graph, full)
+    code = render(normalized, graph, body)
     return program(code, full=True) if full else for_template(code)
 
 
@@ -186,6 +215,7 @@ def main():
     parser.add_argument("names", nargs="*", help="例如 graph/dinic")
     parser.add_argument("--full", action="store_true", help="附加公共环境、solve 和 signed main")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--standalone", action="store_true", help="含公共环境，不附主函数")
     group.add_argument("--file", type=Path, help="输出完整例题")
     group.add_argument("--sync", action="store_true", help="同步各处内嵌的算法")
     group.add_argument("--check", action="store_true", help="核对算法和例题")
@@ -201,7 +231,10 @@ def main():
         elif args.demo:
             print(with_demo(args.demo), end="")
         elif args.names:
-            print(snippet(args.names, full=args.full), end="")
+            if args.standalone and args.full:
+                parser.error("--standalone 与 --full 不能同时使用")
+            prefix = environment() if args.standalone else ""
+            print(prefix + snippet(args.names, full=args.full), end="")
         else:
             parser.error("请提供算法名或 --file")
     except (ValueError, OSError) as exc:

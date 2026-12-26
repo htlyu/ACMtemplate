@@ -91,8 +91,11 @@ const auto angle_less = [](auto a, auto b)
   auto lower = [](auto p) { return p.y < 0 || (p.y == 0 && p.x < 0); };
   if (lower(a) != lower(b)) return lower(b);
   // 同在半边时夹角小于 180 度，叉积为正就是 a 的角度小。
-  // 直接比较两个乘积，不相减，小数误差才不会让 sort 出错。
-  return a.x * b.y > a.y * b.x;
+  // 浮点乘积舍入后相等时，用融合乘加取回各自的舍入残差。
+  auto x = a.x * b.y, y = a.y * b.x;
+  if constexpr (is_floating_point_v<decltype(x)>)
+    if (x == y) return fma(a.x, b.y, -x) > fma(a.y, b.x, -y);
+  return x > y;
 };
 #endif
 
@@ -124,7 +127,7 @@ template <class T> vector<Point<double>> half_plane(vector<HalfPlane<T>> h, int 
     // 小数方向本该朝正右、却因误差略微朝下时扶正，否则会排到最后。
     if (abs(b.y) <= eps * b.x) b.y = 0;
   }
-  // 小数误差会让比较自相矛盾，sort 可能越界，stable_sort 不会。
+  // 排序需要严格弱序。同向判定的容差留到排序之后处理。
   stable_sort(h.begin(), h.end(), [](auto& u, auto& v) { return angle_less(u.b, v.b); });
 
   // u、v 的交点在 w 的哪边：正数在里面，0 在线上，负数在外面。

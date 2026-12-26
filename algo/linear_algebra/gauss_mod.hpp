@@ -37,7 +37,8 @@ struct GaussModSolution : LinearSolution<int>
   vector<vector<int>> basis;
 };
 // 模质数的高斯消元。a 从第 1 行、第 1 列开始存，第 n+1 列是常数。
-inline GaussModSolution gauss_mod(vector<vector<int>> a, int n, int mod)
+inline GaussModSolution gauss_mod(vector<vector<int>> a, int n, int mod,
+                                  bool need_basis = true)
 {
   // limit 是 mod 的倍数，减法变负时加一次就回到非负，
   // 余数不变，于是不用每步取模。
@@ -79,8 +80,9 @@ inline GaussModSolution gauss_mod(vector<vector<int>> a, int n, int mod)
   if (!ok) return {{r, nullopt}, {}};
   // 没有行负责的未知量可以随便取，列号放进 rest，各对应一个 basis。
   GaussModSolution res{{r, vector<int>(n + 1)}, {}};
+  // 只要特解或秩时，不分配 n−r 个长 n 的向量。
   vector<int> rest;
-  for (int j = 1; j <= n; ++j)
+  for (int j = 1; need_basis && j <= n; ++j)
   {
     if (p[j]) continue;
     rest.push_back(j);
@@ -109,7 +111,7 @@ inline GaussModSolution gauss_mod(vector<vector<int>> a, int n, int mod)
     // 随便取的都取 0，第 j 个未知量就是常数。
     // 求 basis 时常数当成 0，取 1 的那个移到右边，要变号。
     (*res.x)[j] = v[n + 1];
-    for (int i = 0; i < n - r; ++i) res.basis[i][j] = (mod - v[rest[i]]) % mod;
+    for (int i = 0; i < ssize(res.basis); ++i) res.basis[i][j] = (mod - v[rest[i]]) % mod;
   }
   return res;
 }

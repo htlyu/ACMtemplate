@@ -105,6 +105,18 @@ static vector<P> make(mt19937_64& rng, int n, int lim)
 void test()
 {
   {
+    // 方向叉积为 (0,0,-1)，夹角很小，但两条直线仍然相交。
+    Line3 a{{0, 0, 0}, {100000, 1, 0}}, b{{0, 1, 0}, {100001, 2, 0}};
+    CHECK(close(a.dist(b), 0));
+    b.a.z = b.b.z = 3;
+    CHECK(close(a.dist(b), 3));
+  }
+  {
+    Plane3 a{{1, 1, 1}, {1e-6, 0, 0}}, b{{2, 2, 2}, {0, 1e-6, 0}};
+    Line3 l = a.meet(b);
+    CHECK(close(l.a.x, 1) && close(l.a.y, 2) && !close(l.a.z, l.b.z));
+  }
+  {
     // 棱长 2 的立方体，加上面心、棱的中点、中心和重复点。
     vector<P> p;
     for (int i = 0; i < 27; ++i) p.push_back({i / 9, i / 3 % 3, i % 3});

@@ -216,7 +216,6 @@ geometry/point	"1 2 2"	-
 geometry/polygon	"24 012"	-
 geometry/rotating_calipers	"20 2 8"	-
 geometry/segment_intersection	"-1 0 2"	-
-graph/bipartite_coloring_fast	"1 2 1 "	-
 graph/block_cut_paths_fast	"3 2 5"	-
 graph/cactus_fast	"5"	-
 graph/chordal	"1 3 0"	-

@@ -93,6 +93,17 @@ static bool near(long double a, long double b, long double eps = 1e-9L)
 
 void test()
 {
+  {
+    // 两条宽度为 1 的长条拼成 L，两个长条在角上重合一个单位正方形。
+    const int m = 1000000000;
+    vector<P> p{{0, 0}, {m, 0}, {m, m}, {m - 1, m}, {m - 1, 1}, {0, 1}};
+    for (int i = 0; i < 2; ++i)
+    {
+      auto c = polygon_centroid(p);
+      CHECK(abs(c.x - 749999999.625) < 1e-6 && abs(c.y - 250000000.375) < 1e-6);
+      ranges::reverse(p);
+    }
+  }
   static_assert(is_same_v<decltype(polygon_centroid(vector<P>{})), Point<double>>);
   CHECK(polygon_area2(vector<P>{}) == 0 && polygon_area2(vector<P>{{3, 4}}) == 0);
   CHECK(polygon_area2(vector<P>{{0, 0}, {3, 4}}) == 0);

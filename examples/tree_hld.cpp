@@ -4,6 +4,7 @@
 using namespace std;
 
 #define int long long
+using u64 = unsigned long long;
 const int inf = 4e18;
 
 // 懒标记线段树：区间加、单点赋值，查区间和、最大值，树上二分。
@@ -21,12 +22,13 @@ struct RangeAddTree
   // 换题改这里：左右两段的答案怎么拼成一段。
   static Node merge(const Node& a, const Node& b)
   {
-    return {a.sum + b.sum, max(a.mx, b.mx), 0};
+    // 只问最大值时，前缀数组的段和允许只保留低 64 位。
+    return {(int)((u64)a.sum + b.sum), max(a.mx, b.mx), 0};
   }
   // 换题改这里：长度为 len 的一段，每项都加 v，答案和标记怎么变。
   void apply(int p, int len, int v)
   {
-    tr[p].sum += v * len;
+    tr[p].sum += (u64)v * len;
     tr[p].mx += v;
     tr[p].add += v;
   }
@@ -85,29 +87,24 @@ struct RangeAddTree
     if (m < l) return query(2 * p + 1, m + 1, R, l, r);
     return merge(query(2 * p, L, m, l, r), query(2 * p + 1, m + 1, R, l, r));
   }
-  // 从左往右买，返回第一个买不起的位置，全买得起返回 0。
-  // k 是剩下的预算，会跟着减少。
-  int find(int p, int L, int R, int l, int r, int& k)
+  // 整段能接受就跳过。返回第一个拒绝的位置，全接受返回 0。
+  // 拒绝时不能改变统计量。要用单调条件，整段拒绝时某个前缀一定拒绝。
+  int find(int p, int L, int R, int l, int r, auto& accept)
   {
-    // 换题改这里：整段能不能一次收下，收下后 k 怎么变。
-    if (l <= L && R <= r && tr[p].sum <= k)
-    {
-      k -= tr[p].sum;
-      return 0;
-    }
+    if (l <= L && R <= r && accept(tr[p].sum, tr[p].mx)) return 0;
     if (L == R) return L;
     push(p, L, R);
     int m = (L + R) / 2, x = 0;
-    if (l <= m) x = find(2 * p, L, m, l, r, k);
+    if (l <= m) x = find(2 * p, L, m, l, r, accept);
     // 左半边已经找到就不用看右半边。
-    if (!x && m < r) x = find(2 * p + 1, m + 1, R, l, r, k);
+    if (!x && m < r) x = find(2 * p + 1, m + 1, R, l, r, accept);
     return x;
   }
 
   // 下面是平时调用的函数，下标从 1 开始，a[0] 不用。
-  // tr 的大小取大于 n 的最小的 2 的幂再乘 2，节点编号不会超出。
+  // tr 的大小取不小于 n 的最小的 2 的幂再乘 2，节点编号不会超出。
   explicit RangeAddTree(const vector<int>& a)
-      : n(ssize(a) - 1), tr(2 * bit_ceil(a.size()))
+      : n(ssize(a) - 1), tr(2 * bit_ceil((u64)max(1LL, n)))
   {
     if (n > 0) build(1, 1, n, a);
   }
@@ -118,11 +115,22 @@ struct RangeAddTree
   void set(int i, int v) { set(1, 1, n, i, v); }
   int sum(int l, int r) { return l <= r ? query(1, 1, n, l, r).sum : 0; }
   int maximum(int l, int r) { return l <= r ? query(1, 1, n, l, r).mx : -inf; }
-  int max_right(int l, int r, int k)
+  // 按从左到右的次序试整段，返回最后接受的位置。
+  int walk(int l, int r, auto accept)
   {
     if (l > r) return l - 1;
-    int x = find(1, 1, n, l, r, k);
+    int x = find(1, 1, n, l, r, accept);
     return x ? x - 1 : r;
+  }
+  int max_right(int l, int r, int k)
+  {
+    auto buy = [&](int x, int)
+    {
+      if (x > k) return false;
+      k -= x;
+      return true;
+    };
+    return walk(l, r, buy);
   }
 };
 

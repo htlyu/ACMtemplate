@@ -31,7 +31,7 @@ void selection(mt19937_64& g)
   {
     auto b = a;
     auto z = fn(b, l, r, k);
-    assert(z);
+    CHECK(z);
     int p = l + k - 1;
     CHECK(*z == sorted[p] && b[p] == *z);
     for (int j = l; j <= r; ++j) CHECK(j < p ? b[j] <= *z : b[j] >= *z);
