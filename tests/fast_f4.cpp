@@ -11,7 +11,6 @@ namespace fast
 #include "algo/data_structure/historical_max_fast.hpp"
 #include "algo/data_structure/historical_sum_fast.hpp"
 #include "algo/data_structure/range_add_tree_fast.hpp"
-#include "algo/data_structure/range_blocks_fast.hpp"
 #include "algo/data_structure/segment_beats_fast.hpp"
 } // namespace fast
 
@@ -56,7 +55,6 @@ void test()
   for (vector<int> a : {vector<int>{}, vector<int>{0}})
   {
     fast::HistoricalMax h(a);
-    fast::RangeBlocks b(a);
     fast::RangeAddTree t(a);
     t.add(1, 0, 5);
     CHECK(t.sum(1, 0) == 0 && t.maximum(1, 0) == -inf && t.max_right(1, 0, 5) == 0);
@@ -145,26 +143,30 @@ void test()
            }
            for (int i = 1; i <= n; ++i) CHECK(x.sum(i, i) == y.sum(i, i));
          });
-  stress("fast_range_blocks",
+  stress("blocks_scan",
          [](auto& rng)
          {
            int n = length(rng), w = width(rng);
            auto a = random_array(rng, n, w);
            record_case(n, a);
            RangeBlocks x(a);
-           fast::RangeBlocks y(a);
            for (int q = 0; q < 100; ++q)
            {
              auto [l, r] = range(rng, n);
              int v = rnd(rng, -w, w);
              record_case(l, r, v);
-             if (rnd(rng, 0, 1)) x.add(l, r, v), y.add(l, r, v);
+             if (rnd(rng, 0, 1))
+             {
+               x.add(l, r, v);
+               for (int j = l; j <= r; ++j) a[j] += v;
+             }
              else
              {
                // 阈值也取某个数的真实值，看相等时有没有多算。
                int i = rnd(rng, l, r), z = x.a[i] + x.tag[x.id(i)];
                for (int k : {v, z, z + 1, inf, -inf})
-                 CHECK(x.count_less(l, r, k) == y.count_less(l, r, k));
+                 CHECK(x.count_less(l, r, k) == count_if(a.begin() + l, a.begin() + r + 1,
+                                                         [&](int t) { return t < k; }));
              }
            }
          });

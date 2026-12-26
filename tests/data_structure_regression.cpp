@@ -6,11 +6,6 @@
 #include "algo/data_structure/historical_sum.hpp"
 #include "algo/data_structure/subarray_minimum_sums.hpp"
 
-namespace fast
-{
-#include "algo/data_structure/sequence_treap_fast.hpp"
-}
-
 // Info() 是空段，直接写 Info s 则不会初始化成员。
 struct Tag
 {
@@ -43,9 +38,7 @@ void test()
   vector<int> b(11, M);
   i128 ans = (i128)14914341925 * M;
   SequenceTreap<10, i128> s(b, 0, 1);
-  fast::SequenceTreap<10, i128> u(b, 0, 1);
   CHECK(s.weighted_sum(1, 10, 10) == ans);
-  CHECK(u.weighted_sum(1, 10, 10) == ans);
 
   // 覆盖同一个值，根的和始终只有 2×10^9。
   PersistentSegmentTree<int32_t> pst(2);

@@ -90,7 +90,7 @@
 90	5954-6001	树 / 树哈希	-	用随机 64 位混合做可相减的换根哈希。见 tree_extra_leaf.cpp。	tests/tree.cpp 对照括号标准形，例题覆盖多解和无解。哈希有碰撞概率。
 91	6009-6059	树 / 树哈希	-	按小侧形状分组，用父子答案差分恢复每个根的不同子树种数。见 tree_best_root.cpp。	tests/tree.cpp 对照每个根的标准形集合，例题覆盖单点及并列最优。
 92	6077-6098	图论 / 最短路 / Dijkstra	-	合并矩阵松弛和选点，用距离符号位标记已确定的点，u64 比较大权和。	graph_paths.cpp、graph_weight.cpp 以限边数动态规划核对距离，含断图与接近上界的边权。
-93	6110-6150	图论 / 最短路 / Dijkstra	-	只求距离用 distances。最轻最短路树以降键基数堆优先扩完零边块，沿用输入编号。整题 graph_shortest_tree.cpp。	graph_paths.cpp 和 graph_weight.cpp 枚举最轻候选树，核对父链、顺序、权和和边号。整题校验器另检。
+93	6110-6150	图论 / 最短路 / Dijkstra	-	只求距离用 distances。Dijkstra 用小根堆，距离相同时优先选末边较短的候选，沿用输入编号。整题 graph_shortest_tree.cpp。	graph_paths.cpp 和 graph_weight.cpp 枚举最轻候选树，核对父链、顺序、权和和边号。整题校验器另检。
 94	6156-6240	图论 / 最短路 / Dijkstra	-	压缩存边，两端各跑一次非负最短路。路径标号覆盖的区间取两段幂长最小值，逐层原地下放。	graph_paths.cpp 和 graph_replace.cpp 逐边改权后枚举简单路，含自环、重边、零权、极大值与原图超限。
 95	6244-6259	图论 / 最短路 / Bellman-Ford	-	出边按块激活，正反轮数交替加倍。按 n+1 次试加选择 int 或 i128，按实际改善点数判负环。	graph_paths.cpp 与 graph_signed_extreme.cpp 分别以全源动态规划、i128 Floyd 检查负环和溢出。
 96	6266-6289	图论 / 最短路 / SPFA	-	分波 SPFA 用前驱表兼作入队标记。前驱已重新入队则暂缓扩展。	graph_paths.cpp 和 graph_signed_extreme.cpp 对各个源点检查距离与负环结论。

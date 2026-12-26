@@ -10,7 +10,6 @@
 namespace fast
 {
 #include "algo/dp/dynamic_independent_set_fast.hpp"
-#include "algo/dp/lower_hull_fast.hpp"
 #include "algo/dp/monotone_dp_fast.hpp"
 #include "algo/dp/partition_cost_fast.hpp"
 #include "algo/dp/top_k_penalty_fast.hpp"
@@ -90,11 +89,17 @@ void test()
 
   mt19937_64 rng(7);
 
-  stress("fast_lower_hull",
+  stress("hull_scan",
          [](auto& rng)
          {
            LowerHull a, c;
-           fast::LowerHull b, d;
+           vector<pair<int, int>> points;
+           auto brute = [&](int slope)
+           {
+             int best = LLONG_MAX;
+             for (auto [u, v] : points) best = min(best, v - slope * u);
+             return best;
+           };
            int big = rnd(rng, 0, 1), lim = big ? H : 30;
            int x = -lim, top = big ? H * H : 100, k = -lim;
            for (int q = 0; q < 80; ++q)
@@ -104,13 +109,13 @@ void test()
              // 一部分点排在抛物线附近，让凸壳上留下很多点。
              if (rnd(rng, 0, 2)) y = big ? x * x / 2 : x * x + rnd(rng, -2, 2);
              record_case(x, y, k);
-             a.add(x, y), b.add(x, y), c.add(x, y), d.add(x, y);
+             a.add(x, y), c.add(x, y), points.emplace_back(x, y);
              int r = rnd(rng, -lim, lim);
-             CHECK(a.query(r) == b.query(r));
+             CHECK(a.query(r) == brute(r));
              k = min(lim, k + rnd(rng, 0, big ? H / 20 : 2));
-             CHECK(c.query_increasing(k) == d.query_increasing(k));
+             CHECK(c.query_increasing(k) == brute(k));
              r = rnd(rng, k, lim);
-             CHECK(c.query(r) == d.query(r));
+             CHECK(c.query(r) == brute(r));
            }
          });
 
@@ -257,20 +262,29 @@ void test()
   for (int step : {1, 1000})
   {
     LowerHull a;
-    fast::LowerHull b;
+    auto brute = [&](int k, int last)
+    {
+      int best = LLONG_MAX;
+      for (int j = 0; j <= last; ++j)
+      {
+        int x = j * step;
+        best = min(best, x * x - k * x);
+      }
+      return best;
+    };
     for (int i = 0; i <= 3000; ++i)
     {
       int x = i * step, y = x * x;
-      a.add(x, y), b.add(x, y);
+      a.add(x, y);
       int k = rnd(rng, i * step, 7000 * step);
-      CHECK(a.query(k) == b.query(k));
-      CHECK(a.query_increasing(i * step) == b.query_increasing(i * step));
+      CHECK(a.query(k) == brute(k, i));
+      CHECK(a.query_increasing(i * step) == brute(i * step, i));
     }
-    a.add(3001 * step, -H * H), b.add(3001 * step, -H * H);
+    a.add(3001 * step, -H * H);
     for (int k : {3000 * step, 5000 * step, H})
     {
-      CHECK(a.query(k) == b.query(k));
-      CHECK(a.query_increasing(k) == b.query_increasing(k));
+      CHECK(a.query(k) == -H * H - k * 3001 * step);
+      CHECK(a.query_increasing(k) == -H * H - k * 3001 * step);
     }
   }
 

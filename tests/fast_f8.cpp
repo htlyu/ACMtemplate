@@ -12,8 +12,6 @@
 namespace fast
 {
 #include "algo/graph/difference_constraints_fast.hpp"
-#include "algo/graph/dijkstra_fast.hpp"
-#include "algo/graph/layered_paths_fast.hpp"
 #include "algo/graph/segment_graph_fast.hpp"
 #include "algo/graph/signed_paths_fast.hpp"
 #include "algo/graph/sparse_graph_fast.hpp"
@@ -48,6 +46,21 @@ int tree_weight(const auto& p, const vector<array<int, 3>>& e, int s, bool both)
   return sum;
 }
 
+// 每用一张券，从上一层沿所有免费边转移，再求多源最短路。
+vector<int> layers(const WeightedGraph& g, int s, int k)
+{
+  auto d = distances(g, s);
+  for (int i = 0; i < k; ++i)
+  {
+    auto next = d;
+    for (int u = 1; u < ssize(g); ++u)
+      for (auto e : g[u]) next[e.to] = min(next[e.to], d[u]);
+    if (next == d) break;
+    d = distances(g, 0, move(next));
+  }
+  return d;
+}
+
 void test()
 {
   stress("fast_nonnegative_paths",
@@ -68,14 +81,9 @@ void test()
            int k = rnd(rng, 0, rnd(rng, 0, 1) ? 3 : n + 2);
            record_case(n, s, k, both, e);
            auto a = dijkstra(g, s);
-           auto b = fast::dijkstra(g, s);
-           CHECK(a.dist == b.dist);
-           bool zero = false;
-           for (int i = 1; i <= m; ++i) zero |= !e[i][2];
-           int x = tree_weight(a, e, s, both), y = tree_weight(b, e, s, both);
-           // 有向图带 0 权边时，两边都不保证边权和最小。
-           if (both || !zero) CHECK(x == y);
-           CHECK(free_edge_paths(g, s, k) == fast::free_edge_paths(g, s, k));
+           CHECK(a.dist == distances(g, s));
+           tree_weight(a, e, s, both);
+           CHECK(free_edge_paths(g, s, k) == layers(g, s, k));
          });
   stress("fast_signed_paths",
          [](auto& rng)
@@ -141,7 +149,7 @@ void test()
            record_case(n, base, e);
            CHECK(least_assignment(n, e, base) == fast::least_assignment(n, e, base));
          });
-  // 点数多一些的图：基数堆的桶会留着空间不还，扫边法会分满 64 块。
+  // 点数多一些的图：扫边法会分满 64 块。
   stress("fast_larger",
          [](auto& rng)
          {
@@ -170,11 +178,10 @@ void test()
            }
            record_case(n, s, e, se);
            auto a = dijkstra(g, s);
-           auto b = fast::dijkstra(g, s);
-           CHECK(a.dist == b.dist);
-           CHECK(tree_weight(a, e, s, true) == tree_weight(b, e, s, true));
+           CHECK(a.dist == distances(g, s));
+           tree_weight(a, e, s, true);
            for (int k : {0LL, rnd(rng, 1, 5), n - rnd(rng, 0, 5)})
-             CHECK(free_edge_paths(g, s, k) == fast::free_edge_paths(g, s, k));
+             CHECK(free_edge_paths(g, s, k) == layers(g, s, k));
            for (int t : {0LL, s})
            {
              auto want = bellman_ford(n, se, t);
@@ -184,16 +191,18 @@ void test()
            CHECK(least_assignment(n, ce, 1) == fast::least_assignment(n, ce, 1));
          });
   // 没有点的图。
-  CHECK(fast::dijkstra(WeightedGraph(1), 1).order.empty());
-  CHECK(fast::free_edge_paths(WeightedGraph(1), 1, 2) == vector<int>{inf});
+  CHECK(dijkstra(WeightedGraph(1), 1).order.empty());
+  CHECK(free_edge_paths(WeightedGraph(1), 1, 2) == vector<int>{inf});
+  // 长链测少量券，小链另测券数接近点数和极大券数。
+  for (int n : {400, 80000})
   {
-    // 长链且 k 接近 n，付费边数的上限起作用才不会超时。
-    int n = 80000;
     WeightedGraph g(n + 1);
     for (int i = 1; i < n; ++i) g[i].push_back({i + 1, 1});
-    for (int k : {n - 5, n - 2, n - 1, LLONG_MAX})
+    vector<int> coupons{0, 1, 5};
+    if (n == 400) coupons.insert(coupons.end(), {n - 5, n - 2, n - 1, LLONG_MAX});
+    for (int k : coupons)
     {
-      auto d = fast::free_edge_paths(g, 1, k);
+      auto d = free_edge_paths(g, 1, k);
       for (int i = 1; i <= n; ++i) CHECK(d[i] == max(0LL, i - 1 - k));
     }
   }

@@ -15,7 +15,6 @@ namespace fast
 #include "algo/data_structure/frequency_forest_fast.hpp"
 #include "algo/data_structure/li_chao_fast.hpp"
 #include "algo/data_structure/offline_connectivity_fast.hpp"
-#include "algo/data_structure/range_knapsack_fast.hpp"
 #include "algo/data_structure/sparse_table_2d_fast.hpp"
 #include "algo/data_structure/sparse_table_fast.hpp"
 } // namespace fast
@@ -212,6 +211,23 @@ template <bool Persistent> void big_forest(mt19937_64& rng)
 }
 
 // 总价值上界恰好等于和刚刚超过 2³²-1，检查 32 位表的切换。
+vector<int> direct_knapsack(const vector<pair<int, int>>& a,
+                            const vector<array<int, 3>>& qs)
+{
+  vector<int> ans;
+  for (auto [l, r, c] : qs)
+  {
+    vector<int> f(c + 1);
+    for (int i = l; i <= r; ++i)
+    {
+      auto [v, w] = a[i];
+      for (int j = c; j >= v; --j) f[j] = max(f[j], f[j - v] + w);
+    }
+    ans.push_back(f[c]);
+  }
+  return ans;
+}
+
 void knapsack_limit()
 {
   for (int extra : {-1, 0, 1})
@@ -224,14 +240,14 @@ void knapsack_limit()
       for (int l = 1; l <= 6; ++l)
         for (int r = l; r <= 6; ++r)
           for (int c = 0; c <= 3; ++c) q.push_back({l, r, c});
-      CHECK(fast::range_knapsack(a, q) == range_knapsack(a, q));
+      CHECK(direct_knapsack(a, q) == range_knapsack(a, q));
     }
 }
 
 void edges()
 {
   // 没有数、没有询问、窗口比数组长一格。
-  CHECK(fast::range_knapsack({{}}, {}).empty());
+  CHECK(range_knapsack({{}}, {}).empty());
   fast::OfflineConnectivity none(3, 0);
   none.run([](int, const auto&) { CHECK(false); });
   fast::SparseTable empty, one({0, -5}, true);
@@ -283,12 +299,12 @@ void test()
            CHECK(ssize(want) == t * (2 * n + 2));
            CHECK(run(b) == want && run(b) == want);
          });
-  stress("fast_range_knapsack",
+  stress("knapsack_direct",
          [](auto& rng)
          {
            int n = rnd(rng, 0, 3) ? rnd(rng, 1, 12) : rnd(rng, 0, 70);
            int c = array{0, 3, 30, 150}[rnd(rng, 0, 3)], v = rnd(rng, 0, max(1LL, c));
-           // 总价值在 2³² 上下，两种表都会用到。
+           // 总价值在 2³² 上下，检查 64 位累加。
            int w = array{3, 100000000, 1000000000}[rnd(rng, 0, 2)];
            vector<pair<int, int>> a(n + 1);
            for (int i = 1; i <= n; ++i)
@@ -297,7 +313,7 @@ void test()
            for (auto& [l, r, k] : q)
              l = rnd(rng, 1, n), r = rnd(rng, l, n), k = rnd(rng, 0, c);
            record_case(a, q);
-           CHECK(fast::range_knapsack(a, q) == range_knapsack(a, q));
+           CHECK(direct_knapsack(a, q) == range_knapsack(a, q));
          });
   stress("fast_li_chao",
          [](auto& rng)
@@ -385,7 +401,7 @@ void test()
              l = rnd(rng, 1, n), r = min(n, l + rnd(rng, 0, rnd(rng, 0, 1) ? 3 : n));
              t = rnd(rng, 0, c);
            }
-           CHECK(fast::range_knapsack(item, ask) == range_knapsack(item, ask));
+           CHECK(direct_knapsack(item, ask) == range_knapsack(item, ask));
 
            int t = rnd(rng, 1, 200), m = rnd(rng, 1, 40);
            OfflineConnectivity p(m, t);

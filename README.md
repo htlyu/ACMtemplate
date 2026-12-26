@@ -4,16 +4,17 @@
 
 SCUTSKY · South China University of Technology
 
-仓库按 10 类收录 284 种算法，其中 60 种另有优化版，共 344 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
+仓库按 10 类收录 284 种算法，其中 50 种另有优化版，共 334 份可单独导出的 GNU++20 模板。每份程序只需写一次[公共环境](Algorithm-template.md#公共环境)。从 [template.cpp](template.cpp) 开始时，把 [algo](algo/) 中所需的算法粘贴到 `solve()` 前即可。手册每项末尾附最小调用，[examples](examples/) 中的整题都能直接提交。
 
 本地打开 [ACMtemplate.html](ACMtemplate.html)，搜索题型或名称，直接复制含头文件的独立代码，或下载带最小调用的单文件。多个算法同用时，先用下方的组合命令去重。
 
 不知道用哪个模板时，先查手册的[题面速查表](Algorithm-template.md#按题面查找)，打印版在第 2 页。上场怎么编译、测样例、查越界和对拍，见打印版第 3 页的赛场流程，脚本是 [run.sh](run.sh)。
 
-有些模板有两份。正常版是课本写法，好懂好改，平时抄它。优化版的文件名多一个 `_fast`，更快或更省内存。同名实现只能选一份。切换版本时还需核对节点编号、公开字段和整数范围。组合导出遇到同名依赖会提示可用的替代命令。例如 `make paste NAME=graph/dijkstra_fast`。手册里优化版紧跟在正常版后面，两份合用一个编号，目录只列一行。
+有些模板有两份。正常版是课本写法，好懂好改，平时抄它。优化版的文件名多一个 `_fast`，更快或更省内存。同名实现只能选一份。切换版本时还需核对节点编号、公开字段和整数范围。组合导出遇到同名依赖会提示可用的替代命令。例如 `make paste NAME=string/trie_fast`。手册里优化版紧跟在正常版后面，两份合用一个编号，目录只列一行。
 
-从旧版迁移时，前缀函数、KMP、CRT、扩展欧几里得、Borůvka 和最小环改用同名普通版。约数枚举、可撤销并查集、实数峰值、重链剖分和异或线性基也统一使用不带 `_fast` 的名称。函数调用沿用原接口。直接访问内部状态时注意以下变化。
+从旧版迁移时，前缀函数、KMP、CRT、扩展欧几里得、Borůvka、最小环、行列式、区间分块、线性筛、下凸壳、Dijkstra、分层最短路、区间异或线性基、动态树、区间背包和序列 Treap 改用同名普通版。约数枚举、可撤销并查集、实数峰值、重链剖分和异或线性基也统一使用不带 `_fast` 的名称。常用调用保持一致。直接访问内部状态或使用优化版专有接口时注意以下变化。
 
+- 动态树普通版用 `split(x,y)` 判断连通，成功时路径所在的辅助树根为 y。旧代码若用 `expose(x,y)` 取得根编号，改写为 `split(x,y) ? y : 0`。
 - `Hld` 的轻子树编号顺序可能变化，按当前的 `in` 和 `rev` 重新映射。可直接组合 `tree/virtual_tree` 和 `tree/subtree_modes_fast`。
 - `RollbackDsu` 用 `p` 存父节点或负大小，撤销栈为 `st`。优先调用 `find`、`size` 和 `snapshot`。
 - `XorBasis` 按主元升序紧密存储，遍历有效行用 `row[0..rank)`。实数峰值改用黄金分割，最优平台上的返回点可能不同。
@@ -56,14 +57,14 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 
 | 手册 | 算法 | 优化版 | 源码 | 常用内容 |
 |---|---:|---:|---|---|
-| [数据结构](Algorithm-template.md#data_structure) | 71 | 25 | [data_structure](algo/data_structure/) | RMQ、树状数组、线段树、可持久化结构、平衡树、动态树、莫队、数点 |
+| [数据结构](Algorithm-template.md#data_structure) | 71 | 21 | [data_structure](algo/data_structure/) | RMQ、树状数组、线段树、可持久化结构、平衡树、动态树、莫队、数点 |
 | [树](Algorithm-template.md#tree) | 17 | 5 | [tree](algo/tree/) | 重链剖分、LCA、直径、最小生成树、点分治、虚树、树上差分 |
-| [图论](Algorithm-template.md#graph) | 58 | 9 | [graph](algo/graph/) | 最短路、连通性、2-SAT、支配树、匹配、网络流、上下界 |
+| [图论](Algorithm-template.md#graph) | 58 | 7 | [graph](algo/graph/) | 最短路、连通性、2-SAT、支配树、匹配、网络流、上下界 |
 | [字符串](Algorithm-template.md#string) | 31 | 8 | [string](algo/string/) | KMP、Trie、AC 自动机、后缀数组、SAM、回文树、Lyndon |
-| [动态规划](Algorithm-template.md#dp) | 20 | 6 | [dp](algo/dp/) | 背包、数位、区间、状压、换根、斜率优化、决策单调性 |
-| [数论](Algorithm-template.md#math) | 17 | 1 | [math](algo/math/) | 筛法、莫比乌斯、杜教筛、组合数、CRT、BSGS、原根、分解质因数 |
+| [动态规划](Algorithm-template.md#dp) | 20 | 5 | [dp](algo/dp/) | 背包、数位、区间、状压、换根、斜率优化、决策单调性 |
+| [数论](Algorithm-template.md#math) | 17 | 0 | [math](algo/math/) | 筛法、莫比乌斯、杜教筛、组合数、CRT、BSGS、原根、分解质因数 |
 | [多项式](Algorithm-template.md#poly) | 20 | 0 | [poly](algo/poly/) | NTT、FFT、求逆、ln、exp、开根、多点求值、插值、线性递推 |
-| [线性代数](Algorithm-template.md#linear_algebra) | 13 | 4 | [linear_algebra](algo/linear_algebra/) | 矩阵、消元、行列式、矩阵树定理、线性基、单纯形 |
+| [线性代数](Algorithm-template.md#linear_algebra) | 13 | 2 | [linear_algebra](algo/linear_algebra/) | 矩阵、消元、行列式、矩阵树定理、线性基、单纯形 |
 | [计算几何](Algorithm-template.md#geometry) | 14 | 0 | [geometry](algo/geometry/) | 凸包、半平面交、圆、最近点对、三角剖分、三维几何 |
 | [杂项](Algorithm-template.md#misc) | 23 | 2 | [misc](algo/misc/) | 第 k 小、三分、高精度、博弈、模拟退火、快读快写、调试 |
 
@@ -71,10 +72,10 @@ g++ -std=gnu++20 -O2 /tmp/dinic.cpp -o /tmp/dinic
 
 ## 验证范围
 
-- `make test` 在空白文件中依次写入公共环境、单份算法和最小主函数。原始头文件和手册片段分别编译运行，另测比赛模板、全库正序包含与逆序导出。[示例校验表](tests/sample_checks.tsv)逐字核对 341 份示例的输出，另外 3 份（计时器、随机数据、调试宏）检查结果条件。例题直接编译单文件版本。
+- `make test` 在空白文件中依次写入公共环境、单份算法和最小主函数。原始头文件和手册片段分别编译运行，另测比赛模板、全库正序包含与逆序导出。[示例校验表](tests/sample_checks.tsv)逐字核对 331 份示例的输出，另外 3 份（计时器、随机数据、调试宏）检查结果条件。例题直接编译单文件版本。
 - [182 个 C++ 测试程序](tests/)含 468 个随机组，优化版与正常版互相对拍。覆盖多测清空、重复值、深链、重边、自环、极限整数、精度和反例重放。Python 测试另查导出、同步、样例校验和测量工具。
 - 80 道整题配有 198 组输入输出，12 道使用独立校验器检查构造。还可按题型运行[独立整题对拍](tests/problems/)，[44 组实测记录](bench/compare/programs.json)合计 83,000 次进程调用。
-- `make print-check` 直接从 PDF 读回公共环境和 344 份代码，分别编译运行，再按依赖组合核对示例。
+- `make print-check` 直接从 PDF 读回公共环境和 334 份代码，分别编译运行，再按依赖组合核对示例。
 - [GitHub Actions](.github/workflows/check.yml) 分开检查竞赛代码、运行安全和文档。完整重放命令与测试范围见[编译指南](COMPILE_GUIDE.md)。
 
 ## 性能与适用范围

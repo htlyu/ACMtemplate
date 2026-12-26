@@ -3,6 +3,7 @@
 #include "algo/linear_algebra/determinant.hpp"
 #include "algo/linear_algebra/matrix.hpp"
 #include "algo/linear_algebra/range_xor.hpp"
+#include "algo/linear_algebra/xor_basis.hpp"
 #include "algo/linear_algebra/xor_walk.hpp"
 #include "algo/math/divisors.hpp"
 #include "algo/math/sieve.hpp"
@@ -10,11 +11,8 @@
 // 两份同名，优化版放进命名空间才能互相对拍。正常版要先包含。
 namespace fast
 {
-#include "algo/linear_algebra/determinant_fast.hpp"
 #include "algo/linear_algebra/matrix_fast.hpp"
-#include "algo/linear_algebra/range_xor_fast.hpp"
 #include "algo/linear_algebra/xor_walk_fast.hpp"
-#include "algo/math/sieve_fast.hpp"
 } // namespace fast
 
 // 模数：很小的、2 的幂、常用质数、10⁹、允许的上限 2×10⁹。
@@ -39,7 +37,7 @@ u64 bits(mt19937_64& rng, int b)
 
 void test()
 {
-  stress("fast_determinant",
+  stress("determinant_subsets",
          [](auto& rng)
          {
            int n = rnd(rng, 0, 9), mod = pick_mod(rng), v = pick_bound(rng);
@@ -53,7 +51,21 @@ void test()
            // 抄一行，让行列式为 0。
            if (n > 1 && !rnd(rng, 0, 3)) a[rnd(rng, 1, n)] = a[rnd(rng, 1, n)];
            record_case(mod, a);
-           CHECK(fast::determinant(a, mod) == determinant(a, mod));
+           // 枚举已选列的集合，按新增逆序对数确定符号。
+           vector<int> f(1 << n);
+           f[0] = 1 % mod;
+           for (int mask = 1; mask < (1 << n); ++mask)
+           {
+             int row = popcount((u64)mask);
+             for (int j = 0; j < n; ++j)
+               if (mask >> j & 1)
+               {
+                 int x = f[mask ^ (1 << j)] * (a[row][j + 1] % mod);
+                 if (popcount((u64)mask >> (j + 1)) & 1) x = -x;
+                 f[mask] = (f[mask] + x) % mod;
+               }
+           }
+           CHECK((f.back() + mod) % mod == determinant(a, mod));
          });
   stress("fast_matrix",
          [](auto& rng)
@@ -78,7 +90,7 @@ void test()
            int e = rnd(rng, 0, 1) ? rnd(rng, 0, 5) : rnd(rng, 0, 1000000000000000000);
            CHECK(c.pow(e).a == z.pow(e).a);
          });
-  stress("fast_range_xor",
+  stress("range_xor_rebuild",
          [](auto& rng)
          {
            int n = rnd(rng, 1, rnd(rng, 0, 3) ? 40 : 200), q = rnd(rng, 0, 60);
@@ -95,11 +107,22 @@ void test()
            int lo = rnd(rng, 1, n), hi = rnd(rng, lo, n);
            for (auto& [l, r] : qs) l = rnd(rng, lo, hi), r = rnd(rng, l, hi);
            record_case(a, qs);
-           CHECK(fast::range_xor_max(a, qs) == range_xor_max(a, qs));
+           auto rebuild = [&]
+           {
+             vector<u64> ans;
+             for (auto [l, r] : qs)
+             {
+               XorBasis b;
+               for (int j = l; j <= r; ++j) b.insert(a[j]);
+               ans.push_back(b.max_xor());
+             }
+             return ans;
+           };
+           CHECK(rebuild() == range_xor_max(a, qs));
            // 所有数都相同时，全 0 和全 1 也要对。
            ranges::fill(a, rnd(rng, 0, 1) ? ~0ULL : 0);
-           CHECK(fast::range_xor_max(a, qs) == range_xor_max(a, qs));
-           CHECK(fast::range_xor_max({0}, {}).empty());
+           CHECK(rebuild() == range_xor_max(a, qs));
+           CHECK(range_xor_max({0}, {}).empty());
          });
   stress("fast_xor_walk",
          [](auto& rng)
@@ -114,15 +137,35 @@ void test()
            CHECK(fast::max_xor_walk(n, e, s, t) == max_xor_walk(n, e, s, t));
            CHECK(fast::max_xor_walk(n, e, s, s) == max_xor_walk(n, e, s, s));
          });
-  stress("fast_sieve",
+  stress("sieve_trial",
          [](auto& rng)
          {
            int n = rnd(rng, 0, rnd(rng, 0, 1) ? 30 : 2000);
            record_case(n);
            Sieve a(n);
-           fast::Sieve b(n);
-           CHECK(a.primes == b.primes && a.min_prime == b.min_prime);
+           vector<int32_t> primes;
+           for (int x = 2; x <= n; ++x)
+           {
+             int p = 2;
+             while (p * p <= x && x % p) ++p;
+             if (p * p > x) p = x;
+             CHECK(a.min_prime[x] == p);
+             if (p == x) primes.push_back(x);
+           }
+           CHECK(a.primes == primes);
            for (int x = max(1LL, n - 40); x <= n; ++x)
-             CHECK(a.factors(x) == b.factors(x) && a.divisors(x) == b.divisors(x));
+           {
+             auto d = a.divisors(x);
+             ranges::sort(d);
+             vector<int> want;
+             for (int i = 1; i * i <= x; ++i)
+               if (x % i == 0)
+               {
+                 want.push_back(i);
+                 if (i * i != x) want.push_back(x / i);
+               }
+             ranges::sort(want);
+             CHECK(d == want);
+           }
          });
 }

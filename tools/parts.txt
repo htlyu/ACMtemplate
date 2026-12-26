@@ -75,10 +75,8 @@ geometry/polygon geometry/point
 geometry/rotating_calipers geometry/point geometry/convex_hull
 geometry/segment_intersection geometry/point
 graph/cactus_fast tree/lca_rmq
-graph/dijkstra_fast graph/weighted_arc graph/radix_heap
 graph/gomory_hu graph/dinic
 graph/k_shortest_paths graph/dijkstra
-graph/layered_paths_fast graph/weighted_arc graph/radix_heap
 graph/segment_graph_fast graph/weighted_arc
 graph/sparse_graph_fast graph/weighted_arc
 graph/steiner_tree graph/weighted_graph
@@ -88,7 +86,6 @@ linear_algebra/matrix_tree linear_algebra/determinant
 math/dirichlet_sieve math/sieve
 math/lucas math/exgcd
 math/primitive_root math/pollard_rho
-math/sieve_fast math/divisors
 poly/ntt poly/mod_poly
 poly/berlekamp_massey poly/mod_poly
 poly/convolution_any poly/ntt
